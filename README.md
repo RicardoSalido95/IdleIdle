@@ -2,6 +2,8 @@
 
 Jogo idle para celular (Android primeiro), feito em **Unity 6.7 LTS** com **C#**.
 
+> As regras de código e de documentação do projeto estão em [CLAUDE.md](CLAUDE.md). Leia antes de contribuir.
+
 ## Requisitos
 
 - Unity 6.7 LTS (`6000.7.1f1`) com Android Build Support (OpenJDK, SDK e NDK)
@@ -45,6 +47,17 @@ Assets/_Project/
   Tests/
     EditMode/ testes do Core (assembly IdleIdle.Tests.EditMode)
 ```
+
+## Documentação
+
+```
+docs/
+  regras/     regras de jogo e fórmulas
+  fluxos/     fluxos passo a passo (com diagramas)
+  decisoes/   decisões de projeto e o motivo
+```
+
+Os arquivos são criados conforme cada assunto surge (ver [CLAUDE.md](CLAUDE.md)).
 
 ## Configurações do projeto
 
