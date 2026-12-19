@@ -54,8 +54,11 @@ namespace IdleIdle.Core.Simulation
         /// </summary>
         public event Action<float> WorldRecentered;
 
-        /// <summary>Os pontos de atributo mudaram (gasto, nível novo ou save carregado).</summary>
+        /// <summary>Os atributos mudaram (ponto comprado, nível novo ou save carregado).</summary>
         public event Action AttributesChanged;
+
+        /// <summary>O XP do herói mudou (abate, nível novo ou save carregado). A barra de XP escuta.</summary>
+        public event Action ExperienceChanged;
 
         internal void RaiseEnemySpawned(EnemySpawnedEvent data) => EnemySpawned?.Invoke(data);
 
@@ -84,5 +87,7 @@ namespace IdleIdle.Core.Simulation
         internal void RaiseWorldRecentered(float shiftX) => WorldRecentered?.Invoke(shiftX);
 
         internal void RaiseAttributesChanged() => AttributesChanged?.Invoke();
+
+        internal void RaiseExperienceChanged() => ExperienceChanged?.Invoke();
     }
 }

@@ -10,12 +10,14 @@ namespace IdleIdle.Core.Simulation
     {
         /// <summary>Cria o retrato.</summary>
         /// <param name="attributePoints">Pontos por atributo, na ordem de <see cref="HeroAttribute"/>. Nulo = nenhum.</param>
-        public GameSnapshot(int heroLevel, int stage, double gold, int[] attributePoints = null)
+        /// <param name="experience">XP acumulado dentro do nível atual.</param>
+        public GameSnapshot(int heroLevel, int stage, double gold, int[] attributePoints = null, double experience = 0d)
         {
             HeroLevel = heroLevel;
             Stage = stage;
             Gold = gold;
             AttributePoints = attributePoints ?? new int[HeroAttributes.Count];
+            Experience = experience;
         }
 
         /// <summary>Nível do herói.</summary>
@@ -27,7 +29,10 @@ namespace IdleIdle.Core.Simulation
         /// <summary>Ouro.</summary>
         public double Gold { get; }
 
-        /// <summary>Pontos gastos em cada atributo, na ordem de <see cref="HeroAttribute"/>.</summary>
+        /// <summary>Pontos comprados em cada atributo, na ordem de <see cref="HeroAttribute"/>.</summary>
         public int[] AttributePoints { get; }
+
+        /// <summary>XP acumulado dentro do nível atual.</summary>
+        public double Experience { get; }
     }
 }

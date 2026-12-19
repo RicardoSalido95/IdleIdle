@@ -28,8 +28,13 @@ namespace IdleIdle.Core.Progression
                 return false;
             }
 
-            Number++;
             KillsInStage = 0;
+            if (Number == int.MaxValue)
+            {
+                return false; // última fase possível: Number++ estouraria o int
+            }
+
+            Number++;
             return true;
         }
 

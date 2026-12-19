@@ -8,6 +8,12 @@ namespace IdleIdle.Core.Attributes
     /// </summary>
     public sealed class AttributePoints
     {
+        /// <summary>
+        /// Máximo de pontos num atributo. Dividido pelo número de atributos para que o
+        /// <see cref="TotalSpent"/> (soma de todos) também caiba num <c>int</c> sem estourar.
+        /// </summary>
+        public const int MaxPerAttribute = int.MaxValue / HeroAttributes.Count;
+
         private readonly int[] _spent = new int[HeroAttributes.Count];
 
         /// <summary>Total de pontos gastos em todos os atributos.</summary>
@@ -19,11 +25,21 @@ namespace IdleIdle.Core.Attributes
             return _spent[(int)attribute];
         }
 
-        /// <summary>Soma um ponto no atributo. A checagem de pontos disponíveis é de quem chama.</summary>
-        internal void Add(HeroAttribute attribute)
+        /// <summary>Quantos pontos ainda cabem no atributo antes de <see cref="MaxPerAttribute"/>.</summary>
+        public int RemainingCapacity(HeroAttribute attribute)
         {
-            _spent[(int)attribute]++;
-            TotalSpent++;
+            return MaxPerAttribute - _spent[(int)attribute];
+        }
+
+        /// <summary>
+        /// Soma pontos no atributo, até <see cref="MaxPerAttribute"/>. A checagem de ouro (e de
+        /// quantidade positiva) é de quem chama.
+        /// </summary>
+        internal void Add(HeroAttribute attribute, int amount)
+        {
+            int added = Math.Min(amount, RemainingCapacity(attribute));
+            _spent[(int)attribute] += added;
+            TotalSpent += added;
         }
 
         /// <summary>Zera todos os atributos.</summary>
@@ -34,7 +50,8 @@ namespace IdleIdle.Core.Attributes
         }
 
         /// <summary>
-        /// Define os pontos a partir do save. Valores negativos viram zero; um array menor (save
+        /// Define os pontos a partir do save. Valores negativos viram zero e acima do máximo viram
+        /// <see cref="MaxPerAttribute"/>; um array menor (save
         /// antigo, antes de um atributo existir) deixa os atributos que faltam em zero.
         /// </summary>
         internal void Restore(int[] points)
@@ -48,7 +65,7 @@ namespace IdleIdle.Core.Attributes
             int count = Math.Min(points.Length, _spent.Length);
             for (int i = 0; i < count; i++)
             {
-                int value = Math.Max(0, points[i]);
+                int value = Math.Clamp(points[i], 0, MaxPerAttribute);
                 _spent[i] = value;
                 TotalSpent += value;
             }

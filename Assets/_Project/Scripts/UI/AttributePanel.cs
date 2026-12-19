@@ -12,21 +12,23 @@ using UnityEngine.UI;
 namespace IdleIdle.UI
 {
     /// <summary>
-    /// Aba de atributos na parte de baixo da tela. Fechada mostra só o cabeçalho (pontos livres e o
-    /// botão de subir nível); tocada, cresce até a metade da tela e mostra Força, Vida, Defesa e
-    /// Velocidade de ataque, cada um com o valor atual e um botão "+" para gastar ponto.
+    /// Aba de atributos na parte de baixo da tela. Fechada mostra só o cabeçalho (título e ouro
+    /// disponível); tocada, cresce até a metade da tela e mostra a escolha de quantidade
+    /// (+1, +10, +100, Máx) e Força, Vida, Defesa e Velocidade de ataque, cada um com o valor atual e
+    /// um botão que compra a quantidade escolhida com ouro, mostrando quantos pontos e o preço.
     /// </summary>
     /// <remarks>
-    /// Só mostra e repassa ações: os pontos disponíveis e os atributos vêm prontos do Core, e o "+"
-    /// só chama <see cref="GameSimulation.TrySpendAttributePoint"/>. Textos mudam apenas por evento.
+    /// Só mostra e repassa ações: preços e atributos vêm prontos do Core, e o botão só chama
+    /// <see cref="GameSimulation.TryBuyAttributePoints"/> com a quantidade escolhida (o Core limita
+    /// ao que o ouro paga). Textos mudam apenas por evento (ouro, atributos) ou ao trocar a quantidade.
     /// A câmera do mundo se ajusta à altura da aba (ver <see cref="ViewportInsetProbe"/>), então a aba
     /// nunca cobre o herói e os monstros. Regra em <c>docs/regras/atributos.md</c>.
     /// </remarks>
     public sealed class AttributePanel : MonoBehaviour
     {
         private const int TextBufferCapacity = 48;
-        private const string PointsSuffixOne = " ponto";
-        private const string PointsSuffixMany = " pontos";
+        private const string GoldSuffix = " de ouro";
+        private const char CountPrefix = '+';
         private const string AttackPrefix = "Ataque ";
         private const string HealthPrefix = "Vida máx. ";
         private const string DefensePrefix = "Defesa ";
@@ -35,7 +37,7 @@ namespace IdleIdle.UI
         private const float ChevronOpenDegrees = 180f;
         private const float SnapThreshold = 0.5f;
 
-        /// <summary>Uma linha da aba: um atributo, o valor atual, os pontos gastos e o botão "+".</summary>
+        /// <summary>Uma linha da aba: um atributo, o valor atual, os pontos comprados e o botão de compra.</summary>
         [Serializable]
         public struct AttributeRow
         {
@@ -45,11 +47,31 @@ namespace IdleIdle.UI
             /// <summary>Valor resultante (ex.: "Ataque 22").</summary>
             public TMP_Text ValueText;
 
-            /// <summary>Pontos gastos (ex.: "+4").</summary>
+            /// <summary>Pontos comprados (ex.: "+4").</summary>
             public TMP_Text SpentText;
 
-            /// <summary>Botão de gastar um ponto.</summary>
+            /// <summary>Botão que compra a quantidade escolhida.</summary>
             public Button PlusButton;
+
+            /// <summary>No botão: quantos pontos o toque compra (ex.: "+10").</summary>
+            public TMP_Text CountText;
+
+            /// <summary>No botão: preço em ouro desses pontos.</summary>
+            public TMP_Text CostText;
+        }
+
+        /// <summary>Uma opção de quantidade (+1, +10, +100, Máx): quantos pontos o "+" gasta por toque.</summary>
+        [Serializable]
+        public struct AmountOption
+        {
+            /// <summary>Pontos pedidos por toque; <see cref="AttributeSpendAmounts.All"/> = o máximo possível.</summary>
+            public int Amount;
+
+            /// <summary>Botão que escolhe esta opção.</summary>
+            public Button Button;
+
+            /// <summary>Fundo do botão, que muda de cor quando a opção está escolhida.</summary>
+            public Image Background;
         }
 
         [SerializeField, Tooltip("A própria aba: âncora embaixo, a altura é animada.")]
@@ -67,11 +89,20 @@ namespace IdleIdle.UI
         [SerializeField, Tooltip("Conteúdo abaixo do cabeçalho; só recebe toque com a aba aberta.")]
         private CanvasGroup _body;
 
-        [SerializeField, Tooltip("Pontos livres no cabeçalho.")]
-        private TMP_Text _pointsText;
+        [SerializeField, Tooltip("Ouro disponível, no cabeçalho.")]
+        private TMP_Text _goldText;
 
         [SerializeField]
         private AttributeRow[] _rows = Array.Empty<AttributeRow>();
+
+        [SerializeField, Tooltip("Opções de quantidade, na ordem da tela. A primeira começa escolhida.")]
+        private AmountOption[] _amountOptions = Array.Empty<AmountOption>();
+
+        [SerializeField, Tooltip("Cor do botão de quantidade escolhido.")]
+        private Color _amountSelectedColor = new Color(0.95f, 0.7f, 0.15f);
+
+        [SerializeField, Tooltip("Cor dos botões de quantidade não escolhidos.")]
+        private Color _amountNormalColor = new Color(1f, 1f, 1f, 0.12f);
 
         [SerializeField, Min(0f), Tooltip("Altura fechada (só o cabeçalho), em pixels de referência.")]
         private float _collapsedHeight = 190f;
@@ -84,6 +115,8 @@ namespace IdleIdle.UI
 
         private readonly StringBuilder _textBuffer = new StringBuilder(TextBufferCapacity);
         private UnityAction[] _plusHandlers = Array.Empty<UnityAction>();
+        private UnityAction[] _amountHandlers = Array.Empty<UnityAction>();
+        private int _selectedAmountIndex;
         private GameSimulation _simulation;
         private bool _expanded;
         private bool _animating = true;
@@ -91,12 +124,17 @@ namespace IdleIdle.UI
         /// <summary>Se a aba está aberta (ou abrindo).</summary>
         public bool IsExpanded => _expanded;
 
+        /// <summary>Pontos que um toque no "+" pede agora (1 se não houver opções configuradas).</summary>
+        public int SelectedAmount =>
+            _amountOptions.Length > 0 ? _amountOptions[_selectedAmountIndex].Amount : 1;
+
         /// <summary>Liga a aba a uma simulação e mostra os valores atuais.</summary>
         public void Bind(GameSimulation simulation)
         {
             Unbind();
             _simulation = simulation;
             simulation.Events.AttributesChanged += Refresh;
+            simulation.Events.GoldChanged += OnGoldChanged;
             _toggleButton.onClick.AddListener(Toggle);
 
             _plusHandlers = new UnityAction[_rows.Length];
@@ -104,10 +142,19 @@ namespace IdleIdle.UI
             {
                 HeroAttribute attribute = _rows[i].Attribute;
                 // Uma closure por linha, criada só no Bind (nunca no meio do jogo).
-                _plusHandlers[i] = () => _simulation.TrySpendAttributePoint(attribute);
+                _plusHandlers[i] = () => _simulation.TryBuyAttributePoints(attribute, SelectedAmount);
                 _rows[i].PlusButton.onClick.AddListener(_plusHandlers[i]);
             }
 
+            _amountHandlers = new UnityAction[_amountOptions.Length];
+            for (int i = 0; i < _amountOptions.Length; i++)
+            {
+                int index = i;
+                _amountHandlers[i] = () => SelectAmount(index);
+                _amountOptions[i].Button.onClick.AddListener(_amountHandlers[i]);
+            }
+
+            SelectAmount(_selectedAmountIndex);
             Refresh();
         }
 
@@ -120,13 +167,43 @@ namespace IdleIdle.UI
             }
 
             _simulation.Events.AttributesChanged -= Refresh;
+            _simulation.Events.GoldChanged -= OnGoldChanged;
             _toggleButton.onClick.RemoveListener(Toggle);
             for (int i = 0; i < _rows.Length; i++)
             {
                 _rows[i].PlusButton.onClick.RemoveListener(_plusHandlers[i]);
             }
 
+            for (int i = 0; i < _amountOptions.Length; i++)
+            {
+                _amountOptions[i].Button.onClick.RemoveListener(_amountHandlers[i]);
+            }
+
             _simulation = null;
+        }
+
+        /// <summary>
+        /// Escolhe quantos pontos o "+" gasta (índice em <c>_amountOptions</c>) e destaca o botão.
+        /// A escolha vale só para esta sessão; ao abrir o jogo volta para a primeira opção.
+        /// </summary>
+        public void SelectAmount(int index)
+        {
+            if (_amountOptions.Length == 0)
+            {
+                return;
+            }
+
+            _selectedAmountIndex = Mathf.Clamp(index, 0, _amountOptions.Length - 1);
+            for (int i = 0; i < _amountOptions.Length; i++)
+            {
+                Image background = _amountOptions[i].Background;
+                if (background != null)
+                {
+                    background.color = i == _selectedAmountIndex ? _amountSelectedColor : _amountNormalColor;
+                }
+            }
+
+            Refresh(); // os botões mostram quantos pontos e o preço da quantidade escolhida
         }
 
         /// <summary>Abre ou fecha a aba.</summary>
@@ -198,13 +275,13 @@ namespace IdleIdle.UI
                 return;
             }
 
-            int available = _simulation.HeroProgression.AvailableAttributePoints;
             _textBuffer.Clear();
-            NumberFormatter.AppendInteger(_textBuffer, available);
-            _textBuffer.Append(available == 1 ? PointsSuffixOne : PointsSuffixMany);
-            _pointsText.SetText(_textBuffer);
+            NumberFormatter.AppendAbbreviated(_textBuffer, _simulation.World.Wallet.Gold);
+            _textBuffer.Append(GoldSuffix);
+            _goldText.SetText(_textBuffer);
 
             var hero = _simulation.World.Hero;
+            int requested = SelectedAmount;
             for (int i = 0; i < _rows.Length; i++)
             {
                 AttributeRow row = _rows[i];
@@ -215,9 +292,35 @@ namespace IdleIdle.UI
                 NumberFormatter.AppendInteger(_textBuffer, hero.Attributes.Get(row.Attribute));
                 row.SpentText.SetText(_textBuffer);
 
-                row.PlusButton.interactable = available > 0;
+                RefreshBuyButton(row, requested);
             }
         }
+
+        // Botão de compra: "+N" (quantos o toque compra agora) e o preço em ouro. Sem ouro nem para
+        // um ponto, fica desabilitado e mostra o preço do pedido, para o jogador saber quanto falta.
+        private void RefreshBuyButton(in AttributeRow row, int requested)
+        {
+            var progression = _simulation.HeroProgression;
+            double cost = progression.PurchaseCost(row.Attribute, requested, out int count);
+            row.PlusButton.interactable = count > 0;
+
+            if (row.CountText != null)
+            {
+                int shown = count > 0 ? count : (requested == AttributeSpendAmounts.All ? 1 : requested);
+                _textBuffer.Clear().Append(CountPrefix);
+                NumberFormatter.AppendInteger(_textBuffer, shown);
+                row.CountText.SetText(_textBuffer);
+            }
+
+            if (row.CostText != null)
+            {
+                _textBuffer.Clear();
+                NumberFormatter.AppendAbbreviated(_textBuffer, cost);
+                row.CostText.SetText(_textBuffer);
+            }
+        }
+
+        private void OnGoldChanged(double gold) => Refresh();
 
         // Escreve no buffer o valor do atributo de combate que o ponto melhora.
         private void WriteValue(HeroAttribute attribute, in CombatStats stats)

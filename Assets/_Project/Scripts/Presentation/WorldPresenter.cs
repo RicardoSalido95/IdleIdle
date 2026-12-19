@@ -38,6 +38,9 @@ namespace IdleIdle.Presentation
         [SerializeField]
         private ParallaxBackground _background;
 
+        [SerializeField, Tooltip("Opcional. Faíscas, clarões e tremida da câmera do combate.")]
+        private CombatEffects _effects;
+
         [SerializeField, Min(0f), Tooltip("Altura do arco da flecha em fração da distância (0 = reta).")]
         private float _arrowArcFactor = 0.06f;
 
@@ -64,6 +67,7 @@ namespace IdleIdle.Presentation
             events.ProjectileEnded += OnProjectileEnded;
             events.StageChanged += OnStageChanged;
             events.WorldRecentered += OnWorldRecentered;
+            events.HeroDefeated += OnHeroDefeated;
 
             // Inimigos que já existiam antes do Bind também ganham boneco.
             EnemyBuffer enemies = simulation.World.Enemies;
@@ -94,6 +98,7 @@ namespace IdleIdle.Presentation
             events.ProjectileEnded -= OnProjectileEnded;
             events.StageChanged -= OnStageChanged;
             events.WorldRecentered -= OnWorldRecentered;
+            events.HeroDefeated -= OnHeroDefeated;
 
             foreach (EnemyView view in _activeEnemies.Values)
             {
@@ -202,6 +207,11 @@ namespace IdleIdle.Presentation
             if (_activeEnemies.Remove(data.EnemyId, out EnemyView view))
             {
                 _dyingEnemies.Add(view);
+                if (_effects != null)
+                {
+                    _effects.PlayEnemyDeath(BodyCenter(view));
+                }
+
                 view.PlayDeath(_onEnemyDeathFinished);
             }
         }
@@ -225,14 +235,26 @@ namespace IdleIdle.Presentation
             if (_activeEnemies.TryGetValue(data.EnemyId, out EnemyView view))
             {
                 view.PlayHit();
+                if (_effects != null)
+                {
+                    _effects.PlayEnemyHit(BodyCenter(view), data.IsCritical);
+                }
             }
         }
 
         private void OnHeroAttacked(HeroAttackedEvent data) => _heroView.PlayAttack();
 
+        private void OnHeroDefeated() => _heroView.PlayRespawn();
+
         private void OnHeroHit(HeroHitEvent data)
         {
             _heroView.PlayHit();
+            if (_effects != null)
+            {
+                Vector2 chest = _heroView.ArrowLaunchOffset;
+                _effects.PlayHeroHit(_heroView.Position + new Vector3(0f, chest.y, 0f));
+            }
+
             if (_activeEnemies.TryGetValue(data.AttackerId, out EnemyView view))
             {
                 view.PlayAttack();
@@ -276,10 +298,26 @@ namespace IdleIdle.Presentation
             }
 
             _heroView.Translate(offset);
+            foreach (ArrowView arrow in _activeArrows.Values)
+            {
+                arrow.RestartTrail();
+            }
+
+            if (_effects != null)
+            {
+                _effects.ShiftWorld(offset);
+            }
+
             if (_camera != null)
             {
                 _camera.ShiftWorld(shiftX);
             }
+        }
+
+        // Meio do corpo do monstro (onde a flecha chega), para as faíscas saírem dali.
+        private static Vector3 BodyCenter(EnemyView view)
+        {
+            return view.Position + new Vector3(0f, view.HitHeight, 0f);
         }
 
         private void ShowEnemy(int enemyId, int kind)

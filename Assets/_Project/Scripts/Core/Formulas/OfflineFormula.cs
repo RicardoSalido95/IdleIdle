@@ -1,4 +1,5 @@
 using System;
+using IdleIdle.Core.Common;
 
 namespace IdleIdle.Core.Formulas
 {
@@ -38,7 +39,8 @@ namespace IdleIdle.Core.Formulas
 
             double effectiveSeconds = Math.Min(elapsedSeconds, maxSeconds);
             double kills = Math.Floor(effectiveSeconds * heroDamagePerSecond / enemyHealth);
-            return kills * goldPerKill * efficiency;
+            // Satura: muito tempo fora numa fase alta não pode virar ouro infinito.
+            return SaturatingMath.Finite(kills * goldPerKill * efficiency);
         }
     }
 }

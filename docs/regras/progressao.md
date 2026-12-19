@@ -1,52 +1,91 @@
-# Progressão: fases e nível do herói
+# Progressão: fases, XP e nível do herói
 
 ## Objetivo
-Definir como o jogador avança: as fases (inimigos mais fortes, mais ouro) e a compra de níveis para o herói.
+Definir como o jogador avança: as fases (inimigos mais fortes, mais ouro e XP) e o nível do herói, que sobe sozinho com o XP dos abates. O ouro fica todo para os [atributos](atributos.md).
 
 ## Descrição
 
 ### Fases
 - O jogo começa na **fase 1**.
 - Cada inimigo derrotado conta um abate. Ao chegar a `KillsToAdvance` abates, a fase sobe 1 e o contador zera.
-- Inimigos que nascem depois disso usam a força e o ouro da nova fase (ver [inimigos](inimigos.md)).
+- Inimigos que nascem depois disso usam a força, o ouro e o XP da nova fase (ver [inimigos](inimigos.md)).
 
 ### Derrota do herói
 Quando a vida do herói chega a zero:
-1. todos os inimigos são removidos (sem dar ouro);
+1. todos os inimigos são removidos (sem dar ouro nem XP);
 2. os abates da fase zeram — **a fase continua a mesma**;
 3. o herói volta com a vida cheia e o ataque pronto.
 
-O ouro já ganho não é perdido.
+O ouro, o XP e o nível já ganhos não são perdidos.
 
-### Nível do herói
-O jogador gasta ouro para subir o herói de nível.
+### Ritmo esperado
+Ritmo escolhido: **lento**. Cada fase pesa, e o avanço vai ficando mais devagar sem parede dura.
+Medido com um bot que compra o ponto de atributo mais barato a cada 5 segundos, sem ganho offline:
+
+| Tempo de jogo | Fase |
+|---|---|
+| 1 min | 2 |
+| 10 min | 8 |
+| 30 min | 16 |
+| 1 h | 23 |
+| 8 h | 50 |
+| 24 h | 64 |
+| 72 h | 77 |
+
+- O começo é rápido de propósito: o jogador novo passa da fase 1 no primeiro minuto e vê o herói ficar mais forte. Depois o ritmo cai.
+- O herói morre com frequência e repete a fase; isso faz parte do ritmo (o ouro continua entrando e compra mais pontos).
+- O teste `Tests/EditMode/Stress/BalancePaceStressTests.cs` falha se o ritmo sair da faixa (fase 12–35 em 1 h, 45–90 em 24 h). Mudou o ritmo de propósito? Atualize as faixas e esta tabela.
+
+### XP e nível do herói
+Cada inimigo derrotado dá XP (ver [inimigos](inimigos.md)). Quando o XP acumulado chega ao necessário, o herói sobe de nível **sozinho**; a sobra passa para o nível seguinte.
 ```
-custo(nível)  = custoBase × crescimentoCusto^(nível − 1)
-ataque(nível) = ataqueBase + ataquePorNível × (nível − 1)
-vidaMáx(nível)= vidaBase   + vidaPorNível   × (nível − 1)
+xpNecessário(nível) = xpBase × crescimentoXp^(nível − 1)
 ```
-- O custo cresce exponencialmente e os atributos linearmente: cada nível fica relativamente mais caro, o que pede avançar de fase para ganhar mais ouro.
+- Um XP grande pode subir vários níveis de uma vez (a sobra é descontada nível a nível).
+- Não existe compra de nível com ouro.
+
+### Bônus de cada nível
+O nível dá uma porcentagem pequena de ataque e vida, aplicada **depois** dos pontos de atributo:
+```
+ataque  = (ataqueBase + pontosDeForça × ataquePorForça) × (1 + bônusAtaque × (nível − 1))
+vidaMáx = (vidaBase   + pontosDeVida  × vidaPorPonto)   × (1 + bônusVida   × (nível − 1))
+```
+- Porcentagens somadas, não juros compostos: no nível 11 com 2% por nível, o bônus é +20%.
 - Ao subir de nível, a vida ganha entra também na vida atual (ajuda na hora, no meio da luta).
-- Cada nível também dá **pontos de atributo** para o jogador distribuir (ver [atributos](atributos.md)).
-- O botão de subir nível fica no cabeçalho da aba de atributos e é desabilitado quando falta ouro.
+
+### Barra de XP na tela
+- Fica no pé da barra do topo, de ponta a ponta, com o texto **"12 / 30 XP"** (XP no nível atual / necessário).
+- Cada monstro derrotado solta um número **"+X XP"** azul acima dele: o número sobe um pouco, faz um arco e voa até a barra, encolhendo.
+- A barra **espera o número chegar** para encher (animada) e dá um pulinho. Se o nível subiu, ela enche até o fim, volta a zero e continua até o XP atual.
+- Até 12 números no ar ao mesmo tempo; se passar disso, o XP entra na barra direto, sem número.
+- O texto "Nível N" no canto do topo muda na hora em que o nível sobe.
 
 ### Valores iniciais (GameBalance)
 | Campo | Valor |
 |---|---|
 | Abates para avançar de fase | 10 |
-| Custo do nível 1 → 2 | 10 |
-| Crescimento do custo | ×1,15 |
-| Ataque por nível | +2 |
-| Vida por nível | +10 |
+| XP do nível 1 → 2 | 10 |
+| Crescimento do XP necessário | ×1,25 por nível |
+| Bônus de ataque por nível | +2% |
+| Bônus de vida por nível | +2% |
+| XP por inimigo (fase 1) | 2 (ver [inimigos](inimigos.md)) |
 
 ## Onde está no código
 - `Core/Progression/StageProgress.cs` — fase e abates.
-- `Core/Hero/HeroProgression.cs` — compra de nível.
-- `Core/Formulas/HeroLevelFormula.cs` — custo e atributos por nível.
-- `Core/Combat/DeathSystem.cs` — conta abates e trata a derrota do herói.
-- `UI/HudPresenter.cs` — mostra fase, nível, custo e o botão (que fica no cabeçalho da aba de atributos).
-- Testes: `Tests/EditMode/Formulas/HeroLevelFormulaTests.cs`, `Tests/EditMode/Simulation/GameSimulationTests.cs`.
+- `Core/Hero/HeroProgression.cs` — `AddExperience` (sobe de nível), `ExperienceToNextLevel`, `ExperienceFraction`, recálculo dos atributos.
+- `Core/Hero/HeroState.cs` — `Level` e `Experience`.
+- `Core/Formulas/HeroLevelFormula.cs` — XP necessário e bônus por nível.
+- `Core/Combat/DeathSystem.cs` — conta abates, dá ouro e XP e trata a derrota do herói.
+- `Core/Simulation/GameEvents.cs` — `EnemyDied` (traz o XP e a posição do monstro), `ExperienceChanged`, `HeroLevelChanged`.
+- `UI/ExperienceBar.cs` — a barra; `UI/ExperienceFlyout.cs` — os números "+X XP"; `UI/HudPresenter.cs` — fase, nível, vida e liga os dois.
+- Testes: `Tests/EditMode/Formulas/HeroLevelFormulaTests.cs`, `Tests/EditMode/Hero/HeroExperienceTests.cs`, `Tests/EditMode/Simulation/GameSimulationTests.cs`.
 
 ## Casos especiais
-- **Save com valores inválidos** (nível ou fase menor que 1): viram 1 ao carregar.
-- **Fase muito alta**: com crescimento exponencial, a vida dos inimigos acaba passando do herói; é o "muro" natural que pede subir de nível. Quando existir prestígio, ele entra aqui.
+- **Save com valores inválidos** (nível ou fase menor que 1): viram 1 ao carregar. XP negativo vira 0.
+- **Save antigo** (antes do XP): carrega com o nível que tinha e XP 0.
+- **XP zero, negativo ou inválido**: ignorado.
+- **XP necessário zerado no balanceamento**: o nível não sobe (sem laço infinito); o `GameBalance` não deixa o crescimento abaixo de 1.
+- **XP gigante**: o XP acumulado satura no maior `double`. Quando o XP necessário passa do que o `double` aguenta (nível 3 172 com o balanceamento atual), a barra para de encher e o nível para ali. O nível também nunca passa de `HeroLevelFormula.MaxLevel`.
+- **Fase máxima**: na maior fase possível (maior `int`) os abates contam, mas a fase não avança. Ver [números grandes](numeros-grandes.md).
+- **Offline**: só dá ouro, não XP (ver [ganho offline](ganho-offline.md)).
+- **Fase muito alta**: com crescimento exponencial, a vida dos inimigos acaba passando do herói; é o "muro" natural que pede comprar atributos. Quando existir prestígio, ele entra aqui.

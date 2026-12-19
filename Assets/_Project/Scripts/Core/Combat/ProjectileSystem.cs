@@ -1,4 +1,6 @@
+using System;
 using System.Numerics;
+using IdleIdle.Core.Common;
 using IdleIdle.Core.Enemies;
 using IdleIdle.Core.Simulation;
 
@@ -54,7 +56,8 @@ namespace IdleIdle.Core.Combat
             };
 
             _world.Projectiles.TryAdd(projectile);
-            target.IncomingDamage += damage;
+            // Soma saturada: com dano gigante, infinito − infinito daria NaN e o monstro nunca mais seria alvo.
+            target.IncomingDamage = SaturatingMath.Add(target.IncomingDamage, damage);
             _events.RaiseProjectileFired(new ProjectileFiredEvent(projectile.Id, target.Id));
             return true;
         }
@@ -95,14 +98,15 @@ namespace IdleIdle.Core.Combat
 
         private bool Hit(ref EnemyState target, in ProjectileState projectile)
         {
-            target.IncomingDamage -= projectile.Damage;
+            // Nunca negativo: depois de saturar, a subtração pode passar do que foi somado.
+            target.IncomingDamage = MathF.Max(0f, target.IncomingDamage - projectile.Damage);
             if (!target.IsAlive)
             {
                 return false;
             }
 
             target.Health -= projectile.Damage;
-            _events.RaiseEnemyHit(new EnemyHitEvent(target.Id, projectile.Damage, projectile.IsCritical));
+            _events.RaiseEnemyHit(new EnemyHitEvent(target.Id, projectile.Damage, projectile.IsCritical, target.Position.X, target.Position.Y));
             return true;
         }
     }

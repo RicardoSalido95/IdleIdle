@@ -39,6 +39,9 @@ namespace IdleIdle.Core.Enemies
         /// <summary>Ouro dado ao morrer.</summary>
         public double GoldReward;
 
+        /// <summary>XP dado ao morrer.</summary>
+        public double ExperienceReward;
+
         /// <summary>Se o inimigo ainda está vivo.</summary>
         public bool IsAlive => Health > 0f;
 

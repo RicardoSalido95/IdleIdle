@@ -68,6 +68,34 @@ namespace IdleIdle.EditorTools
         private const int ArrowTextureHeight = 15;
         private const float ArrowPixelsPerUnit = 100f;
         private const int ChevronTextureSize = 64;
+        private const int CircleTextureSize = 128;
+
+        // Sombra dos bonecos: elipse 2:1, de 1 unidade de largura (cada boneco escala a sua).
+        private const int ShadowTextureWidth = 64;
+        private const int ShadowTextureHeight = 32;
+        private static readonly Color ShadowColor = new Color(0f, 0f, 0f, 0.38f);
+
+        // Volume "3D" dos bonecos (ver Shaders/Character3D.shader).
+        private const string CharacterShaderPath = "Assets/_Project/Shaders/Character3D.shader";
+        private const string CharacterMaterialName = "Character3D.mat";
+
+        // O desenho do arqueiro inclui o arco esticado à frente: a sombra usa só parte da largura.
+        private const float HeroShadowWidthFactor = 0.42f;
+
+        // Efeitos de combate (ver docs/regras/efeitos-de-combate.md).
+        private const int SparkTextureSize = 32;
+        private const int StarTextureSize = 64;
+        private const string AdditiveParticleShader = "Legacy Shaders/Particles/Additive";
+        private const string AlphaParticleShader = "Legacy Shaders/Particles/Alpha Blended";
+        private const int SparkMaxParticles = 240;
+        private const int FlashMaxParticles = 40;
+        private const int PuffMaxParticles = 120;
+        private const float ArrowTrailSeconds = 0.12f;
+        private const float ArrowTrailWidth = 0.08f;
+        private const float ArrowTrailVertexDistance = 0.04f;
+        private static readonly Color ArrowTrailColor = new Color(1f, 0.95f, 0.8f, 0.6f);
+        private const float DamageFontSize = 56f;
+        private const float DamageOutlineWidth = 0.25f;
 
         // ---------- Cena ----------
         private const float CameraDepth = -10f;
@@ -75,9 +103,11 @@ namespace IdleIdle.EditorTools
         private const int DirtSortingOrder = -40;
         private const int FarSortingOrder = -30;
         private const int GroundSortingOrder = -20;
+        private const int ShadowSortingOrder = -5;
         private const int EnemySortingOrder = 0;
         private const int HeroSortingOrder = 5;
         private const int ArrowSortingOrder = 10;
+        private const int EffectSortingOrder = 15;
         private const int HealthBarSortingOrder = 20;
         private const int EnemyPoolSize = 8;
         private const int ArrowPoolSize = 24;
@@ -87,14 +117,45 @@ namespace IdleIdle.EditorTools
         // ---------- HUD, em pixels da resolução de referência 1080×1920 ----------
         private static readonly Vector2 ReferenceResolution = new Vector2(1080f, 1920f);
         private const float HudMargin = 40f;
-        private const float TopBarHeight = 220f;
+        private const float TopBarHeight = 270f;
         private const float LargeFontSize = 60f;
         private const float MediumFontSize = 46f;
         private const float SmallFontSize = 38f;
         private const float SheetCollapsedHeight = 200f;
         private const float RowHeight = 150f;
-        private static readonly Vector2 LevelUpButtonSize = new Vector2(400f, 150f);
-        private static readonly Vector2 PlusButtonSize = new Vector2(130f, 110f);
+        private const float AmountRowHeight = 120f;
+        private const float AmountButtonSpacing = 16f;
+        private static readonly Vector2 AmountButtonSize = new Vector2(150f, 84f);
+        private static readonly Vector2 PlusButtonSize = new Vector2(220f, 110f);
+        private const float BuyCountFontSize = 32f;
+
+        // Tela "Como jogar": botão ⓘ no topo e janela com rolagem por cima de tudo.
+        private const float InfoButtonSize = 88f;
+        private const float InfoButtonGap = 20f;
+        private const float InfoFontSize = 58f;
+        private const float RulesHeaderHeight = 150f;
+        private const float RulesCloseSize = 120f;
+        private const float RulesFontSize = 40f;
+        private const float RulesPadding = 44f;
+        private const float RulesLineSpacing = 8f;
+        private const float RulesScrollSensitivity = 160f;
+        // Acima de tudo do mundo (bonecos, efeitos) e da HUD: sem isso o herói aparecia por cima da janela.
+        private const int RulesSortingOrder = 100;
+        private static readonly Vector2 RulesWindowMarginFraction = new Vector2(0.04f, 0.06f);
+        private static readonly Color RulesBackdropColor = new Color(0f, 0f, 0f, 0.65f);
+        private static readonly Color RulesCloseColor = new Color(1f, 1f, 1f, 0.08f);
+        private static readonly Color InfoButtonColor = new Color(0.22f, 0.17f, 0.12f, 0.95f);
+
+        // Barra de XP, no pé da barra do topo, e os números "+X XP".
+        private const float ExperienceBarHeight = 46f;
+        private const float ExperienceBarBottomMargin = 22f;
+        private const float ExperienceBarInset = 4f;
+        private const float ExperienceFontSize = 30f;
+        private const float ExperienceFlyoutFontSize = 44f;
+        private const float ExperienceOutlineWidth = 0.2f;
+        private static readonly Color ExperienceBackColor = new Color(0.05f, 0.05f, 0.12f, 0.9f);
+        private static readonly Color ExperienceFillColor = new Color(0.35f, 0.6f, 1f);
+        private static readonly Color ExperienceTextColor = new Color(0.55f, 0.8f, 1f);
         private static readonly Vector2 ChevronSize = new Vector2(56f, 40f);
 
         private static readonly Color TopBarColor = new Color(0f, 0f, 0f, 0.45f);
@@ -110,6 +171,12 @@ namespace IdleIdle.EditorTools
         private static readonly Color ArrowShaftColor = new Color(0.55f, 0.36f, 0.2f);
         private static readonly Color ArrowHeadColor = new Color(0.2f, 0.2f, 0.22f);
         private static readonly Color ArrowFletchColor = new Color(0.85f, 0.25f, 0.2f);
+
+        private static readonly Color AmountNormalColor = new Color(1f, 1f, 1f, 0.12f);
+
+        // Opções de quantidade da aba de atributos: quantos pontos o "+" gasta por toque.
+        private static readonly int[] AttributeAmounts = { 1, 10, 100, AttributeSpendAmounts.All };
+        private static readonly string[] AttributeAmountLabels = { "+1", "+10", "+100", "Máx" };
 
         private static readonly string[] AttributeNames = { "Força", "Vida", "Defesa", "Vel. de ataque" };
         private static readonly HeroAttribute[] AttributeOrder =
@@ -227,6 +294,13 @@ namespace IdleIdle.EditorTools
             public Sprite BarFill;
             public Sprite Arrow;
             public Sprite Chevron;
+            public Sprite Circle;
+            public Sprite Shadow;
+            public Material Character;
+            public Material SparkEffect;
+            public Material StarEffect;
+            public Material PuffEffect;
+            public Material TrailEffect;
         }
 
         private static void ImportArt(ArtSet art)
@@ -262,6 +336,69 @@ namespace IdleIdle.EditorTools
             art.BarFill = CreateGeneratedSprite("BarFill", SolidTextureSize, SolidTextureSize, SolidTextureSize, new Vector2(0f, 0.5f), (x, y) => Color.white);
             art.Arrow = CreateGeneratedSprite("Arrow", ArrowTextureWidth, ArrowTextureHeight, ArrowPixelsPerUnit, new Vector2(0.85f, 0.5f), ArrowPixel);
             art.Chevron = CreateGeneratedSprite("Chevron", ChevronTextureSize, ChevronTextureSize, ChevronTextureSize, new Vector2(0.5f, 0.5f), ChevronPixel);
+            art.Circle = CreateGeneratedSprite("Circle", CircleTextureSize, CircleTextureSize, CircleTextureSize, new Vector2(0.5f, 0.5f), CirclePixel);
+            art.Shadow = CreateGeneratedSprite("Shadow", ShadowTextureWidth, ShadowTextureHeight, ShadowTextureWidth, new Vector2(0.5f, 0.5f), ShadowPixel);
+            art.Character = CreateCharacterMaterial();
+
+            Sprite spark = CreateGeneratedSprite("Spark", SparkTextureSize, SparkTextureSize, SparkTextureSize, new Vector2(0.5f, 0.5f), SparkPixel);
+            Sprite star = CreateGeneratedSprite("Star", StarTextureSize, StarTextureSize, StarTextureSize, new Vector2(0.5f, 0.5f), StarPixel);
+            art.SparkEffect = CreateEffectMaterial("SparkEffect.mat", AdditiveParticleShader, spark.texture);
+            art.StarEffect = CreateEffectMaterial("StarEffect.mat", AdditiveParticleShader, star.texture);
+            art.PuffEffect = CreateEffectMaterial("PuffEffect.mat", AlphaParticleShader, spark.texture);
+            art.TrailEffect = CreateEffectMaterial("TrailEffect.mat", AdditiveParticleShader, art.Solid.texture);
+        }
+
+        // Ponto de luz redondo e macio: alfa = (1 − r)², com r = distância ao centro (0 a 1).
+        private static Color SparkPixel(int x, int y)
+        {
+            float r = CenteredRadius(x, y, SparkTextureSize);
+            float alpha = r >= 1f ? 0f : (1f - r) * (1f - r);
+            return new Color(1f, 1f, 1f, alpha);
+        }
+
+        // Estrela de quatro pontas: um miolo redondo mais dois raios finos (horizontal e vertical)
+        // que afinam para as pontas. alfa = máx(miolo, raios).
+        private static Color StarPixel(int x, int y)
+        {
+            float half = StarTextureSize * 0.5f;
+            float dx = Mathf.Abs((x + 0.5f - half) / half);
+            float dy = Mathf.Abs((y + 0.5f - half) / half);
+            float r = Mathf.Sqrt(dx * dx + dy * dy);
+            float core = Mathf.Pow(Mathf.Clamp01(1f - r * 2.5f), 2f);
+            float rays = Mathf.Clamp01(1f - Mathf.Min(dx, dy) * 14f) * Mathf.Pow(Mathf.Clamp01(1f - r), 1.5f);
+            return new Color(1f, 1f, 1f, Mathf.Max(core, rays));
+        }
+
+        private static float CenteredRadius(int x, int y, int size)
+        {
+            float half = size * 0.5f;
+            float dx = (x + 0.5f - half) / half;
+            float dy = (y + 0.5f - half) / half;
+            return Mathf.Sqrt(dx * dx + dy * dy);
+        }
+
+        // Material de partícula com um dos shaders nativos (aditivo = brilho que soma luz; alfa =
+        // fumaça). Recriado a cada montagem para seguir a textura gerada.
+        private static Material CreateEffectMaterial(string fileName, string shaderName, Texture texture)
+        {
+            Shader shader = Shader.Find(shaderName);
+            if (shader == null)
+            {
+                throw new InvalidOperationException("Shader de partícula não encontrado: " + shaderName);
+            }
+
+            string path = GeneratedArtFolder + "/" + fileName;
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, path);
+            }
+
+            material.shader = shader;
+            material.mainTexture = texture;
+            EditorUtility.SetDirty(material);
+            return material;
         }
 
         // Flecha apontando para a direita: penas vermelhas, haste de madeira e ponta escura.
@@ -286,12 +423,71 @@ namespace IdleIdle.EditorTools
             return distance <= 1 ? ArrowShaftColor : Color.clear;
         }
 
+        // Sombra: elipse branca com borda suave (a cor e a transparência vêm do SpriteRenderer).
+        // alfa = (1 − r²)^1,5, com r = distância ao centro normalizada pela elipse.
+        private static Color ShadowPixel(int x, int y)
+        {
+            float dx = (x + 0.5f) / ShadowTextureWidth * 2f - 1f;
+            float dy = (y + 0.5f) / ShadowTextureHeight * 2f - 1f;
+            float r2 = dx * dx + dy * dy;
+            float alpha = r2 >= 1f ? 0f : Mathf.Pow(1f - r2, 1.5f);
+            return new Color(1f, 1f, 1f, alpha);
+        }
+
+        // Material único dos bonecos com o shader de volume. Recriado a cada montagem para seguir o shader.
+        private static Material CreateCharacterMaterial()
+        {
+            AssetDatabase.ImportAsset(CharacterShaderPath, ImportAssetOptions.ForceUpdate);
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(CharacterShaderPath);
+            if (shader == null)
+            {
+                throw new InvalidOperationException("Shader dos bonecos não encontrado em " + CharacterShaderPath);
+            }
+
+            string path = GeneratedArtFolder + "/" + CharacterMaterialName;
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, path);
+            }
+            else
+            {
+                material.shader = shader;
+                EditorUtility.SetDirty(material);
+            }
+
+            return material;
+        }
+
+        // Boneco com o material de volume e uma sombra no chão (filha da raiz, não do visual animado).
+        private static SpriteRenderer AddCharacterSprite(GameObject root, Transform visual, ArtSet art, Sprite sprite, int sortingOrder, out SpriteRenderer shadow)
+        {
+            SpriteRenderer renderer = AddSprite(visual.gameObject, sprite, sortingOrder);
+            renderer.sharedMaterial = art.Character;
+
+            Transform shadowTransform = CreateChild("Shadow", root.transform);
+            shadowTransform.SetAsFirstSibling();
+            shadow = AddSprite(shadowTransform.gameObject, art.Shadow, ShadowSortingOrder);
+            shadow.color = ShadowColor;
+            return renderer;
+        }
+
         // Triângulo apontando para cima (a aba gira 180° quando aberta).
         private static Color ChevronPixel(int x, int y)
         {
             int size = ChevronTextureSize;
             int halfWidth = (size - y) / 2;
             return Math.Abs(x - size / 2) <= halfWidth && y < size - 8 && y > 8 ? Color.white : Color.clear;
+        }
+
+        // Disco cheio com borda suave de 2 pixels (botão redondo ⓘ).
+        private static Color CirclePixel(int x, int y)
+        {
+            const float EdgePixels = 2f;
+            float r = CenteredRadius(x, y, CircleTextureSize);
+            float edge = EdgePixels / (CircleTextureSize * 0.5f);
+            return new Color(1f, 1f, 1f, Mathf.Clamp01((1f - r) / edge));
         }
 
         private static Texture2D ReadPng(string path)
@@ -380,7 +576,7 @@ namespace IdleIdle.EditorTools
         {
             var enemy = new GameObject("Enemy");
             Transform visual = CreateChild("Visual", enemy.transform);
-            SpriteRenderer renderer = AddSprite(visual.gameObject, art.Monsters[0], EnemySortingOrder);
+            SpriteRenderer renderer = AddCharacterSprite(enemy, visual, art, art.Monsters[0], EnemySortingOrder, out SpriteRenderer shadow);
 
             Transform bar = CreateChild("Health Bar", enemy.transform);
             Transform back = CreateChild("Back", bar);
@@ -399,6 +595,7 @@ namespace IdleIdle.EditorTools
             var view = enemy.AddComponent<EnemyView>();
             SetReference(view, "_visual", visual);
             SetReference(view, "_spriteRenderer", renderer);
+            SetReference(view, "_shadow", shadow);
             SetReference(view, "_healthBar", bar);
             SetReference(view, "_healthFill", fillPivot);
 
@@ -424,10 +621,151 @@ namespace IdleIdle.EditorTools
         {
             var arrow = new GameObject("Arrow");
             AddSprite(arrow, art.Arrow, ArrowSortingOrder);
-            arrow.AddComponent<ArrowView>();
+            var view = arrow.AddComponent<ArrowView>();
+            SetReference(view, "_trail", CreateArrowTrail(arrow, art));
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(arrow, PrefabFolder + "/Arrow.prefab");
             Object.DestroyImmediate(arrow);
             return prefab.GetComponent<ArrowView>();
+        }
+
+        // Rastro de luz curto atrás da flecha: afina e some até a cauda. Começa desligado; a ArrowView
+        // liga quando a flecha já está na saída do arco.
+        private static TrailRenderer CreateArrowTrail(GameObject arrow, ArtSet art)
+        {
+            var trail = arrow.AddComponent<TrailRenderer>();
+            trail.time = ArrowTrailSeconds;
+            trail.minVertexDistance = ArrowTrailVertexDistance;
+            trail.widthMultiplier = ArrowTrailWidth;
+            trail.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
+            trail.colorGradient = FadeGradient(ArrowTrailColor, ArrowTrailColor.a);
+            trail.sharedMaterial = art.TrailEffect;
+            trail.sortingOrder = ArrowSortingOrder - 1;
+            trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            trail.receiveShadows = false;
+            trail.autodestruct = false;
+            trail.emitting = false;
+            return trail;
+        }
+
+        // Gradiente de uma cor só, com o alfa caindo do valor inicial até 0.
+        private static Gradient FadeGradient(Color color, float startAlpha)
+        {
+            var gradient = new Gradient();
+            gradient.SetKeys(
+                new[] { new GradientColorKey(color, 0f), new GradientColorKey(color, 1f) },
+                new[] { new GradientAlphaKey(startAlpha, 0f), new GradientAlphaKey(0f, 1f) });
+            return gradient;
+        }
+
+        // ---------- Efeitos de combate ----------
+
+        // Os três sistemas de partícula do combate, filhos de um objeto com o CombatEffects.
+        private static CombatEffects CreateCombatEffects(Transform parent, ArtSet art, SideScrollCamera camera)
+        {
+            Transform root = CreateChild("Combat Effects", parent);
+            var effects = root.gameObject.AddComponent<CombatEffects>();
+            SetReference(effects, "_sparks", CreateSparks(root, art));
+            SetReference(effects, "_flash", CreateFlash(root, art));
+            SetReference(effects, "_puff", CreatePuff(root, art));
+            SetReference(effects, "_camera", camera);
+            return effects;
+        }
+
+        // Sistema base: espaço do mundo, sem emissão própria (o CombatEffects chama Emit), sempre
+        // tocando em laço para as partículas soltas serem simuladas.
+        private static ParticleSystem CreateEffectSystem(string name, Transform parent, Material material, int maxParticles)
+        {
+            Transform child = CreateChild(name, parent);
+            var system = child.gameObject.AddComponent<ParticleSystem>();
+            system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            ParticleSystem.MainModule main = system.main;
+            main.loop = true;
+            main.playOnAwake = true;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = maxParticles;
+
+            ParticleSystem.EmissionModule emission = system.emission;
+            emission.enabled = false;
+
+            var renderer = child.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.sortingOrder = EffectSortingOrder;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            return system;
+        }
+
+        // Faíscas: riscos que voam para todos os lados, caem com a gravidade e encolhem.
+        private static ParticleSystem CreateSparks(Transform parent, ArtSet art)
+        {
+            ParticleSystem system = CreateEffectSystem("Sparks", parent, art.SparkEffect, SparkMaxParticles);
+            ParticleSystem.MainModule main = system.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.18f, 0.38f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(3.5f, 8f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.09f, 0.16f);
+            main.gravityModifier = 1.4f;
+
+            ParticleSystem.ShapeModule shape = system.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Circle;
+            shape.radius = 0.05f;
+
+            SetFadeAndShrink(system, 1f, 0.2f);
+            var renderer = system.GetComponent<ParticleSystemRenderer>();
+            renderer.renderMode = ParticleSystemRenderMode.Stretch;
+            renderer.velocityScale = 0.035f;
+            renderer.lengthScale = 1.5f;
+            return system;
+        }
+
+        // Clarão: uma estrela parada que cresce e some num piscar (o tamanho vem de quem emite).
+        private static ParticleSystem CreateFlash(Transform parent, ArtSet art)
+        {
+            ParticleSystem system = CreateEffectSystem("Flash", parent, art.StarEffect, FlashMaxParticles);
+            ParticleSystem.MainModule main = system.main;
+            main.startLifetime = 0.14f;
+            main.startSpeed = 0f;
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+
+            ParticleSystem.ShapeModule shape = system.shape;
+            shape.enabled = false;
+
+            SetFadeAndShrink(system, 0.5f, 1.2f);
+            return system;
+        }
+
+        // Nuvem da morte: bolas macias e claras que se espalham devagar, sobem um pouco e crescem.
+        private static ParticleSystem CreatePuff(Transform parent, ArtSet art)
+        {
+            ParticleSystem system = CreateEffectSystem("Puff", parent, art.PuffEffect, PuffMaxParticles);
+            ParticleSystem.MainModule main = system.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.6f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.6f, 1.6f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.35f, 0.7f);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            main.startColor = new Color(1f, 1f, 1f, 0.8f);
+            main.gravityModifier = -0.15f;
+
+            ParticleSystem.ShapeModule shape = system.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Circle;
+            shape.radius = 0.25f;
+
+            SetFadeAndShrink(system, 0.6f, 1.4f);
+            return system;
+        }
+
+        // Alfa cai de 1 a 0 durante a vida; o tamanho vai de startScale a endScale.
+        private static void SetFadeAndShrink(ParticleSystem system, float startScale, float endScale)
+        {
+            ParticleSystem.ColorOverLifetimeModule color = system.colorOverLifetime;
+            color.enabled = true;
+            color.color = new ParticleSystem.MinMaxGradient(FadeGradient(Color.white, 1f));
+
+            ParticleSystem.SizeOverLifetimeModule size = system.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, startScale, 1f, endScale));
         }
 
         // ---------- Cena ----------
@@ -442,7 +780,7 @@ namespace IdleIdle.EditorTools
             SetReference(sideScroll, "_target", heroView.transform);
             SetReference(sideScroll, "_background", background);
 
-            WorldPresenter worldPresenter = CreateWorld(heroView, enemyPrefab, arrowPrefab, sideScroll, background);
+            WorldPresenter worldPresenter = CreateWorld(art, heroView, enemyPrefab, arrowPrefab, sideScroll, background);
             Hud hud = CreateHud(camera, art);
 
             var platform = new GameObject("Platform").AddComponent<PlatformRuntime>();
@@ -453,6 +791,7 @@ namespace IdleIdle.EditorTools
             SetReference(bootstrap, "_worldPresenter", worldPresenter);
             SetReference(bootstrap, "_hudPresenter", hud.Presenter);
             SetReference(bootstrap, "_attributePanel", hud.AttributePanel);
+            SetReference(bootstrap, "_rulesPanel", hud.RulesPanel);
             SetReference(bootstrap, "_worldCamera", sideScroll);
             SetReference(bootstrap, "_topInsetProbe", hud.TopProbe);
             SetReference(bootstrap, "_bottomInsetProbe", hud.BottomProbe);
@@ -463,8 +802,14 @@ namespace IdleIdle.EditorTools
                 worldPresenter,
                 worldPresenter.GetComponentInChildren<EnemyViewPool>(),
                 worldPresenter.GetComponentInChildren<ArrowViewPool>(),
+                worldPresenter.GetComponentInChildren<CombatEffects>(),
+                arrowPrefab,
                 hud.Presenter,
+                hud.DamageNumbers,
                 hud.AttributePanel,
+                hud.RulesPanel,
+                hud.ExperienceBar,
+                hud.ExperienceFlyout,
                 hud.TopProbe,
                 hud.BottomProbe,
                 sideScroll,
@@ -530,21 +875,23 @@ namespace IdleIdle.EditorTools
         {
             var hero = new GameObject("Hero");
             Transform visual = CreateChild("Visual", hero.transform);
-            SpriteRenderer renderer = AddSprite(visual.gameObject, art.Archer, HeroSortingOrder);
+            SpriteRenderer renderer = AddCharacterSprite(hero, visual, art, art.Archer, HeroSortingOrder, out SpriteRenderer shadow);
             var view = hero.AddComponent<HeroView>();
             SetReference(view, "_visual", visual);
             SetReference(view, "_spriteRenderer", renderer);
+            SetReference(view, "_shadow", shadow);
 
             // Ponta da flecha no desenho, em relação aos pés: (97% da largura, 55% da altura) da imagem.
             Bounds bounds = art.Archer.bounds;
             var launch = new Vector2(bounds.min.x + bounds.size.x * 0.97f, bounds.min.y + bounds.size.y * 0.55f);
             var serialized = new SerializedObject(view);
             serialized.FindProperty("_arrowLaunchOffset").vector2Value = launch;
+            serialized.FindProperty("_shadowWidthFactor").floatValue = HeroShadowWidthFactor;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return view;
         }
 
-        private static WorldPresenter CreateWorld(HeroView heroView, EnemyView enemyPrefab, ArrowView arrowPrefab, SideScrollCamera camera, ParallaxBackground background)
+        private static WorldPresenter CreateWorld(ArtSet art, HeroView heroView, EnemyView enemyPrefab, ArrowView arrowPrefab, SideScrollCamera camera, ParallaxBackground background)
         {
             var world = new GameObject("World");
 
@@ -562,6 +909,7 @@ namespace IdleIdle.EditorTools
             SetReference(presenter, "_arrowPool", arrowPool);
             SetReference(presenter, "_camera", camera);
             SetReference(presenter, "_background", background);
+            SetReference(presenter, "_effects", CreateCombatEffects(world.transform, art, camera));
             return presenter;
         }
 
@@ -573,6 +921,10 @@ namespace IdleIdle.EditorTools
             public AttributePanel AttributePanel;
             public ViewportInsetProbe TopProbe;
             public ViewportInsetProbe BottomProbe;
+            public ExperienceBar ExperienceBar;
+            public ExperienceFlyout ExperienceFlyout;
+            public DamageNumbers DamageNumbers;
+            public RulesPanel RulesPanel;
         }
 
         private static Hud CreateHud(Camera camera, ArtSet art)
@@ -595,34 +947,111 @@ namespace IdleIdle.EditorTools
             SetReference(safeArea.gameObject.AddComponent<SafeAreaFitter>(), "_canvasCamera", camera);
 
             var hud = new Hud();
-            TMP_Text gold, stage, level, health;
-            hud.TopProbe = CreateTopBar(safeArea, camera, art.Font, out gold, out stage, out level, out health);
+            // Primeiro: os números de dano ficam por baixo de toda a HUD.
+            hud.DamageNumbers = CreateDamageNumbers(safeArea, canvas, camera, art.Font);
 
-            Button levelUpButton;
-            TMP_Text cost;
-            hud.AttributePanel = CreateAttributePanel(safeArea, camera, art, out hud.BottomProbe, out levelUpButton, out cost);
+            TMP_Text gold, stage, level, health;
+            hud.TopProbe = CreateTopBar(safeArea, camera, art, out gold, out stage, out level, out health, out ExperienceBar experienceBar, out Button infoButton);
+            hud.AttributePanel = CreateAttributePanel(safeArea, camera, art, out hud.BottomProbe);
+
+            // Por último: os números de XP voam por cima da barra do topo e da aba.
+            ExperienceFlyout flyout = CreateExperienceFlyout(safeArea, canvas, camera, art.Font, experienceBar);
+            SetReference(experienceBar, "_flyout", flyout);
+
+            // Por cima de tudo: a tela "Como jogar", aberta pelo ⓘ.
+            hud.RulesPanel = CreateRulesPanel(canvasObject.transform, camera, art, infoButton);
 
             hud.Presenter = canvasObject.AddComponent<HudPresenter>();
             SetReference(hud.Presenter, "_goldText", gold);
             SetReference(hud.Presenter, "_stageText", stage);
             SetReference(hud.Presenter, "_heroLevelText", level);
-            SetReference(hud.Presenter, "_levelUpCostText", cost);
-            SetReference(hud.Presenter, "_levelUpButton", levelUpButton);
             SetReference(hud.Presenter, "_heroHealthText", health);
+            SetReference(hud.Presenter, "_experienceBar", experienceBar);
+            SetReference(hud.Presenter, "_experienceFlyout", flyout);
+            SetReference(hud.Presenter, "_damageNumbers", hud.DamageNumbers);
+            hud.ExperienceBar = experienceBar;
+            hud.ExperienceFlyout = flyout;
             return hud;
         }
 
-        // Barra do topo, escura e translúcida, para o texto ler bem sobre o céu.
-        private static ViewportInsetProbe CreateTopBar(RectTransform safeArea, Camera camera, TMP_FontAsset font, out TMP_Text gold, out TMP_Text stage, out TMP_Text level, out TMP_Text health)
+        // Barra de XP: fundo escuro, preenchimento que cresce da esquerda e o texto "12 / 30 XP" por cima.
+        private static ExperienceBar CreateExperienceBar(RectTransform topBar, ArtSet art)
         {
+            float bottom = ExperienceBarBottomMargin;
+            RectTransform frame = CreateRect("Experience Bar", topBar, Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, bottom), new Vector2(-HudMargin * 2f, ExperienceBarHeight));
+            var background = frame.gameObject.AddComponent<Image>();
+            background.sprite = art.Solid;
+            background.color = ExperienceBackColor;
+            background.raycastTarget = false;
+
+            RectTransform fill = CreateRect("Fill", frame, Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero);
+            fill.offsetMin = new Vector2(ExperienceBarInset, ExperienceBarInset);
+            fill.offsetMax = new Vector2(-ExperienceBarInset, -ExperienceBarInset);
+            var fillImage = fill.gameObject.AddComponent<Image>();
+            fillImage.sprite = art.Solid;
+            fillImage.color = ExperienceFillColor;
+            fillImage.raycastTarget = false;
+
+            TMP_Text text = CreateText("Text", frame, art.Font, new Vector2(0.5f, 0.5f), Vector2.zero, ExperienceFontSize, TextAlignmentOptions.Center);
+            text.rectTransform.sizeDelta = new Vector2(ReferenceResolution.x - HudMargin * 2f, ExperienceBarHeight);
+
+            var bar = frame.gameObject.AddComponent<ExperienceBar>();
+            SetReference(bar, "_fill", fill);
+            SetReference(bar, "_text", text);
+            SetReference(bar, "_punchTarget", frame);
+            return bar;
+        }
+
+        // Camada dos números de dano, com Canvas próprio: os números se mexem todo quadro e, assim,
+        // só esta camada é refeita (a HUD parada não). Fica atrás da barra do topo e da aba.
+        private static DamageNumbers CreateDamageNumbers(RectTransform safeArea, Canvas canvas, Camera camera, TMP_FontAsset font)
+        {
+            RectTransform layer = CreateRect("Damage Numbers", safeArea, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            layer.gameObject.AddComponent<Canvas>();
+            TMP_Text template = CreateText("Damage Number", layer, font, new Vector2(0.5f, 0.5f), Vector2.zero, DamageFontSize, TextAlignmentOptions.Center);
+            template.outlineWidth = DamageOutlineWidth;
+            template.outlineColor = Color.black;
+
+            var numbers = layer.gameObject.AddComponent<DamageNumbers>();
+            SetReference(numbers, "_worldCamera", camera);
+            SetReference(numbers, "_canvas", canvas);
+            SetReference(numbers, "_template", template);
+            return numbers;
+        }
+
+        // Camada que cobre a tela inteira com o pool de números "+X XP" (não recebe toque).
+        private static ExperienceFlyout CreateExperienceFlyout(RectTransform safeArea, Canvas canvas, Camera camera, TMP_FontAsset font, ExperienceBar bar)
+        {
+            RectTransform layer = CreateRect("Experience Flyout", safeArea, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            TMP_Text template = CreateText("XP Number", layer, font, new Vector2(0.5f, 0.5f), Vector2.zero, ExperienceFlyoutFontSize, TextAlignmentOptions.Center);
+            template.color = ExperienceTextColor;
+            template.outlineWidth = ExperienceOutlineWidth;
+            template.outlineColor = Color.black;
+
+            var flyout = layer.gameObject.AddComponent<ExperienceFlyout>();
+            SetReference(flyout, "_worldCamera", camera);
+            SetReference(flyout, "_canvas", canvas);
+            SetReference(flyout, "_target", (RectTransform)bar.transform);
+            SetReference(flyout, "_bar", bar);
+            SetReference(flyout, "_template", template);
+            return flyout;
+        }
+
+        // Barra do topo, escura e translúcida, para o texto ler bem sobre o céu.
+        private static ViewportInsetProbe CreateTopBar(RectTransform safeArea, Camera camera, ArtSet art, out TMP_Text gold, out TMP_Text stage, out TMP_Text level, out TMP_Text health, out ExperienceBar experienceBar, out Button infoButton)
+        {
+            TMP_FontAsset font = art.Font;
             RectTransform topBar = CreateRect("Top Bar", safeArea, new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, TopBarHeight));
             topBar.gameObject.AddComponent<Image>().color = TopBarColor;
 
             gold = CreateText("Gold", topBar, font, new Vector2(0f, 1f), new Vector2(HudMargin, -HudMargin), LargeFontSize, TextAlignmentOptions.TopLeft);
             gold.color = AccentTextColor;
             stage = CreateText("Stage", topBar, font, new Vector2(0.5f, 1f), new Vector2(0f, -HudMargin), LargeFontSize, TextAlignmentOptions.Top);
-            level = CreateText("Hero Level", topBar, font, new Vector2(1f, 1f), new Vector2(-HudMargin, -HudMargin), LargeFontSize, TextAlignmentOptions.TopRight);
+            // O nível fica à esquerda do botão ⓘ, que ocupa o canto direito da primeira linha.
+            level = CreateText("Hero Level", topBar, font, new Vector2(1f, 1f), new Vector2(-HudMargin - InfoButtonSize - InfoButtonGap, -HudMargin), LargeFontSize, TextAlignmentOptions.TopRight);
             health = CreateText("Hero Health", topBar, font, new Vector2(0.5f, 1f), new Vector2(0f, -HudMargin - LargeFontSize * 1.6f), SmallFontSize, TextAlignmentOptions.Top);
+            experienceBar = CreateExperienceBar(topBar, art);
+            infoButton = CreateInfoButton(topBar, art);
 
             var probe = topBar.gameObject.AddComponent<ViewportInsetProbe>();
             SetEnum(probe, "_edge", (int)ViewportInsetProbe.Edge.Top);
@@ -630,8 +1059,106 @@ namespace IdleIdle.EditorTools
             return probe;
         }
 
-        // Aba de atributos: cabeçalho (abre/fecha, pontos livres, subir nível) e uma linha por atributo.
-        private static AttributePanel CreateAttributePanel(RectTransform safeArea, Camera camera, ArtSet art, out ViewportInsetProbe probe, out Button levelUpButton, out TMP_Text costText)
+        // Botão redondo "i" no canto direito da primeira linha do topo, na altura do texto do nível.
+        private static Button CreateInfoButton(RectTransform topBar, ArtSet art)
+        {
+            Vector2 position = new Vector2(-HudMargin, -HudMargin - LargeFontSize * 0.75f);
+            RectTransform rect = CreateRect("Info Button", topBar, Vector2.one, Vector2.one, new Vector2(1f, 0.5f), position, new Vector2(InfoButtonSize, InfoButtonSize));
+            var image = rect.gameObject.AddComponent<Image>();
+            image.sprite = art.Circle;
+            image.color = InfoButtonColor;
+            var button = rect.gameObject.AddComponent<Button>();
+
+            TMP_Text label = CreateText("Label", rect, art.Font, new Vector2(0.5f, 0.5f), Vector2.zero, InfoFontSize, TextAlignmentOptions.Center);
+            label.rectTransform.sizeDelta = new Vector2(InfoButtonSize, InfoButtonSize);
+            label.color = AccentTextColor;
+            label.text = "i";
+            return button;
+        }
+
+        // Tela "Como jogar": fundo escuro na tela inteira (tocar fecha) e, dentro da área segura, a
+        // janela com título, X e o texto com rolagem. Canvas próprio: rolar não refaz o resto da HUD.
+        private static RulesPanel CreateRulesPanel(Transform canvasRoot, Camera camera, ArtSet art, Button openButton)
+        {
+            RectTransform root = CreateRect("Rules", canvasRoot, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            RectTransform overlay = CreateRect("Overlay", root, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var overlayCanvas = overlay.gameObject.AddComponent<Canvas>();
+            overlayCanvas.overrideSorting = true;
+            overlayCanvas.sortingOrder = RulesSortingOrder;
+            overlay.gameObject.AddComponent<GraphicRaycaster>(); // Canvas filho precisa do seu para receber toque
+
+            RectTransform backdrop = CreateRect("Backdrop", overlay, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var backdropImage = backdrop.gameObject.AddComponent<Image>();
+            backdropImage.sprite = art.Solid;
+            backdropImage.color = RulesBackdropColor;
+            var backdropButton = backdrop.gameObject.AddComponent<Button>();
+            backdropButton.transition = Selectable.Transition.None;
+
+            RectTransform safe = CreateRect("Safe Area", overlay, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            SetReference(safe.gameObject.AddComponent<SafeAreaFitter>(), "_canvasCamera", camera);
+
+            Vector2 margin = RulesWindowMarginFraction;
+            RectTransform window = CreateRect("Window", safe, margin, Vector2.one - margin, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            window.gameObject.AddComponent<Image>().color = SheetColor; // a janela segura o toque: só o fundo fecha
+
+            RectTransform header = CreateRect("Header", window, new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, RulesHeaderHeight));
+            header.gameObject.AddComponent<Image>().color = SheetHeaderColor;
+            TMP_Text title = CreateText("Title", header, art.Font, new Vector2(0f, 0.5f), new Vector2(RulesPadding, 0f), MediumFontSize, TextAlignmentOptions.Left);
+            title.rectTransform.pivot = new Vector2(0f, 0.5f);
+            title.color = AccentTextColor;
+            title.text = "Como jogar";
+
+            float closeInset = (RulesHeaderHeight - RulesCloseSize) * 0.5f;
+            RectTransform close = CreateRect("Close", header, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-closeInset, 0f), new Vector2(RulesCloseSize, RulesCloseSize));
+            close.gameObject.AddComponent<Image>().color = RulesCloseColor;
+            var closeButton = close.gameObject.AddComponent<Button>();
+            TMP_Text closeLabel = CreateText("Label", close, art.Font, new Vector2(0.5f, 0.5f), Vector2.zero, LargeFontSize, TextAlignmentOptions.Center);
+            closeLabel.rectTransform.sizeDelta = new Vector2(RulesCloseSize, RulesCloseSize);
+            closeLabel.text = "X";
+
+            // Área com rolagem: arrastar com o dedo ou o mouse, ou a roda do mouse no PC.
+            RectTransform viewport = CreateRect("Viewport", window, Vector2.zero, Vector2.one, new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
+            viewport.offsetMax = new Vector2(0f, -RulesHeaderHeight);
+            viewport.offsetMin = Vector2.zero;
+            viewport.gameObject.AddComponent<Image>().color = Color.clear; // recebe o arrasto
+            viewport.gameObject.AddComponent<RectMask2D>();
+
+            RectTransform content = CreateRect("Content", viewport, new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
+            var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            int padding = Mathf.RoundToInt(RulesPadding);
+            layout.padding = new RectOffset(padding, padding, padding, padding);
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandHeight = false;
+            content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            TMP_Text body = CreateText("Text", content, art.Font, new Vector2(0f, 1f), Vector2.zero, RulesFontSize, TextAlignmentOptions.TopLeft);
+            body.fontStyle = FontStyles.Normal;
+            body.textWrappingMode = TextWrappingModes.Normal;
+            body.richText = true;
+            body.lineSpacing = RulesLineSpacing;
+
+            var scroll = window.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewport;
+            scroll.content = content;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = RulesScrollSensitivity;
+
+            var panel = root.gameObject.AddComponent<RulesPanel>();
+            SetReference(panel, "_openButton", openButton);
+            SetReference(panel, "_closeButton", closeButton);
+            SetReference(panel, "_backdropButton", backdropButton);
+            SetReference(panel, "_overlay", overlay.gameObject);
+            SetReference(panel, "_content", body);
+            SetReference(panel, "_scroll", scroll);
+            overlay.gameObject.SetActive(false); // começa fechada
+            return panel;
+        }
+
+        // Aba de atributos: cabeçalho (abre/fecha, ouro disponível) e uma linha por atributo.
+        private static AttributePanel CreateAttributePanel(RectTransform safeArea, Camera camera, ArtSet art, out ViewportInsetProbe probe)
         {
             TMP_FontAsset font = art.Font;
             RectTransform sheet = CreateRect("Attribute Panel", safeArea, Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, SheetCollapsedHeight));
@@ -642,7 +1169,7 @@ namespace IdleIdle.EditorTools
             RectTransform header = CreateRect("Header", sheet, new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, SheetCollapsedHeight));
             header.gameObject.AddComponent<Image>().color = SheetHeaderColor;
 
-            RectTransform toggleRect = CreateRect("Toggle", header, Vector2.zero, new Vector2(0.6f, 1f), new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero);
+            RectTransform toggleRect = CreateRect("Toggle", header, Vector2.zero, Vector2.one, new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero);
             toggleRect.gameObject.AddComponent<Image>().color = Color.clear; // área de toque invisível
             var toggle = toggleRect.gameObject.AddComponent<Button>();
 
@@ -656,11 +1183,9 @@ namespace IdleIdle.EditorTools
             TMP_Text title = CreateText("Title", toggleRect, font, new Vector2(0f, 0.5f), new Vector2(textLeft, MediumFontSize * 0.55f), MediumFontSize, TextAlignmentOptions.Left);
             title.rectTransform.pivot = new Vector2(0f, 0.5f);
             title.text = "Atributos";
-            TMP_Text points = CreateText("Points", toggleRect, font, new Vector2(0f, 0.5f), new Vector2(textLeft, -SmallFontSize * 0.7f), SmallFontSize, TextAlignmentOptions.Left);
-            points.rectTransform.pivot = new Vector2(0f, 0.5f);
-            points.color = AccentTextColor;
-
-            levelUpButton = CreateLevelUpButton(header, font, out costText);
+            TMP_Text goldText = CreateText("Gold", toggleRect, font, new Vector2(0f, 0.5f), new Vector2(textLeft, -SmallFontSize * 0.7f), SmallFontSize, TextAlignmentOptions.Left);
+            goldText.rectTransform.pivot = new Vector2(0f, 0.5f);
+            goldText.color = AccentTextColor;
 
             // Corpo com as linhas; só recebe toque com a aba aberta (CanvasGroup controlado pela aba).
             RectTransform body = CreateRect("Body", sheet, Vector2.zero, Vector2.one, new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
@@ -674,14 +1199,30 @@ namespace IdleIdle.EditorTools
             rows.arraySize = AttributeOrder.Length;
             for (int i = 0; i < AttributeOrder.Length; i++)
             {
-                CreateAttributeRow(body, font, i, out TMP_Text value, out TMP_Text spent, out Button plus);
+                CreateAttributeRow(body, font, i, out TMP_Text value, out TMP_Text spent, out Button plus, out TMP_Text count, out TMP_Text cost);
                 SerializedProperty row = rows.GetArrayElementAtIndex(i);
                 row.FindPropertyRelative("Attribute").intValue = (int)AttributeOrder[i];
                 row.FindPropertyRelative("ValueText").objectReferenceValue = value;
                 row.FindPropertyRelative("SpentText").objectReferenceValue = spent;
                 row.FindPropertyRelative("PlusButton").objectReferenceValue = plus;
+                row.FindPropertyRelative("CountText").objectReferenceValue = count;
+                row.FindPropertyRelative("CostText").objectReferenceValue = cost;
             }
 
+            RectTransform amountRow = CreateAmountRow(body, font);
+            SerializedProperty amounts = serialized.FindProperty("_amountOptions");
+            amounts.arraySize = AttributeAmounts.Length;
+            for (int i = 0; i < AttributeAmounts.Length; i++)
+            {
+                Button button = CreateAmountButton(amountRow, font, i, out Image background);
+                SerializedProperty option = amounts.GetArrayElementAtIndex(i);
+                option.FindPropertyRelative("Amount").intValue = AttributeAmounts[i];
+                option.FindPropertyRelative("Button").objectReferenceValue = button;
+                option.FindPropertyRelative("Background").objectReferenceValue = background;
+            }
+
+            serialized.FindProperty("_amountSelectedColor").colorValue = ButtonColor;
+            serialized.FindProperty("_amountNormalColor").colorValue = AmountNormalColor;
             serialized.FindProperty("_collapsedHeight").floatValue = SheetCollapsedHeight;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
@@ -690,7 +1231,7 @@ namespace IdleIdle.EditorTools
             SetReference(panel, "_toggleButton", toggle);
             SetReference(panel, "_chevron", chevron);
             SetReference(panel, "_body", bodyGroup);
-            SetReference(panel, "_pointsText", points);
+            SetReference(panel, "_goldText", goldText);
 
             probe = sheet.gameObject.AddComponent<ViewportInsetProbe>();
             SetEnum(probe, "_edge", (int)ViewportInsetProbe.Edge.Bottom);
@@ -698,26 +1239,38 @@ namespace IdleIdle.EditorTools
             return panel;
         }
 
-        private static Button CreateLevelUpButton(RectTransform header, TMP_FontAsset font, out TMP_Text costText)
+        // Linha no topo do corpo da aba: "Quantidade" e os botões +1/+10/+100/Máx, alinhados à direita
+        // (na coluna dos "+", para o polegar ir direto de um para o outro).
+        private static RectTransform CreateAmountRow(RectTransform body, TMP_FontAsset font)
         {
-            RectTransform rect = CreateRect("Level Up Button", header, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-HudMargin, 0f), LevelUpButtonSize);
-            rect.gameObject.AddComponent<Image>().color = ButtonColor;
+            RectTransform row = CreateRect("Amount", body, new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, AmountRowHeight));
+            TMP_Text label = CreateText("Label", row, font, new Vector2(0f, 0.5f), new Vector2(HudMargin, 0f), SmallFontSize, TextAlignmentOptions.Left);
+            label.rectTransform.pivot = new Vector2(0f, 0.5f);
+            label.text = "Quantidade";
+            label.color = new Color(1f, 1f, 1f, 0.8f);
+            return row;
+        }
+
+        private static Button CreateAmountButton(RectTransform amountRow, TMP_FontAsset font, int index, out Image background)
+        {
+            // Da direita para a esquerda: a última opção (Máx) fica na borda direita.
+            int fromRight = AttributeAmounts.Length - 1 - index;
+            float x = -HudMargin - fromRight * (AmountButtonSize.x + AmountButtonSpacing);
+            RectTransform rect = CreateRect(AttributeAmountLabels[index], amountRow, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(x, 0f), AmountButtonSize);
+            background = rect.gameObject.AddComponent<Image>();
+            background.color = AmountNormalColor;
             var button = rect.gameObject.AddComponent<Button>();
 
-            TMP_Text label = CreateText("Label", rect, font, new Vector2(0.5f, 0.5f), new Vector2(0f, SmallFontSize * 0.6f), SmallFontSize, TextAlignmentOptions.Center);
-            label.rectTransform.sizeDelta = new Vector2(LevelUpButtonSize.x, SmallFontSize * 1.3f);
-            label.text = "Subir nível";
-            label.color = ButtonTextColor;
-
-            costText = CreateText("Cost", rect, font, new Vector2(0.5f, 0.5f), new Vector2(0f, -SmallFontSize * 0.6f), SmallFontSize, TextAlignmentOptions.Center);
-            costText.rectTransform.sizeDelta = new Vector2(LevelUpButtonSize.x, SmallFontSize * 1.3f);
-            costText.color = ButtonTextColor;
+            TMP_Text label = CreateText("Label", rect, font, new Vector2(0.5f, 0.5f), Vector2.zero, SmallFontSize, TextAlignmentOptions.Center);
+            label.rectTransform.sizeDelta = AmountButtonSize;
+            label.text = AttributeAmountLabels[index];
             return button;
         }
 
-        private static void CreateAttributeRow(RectTransform body, TMP_FontAsset font, int index, out TMP_Text value, out TMP_Text spent, out Button plus)
+        private static void CreateAttributeRow(RectTransform body, TMP_FontAsset font, int index, out TMP_Text value, out TMP_Text spent, out Button plus, out TMP_Text count, out TMP_Text cost)
         {
-            float top = -index * RowHeight;
+            // As linhas começam abaixo da linha de quantidade.
+            float top = -AmountRowHeight - index * RowHeight;
             RectTransform row = CreateRect(AttributeNames[index], body, new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, top), new Vector2(0f, RowHeight));
             if (index % 2 == 0)
             {
@@ -743,9 +1296,15 @@ namespace IdleIdle.EditorTools
             RectTransform plusRect = CreateRect("Plus", row, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-HudMargin, 0f), PlusButtonSize);
             plusRect.gameObject.AddComponent<Image>().color = PlusButtonColor;
             plus = plusRect.gameObject.AddComponent<Button>();
-            TMP_Text plusLabel = CreateText("Label", plusRect, font, new Vector2(0.5f, 0.5f), Vector2.zero, LargeFontSize, TextAlignmentOptions.Center);
-            plusLabel.rectTransform.sizeDelta = PlusButtonSize;
-            plusLabel.text = "+";
+
+            // Botão de compra em duas linhas: quantos pontos ("+10") e o preço em ouro.
+            Vector2 lineSize = new Vector2(PlusButtonSize.x, PlusButtonSize.y * 0.5f);
+            count = CreateText("Count", plusRect, font, new Vector2(0.5f, 0.5f), new Vector2(0f, lineSize.y * 0.45f), BuyCountFontSize, TextAlignmentOptions.Center);
+            count.rectTransform.sizeDelta = lineSize;
+            count.text = "+1";
+            cost = CreateText("Cost", plusRect, font, new Vector2(0.5f, 0.5f), new Vector2(0f, -lineSize.y * 0.4f), SmallFontSize, TextAlignmentOptions.Center);
+            cost.rectTransform.sizeDelta = lineSize;
+            cost.color = ButtonTextColor;
         }
 
         private static TMP_Text CreateText(string name, Transform parent, TMP_FontAsset font, Vector2 anchor, Vector2 position, float fontSize, TextAlignmentOptions alignment)

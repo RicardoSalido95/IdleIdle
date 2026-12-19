@@ -79,7 +79,7 @@ namespace IdleIdle.Core.Combat
                 {
                     // Sem flecha (ou sem espaço para mais uma): o dano entra na hora.
                     target.Health -= damage;
-                    _events.RaiseEnemyHit(new EnemyHitEvent(target.Id, damage, isCritical));
+                    _events.RaiseEnemyHit(new EnemyHitEvent(target.Id, damage, isCritical, target.Position.X, target.Position.Y));
                 }
 
                 hero.AttackCooldown += hero.Stats.AttackInterval;
@@ -112,7 +112,7 @@ namespace IdleIdle.Core.Combat
                 {
                     float damage = RollDamage(enemy.Stats, hero.Stats.Defense, out bool isCritical);
                     hero.Health -= damage;
-                    _events.RaiseHeroHit(new HeroHitEvent(enemy.Id, damage, isCritical));
+                    _events.RaiseHeroHit(new HeroHitEvent(enemy.Id, damage, isCritical, hero.Position.X, hero.Position.Y));
                     enemy.AttackCooldown += enemy.Stats.AttackInterval;
                 }
 

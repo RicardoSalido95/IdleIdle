@@ -39,10 +39,10 @@ namespace IdleIdle.Data
                 CritChance = 0.05f,
                 CritMultiplier = 2f,
             },
-            AttackPerLevel = 2f,
-            HealthPerLevel = 10f,
-            LevelUpBaseCost = 10d,
-            LevelUpCostGrowth = 1.15d,
+            ExperienceBaseRequired = 10d,
+            ExperienceGrowth = 1.25d,
+            AttackBonusPerLevel = 0.02f,
+            HealthBonusPerLevel = 0.02f,
             ProjectileSpeed = 16f,
         };
 
@@ -51,8 +51,8 @@ namespace IdleIdle.Data
         {
             BaseStats = new CombatStats
             {
-                MaxHealth = 30f,
-                Attack = 4f,
+                MaxHealth = 20f,
+                Attack = 2f,
                 AttacksPerSecond = 0.8f,
                 AttackRange = 2f,
                 MoveSpeed = 1.6f,
@@ -60,10 +60,12 @@ namespace IdleIdle.Data
                 CritChance = 0f,
                 CritMultiplier = 1f,
             },
-            HealthGrowthPerStage = 1.15f,
+            HealthGrowthPerStage = 1.16f,
             AttackGrowthPerStage = 1.1f,
-            BaseGoldReward = 2d,
+            BaseGoldReward = 1d,
             GoldGrowthPerStage = 1.12d,
+            BaseExperienceReward = 2d,
+            ExperienceGrowthPerStage = 1.1d,
             KindCount = 6,
         };
 
@@ -81,12 +83,15 @@ namespace IdleIdle.Data
         [SerializeField]
         private AttributeConfig _attributes = new AttributeConfig
         {
-            PointsPerLevel = 3,
-            AttackPerStrength = 1.5f,
-            HealthPerVitality = 12f,
+            AttackGrowthPerStrength = 0.07f,
+            HealthGrowthPerVitality = 0.1f,
             DefensePerPoint = 4f,
             AttackSpeedPerPoint = 0.04f,
             MaxAttacksPerSecond = 5f,
+            StrengthCost = new AttributeCostConfig { BaseCost = 10d, Growth = 1.13d },
+            VitalityCost = new AttributeCostConfig { BaseCost = 10d, Growth = 1.13d },
+            DefenseCost = new AttributeCostConfig { BaseCost = 8d, Growth = 1.14d },
+            AttackSpeedCost = new AttributeCostConfig { BaseCost = 12d, Growth = 1.18d },
         };
 
         [SerializeField]
@@ -112,7 +117,7 @@ namespace IdleIdle.Data
             _stage.KillsToAdvance = Mathf.Max(MinimumCount, _stage.KillsToAdvance);
             _stage.StagesPerBiome = Mathf.Max(MinimumCount, _stage.StagesPerBiome);
             _enemy.KindCount = Mathf.Max(MinimumCount, _enemy.KindCount);
-            _attributes.PointsPerLevel = Mathf.Max(0, _attributes.PointsPerLevel);
+            _hero.ExperienceGrowth = System.Math.Max(1d, _hero.ExperienceGrowth);
             _hero.ProjectileSpeed = Mathf.Max(0f, _hero.ProjectileSpeed);
             _offline.Efficiency = Mathf.Clamp01(_offline.Efficiency);
             _offline.MinGapSeconds = Mathf.Max(MinimumCount, _offline.MinGapSeconds);

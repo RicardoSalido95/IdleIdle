@@ -39,10 +39,10 @@ namespace IdleIdle.Tests
         public static HeroConfig Hero(CombatStats? stats = null) => new HeroConfig
         {
             BaseStats = stats ?? HeroStats(),
-            AttackPerLevel = 2f,
-            HealthPerLevel = 10f,
-            LevelUpBaseCost = 10d,
-            LevelUpCostGrowth = 2d,
+            ExperienceBaseRequired = 10d,
+            ExperienceGrowth = 2d,
+            AttackBonusPerLevel = 0.1f,
+            HealthBonusPerLevel = 0.1f,
             ProjectileSpeed = 0f, // golpe instantâneo: testes de combate não dependem do voo da flecha
         };
 
@@ -54,6 +54,8 @@ namespace IdleIdle.Tests
             AttackGrowthPerStage = 2f,
             BaseGoldReward = 5d,
             GoldGrowthPerStage = 2d,
+            BaseExperienceReward = 4d,
+            ExperienceGrowthPerStage = 2d,
             KindCount = 1,
         };
 
@@ -68,16 +70,25 @@ namespace IdleIdle.Tests
             StagesPerBiome = 2,
         };
 
-        /// <summary>Pontos de atributo de teste: 2 pontos por nível, valores redondos.</summary>
+        /// <summary>
+        /// Atributos de teste, valores redondos. Preço: Força, Vida e Velocidade começam em 10 e dobram a
+        /// cada ponto (10, 20, 40…); Defesa custa sempre 10 (crescimento 1, preço fixo).
+        /// </summary>
         public static AttributeConfig Attributes() => new AttributeConfig
         {
-            PointsPerLevel = 2,
-            AttackPerStrength = 5f,
-            HealthPerVitality = 10f,
+            AttackGrowthPerStrength = 0.5f,
+            HealthGrowthPerVitality = 0.1f,
             DefensePerPoint = 3f,
             AttackSpeedPerPoint = 0.1f,
             MaxAttacksPerSecond = 2f,
+            StrengthCost = Doubling(),
+            VitalityCost = Doubling(),
+            DefenseCost = new AttributeCostConfig { BaseCost = 10d, Growth = 1d },
+            AttackSpeedCost = Doubling(),
         };
+
+        /// <summary>Preço que começa em 10 e dobra a cada ponto.</summary>
+        public static AttributeCostConfig Doubling() => new AttributeCostConfig { BaseCost = 10d, Growth = 2d };
 
         /// <summary>Configuração completa de teste.</summary>
         public static GameConfig Game(

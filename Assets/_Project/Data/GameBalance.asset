@@ -25,25 +25,27 @@ MonoBehaviour:
       Defense: 0
       CritChance: 0.05
       CritMultiplier: 2
-    AttackPerLevel: 2
-    HealthPerLevel: 10
-    LevelUpBaseCost: 10
-    LevelUpCostGrowth: 1.15
+    ExperienceBaseRequired: 10
+    ExperienceGrowth: 1.25
+    AttackBonusPerLevel: 0.02
+    HealthBonusPerLevel: 0.02
     ProjectileSpeed: 16
   _enemy:
     BaseStats:
-      MaxHealth: 30
-      Attack: 4
+      MaxHealth: 20
+      Attack: 2
       AttacksPerSecond: 0.8
       AttackRange: 2
       MoveSpeed: 1.6
       Defense: 0
       CritChance: 0
       CritMultiplier: 1
-    HealthGrowthPerStage: 1.15
+    HealthGrowthPerStage: 1.16
     AttackGrowthPerStage: 1.1
-    BaseGoldReward: 2
+    BaseGoldReward: 1
     GoldGrowthPerStage: 1.12
+    BaseExperienceReward: 2
+    ExperienceGrowthPerStage: 1.1
     KindCount: 6
   _stage:
     KillsToAdvance: 10
@@ -57,9 +59,20 @@ MonoBehaviour:
     Efficiency: 0.5
     MinGapSeconds: 5
   _attributes:
-    PointsPerLevel: 3
-    AttackPerStrength: 1.5
-    HealthPerVitality: 12
+    AttackGrowthPerStrength: 0.07
+    HealthGrowthPerVitality: 0.1
     DefensePerPoint: 4
     AttackSpeedPerPoint: 0.04
     MaxAttacksPerSecond: 5
+    StrengthCost:
+      BaseCost: 10
+      Growth: 1.13
+    VitalityCost:
+      BaseCost: 10
+      Growth: 1.13
+    DefenseCost:
+      BaseCost: 8
+      Growth: 1.14
+    AttackSpeedCost:
+      BaseCost: 12
+      Growth: 1.18

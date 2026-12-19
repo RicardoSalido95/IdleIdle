@@ -27,7 +27,10 @@ namespace IdleIdle.Core.Hero
         /// <summary>Nível atual.</summary>
         public int Level = HeroLevelFormula.FirstLevel;
 
-        /// <summary>Pontos de atributo gastos pelo jogador.</summary>
+        /// <summary>XP acumulado dentro do nível atual (zera, guardando a sobra, ao subir de nível).</summary>
+        public double Experience;
+
+        /// <summary>Pontos de atributo comprados pelo jogador.</summary>
         public readonly AttributePoints Attributes = new AttributePoints();
 
         /// <summary>Atributos de combate atuais (nível + pontos de atributo).</summary>

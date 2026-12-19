@@ -39,6 +39,7 @@ senão: larguraUsada = aspectoMáx / aspectoDaTela
 - Não usar `Input.touches`, `OnMouseDown` ou leitura direta de mouse para jogabilidade.
 - **Hover** (realce ao passar o mouse) é bem-vindo no PC, mas nenhuma informação pode existir só no hover — no celular não há hover.
 - **Teclado** (PC) é atalho, nunca o único caminho para uma ação. `Esc` no PC e o botão **Voltar** do Android chegam como a mesma tecla (`Escape`) e devem fazer a mesma coisa (fechar a tela aberta / abrir o menu).
+  - Já em uso: Esc / Voltar fecha a tela "Como jogar" (`UI/RulesPanel`, ver [tela de regras](../regras/tela-de-regras.md)).
 - Hoje o projeto usa o Input Manager antigo, suficiente para UI. Se vier suporte a controle (Steam Deck, gamepad), avaliar o pacote Input System.
 
 ### Taxa de quadros e energia

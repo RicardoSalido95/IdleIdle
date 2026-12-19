@@ -68,11 +68,13 @@ namespace IdleIdle.Core.Simulation
     public readonly struct EnemyHitEvent
     {
         /// <summary>Cria o evento.</summary>
-        public EnemyHitEvent(int enemyId, float damage, bool isCritical)
+        public EnemyHitEvent(int enemyId, float damage, bool isCritical, float x, float y)
         {
             EnemyId = enemyId;
             Damage = damage;
             IsCritical = isCritical;
+            X = x;
+            Y = y;
         }
 
         /// <summary>Inimigo atingido.</summary>
@@ -83,17 +85,25 @@ namespace IdleIdle.Core.Simulation
 
         /// <summary>Se o golpe foi crítico.</summary>
         public bool IsCritical { get; }
+
+        /// <summary>Posição X do inimigo no mundo, na hora do golpe (para o número de dano).</summary>
+        public float X { get; }
+
+        /// <summary>Posição Y do inimigo no mundo, na hora do golpe (os pés).</summary>
+        public float Y { get; }
     }
 
     /// <summary>Um inimigo atingiu o herói.</summary>
     public readonly struct HeroHitEvent
     {
         /// <summary>Cria o evento.</summary>
-        public HeroHitEvent(int attackerId, float damage, bool isCritical)
+        public HeroHitEvent(int attackerId, float damage, bool isCritical, float x, float y)
         {
             AttackerId = attackerId;
             Damage = damage;
             IsCritical = isCritical;
+            X = x;
+            Y = y;
         }
 
         /// <summary>Inimigo que atacou.</summary>
@@ -104,16 +114,25 @@ namespace IdleIdle.Core.Simulation
 
         /// <summary>Se o golpe foi crítico.</summary>
         public bool IsCritical { get; }
+
+        /// <summary>Posição X do herói no mundo, na hora do golpe (para o número de dano).</summary>
+        public float X { get; }
+
+        /// <summary>Posição Y do herói no mundo, na hora do golpe (os pés).</summary>
+        public float Y { get; }
     }
 
     /// <summary>Um inimigo foi derrotado e deu recompensa.</summary>
     public readonly struct EnemyDiedEvent
     {
         /// <summary>Cria o evento.</summary>
-        public EnemyDiedEvent(int enemyId, double goldReward)
+        public EnemyDiedEvent(int enemyId, double goldReward, double experienceReward, float x, float y)
         {
             EnemyId = enemyId;
             GoldReward = goldReward;
+            ExperienceReward = experienceReward;
+            X = x;
+            Y = y;
         }
 
         /// <summary>Inimigo derrotado.</summary>
@@ -121,6 +140,15 @@ namespace IdleIdle.Core.Simulation
 
         /// <summary>Ouro ganho.</summary>
         public double GoldReward { get; }
+
+        /// <summary>XP ganho (a UI mostra "+X XP" saindo daqui até a barra).</summary>
+        public double ExperienceReward { get; }
+
+        /// <summary>Posição X do inimigo no mundo, na hora da morte.</summary>
+        public float X { get; }
+
+        /// <summary>Posição Y do inimigo no mundo, na hora da morte (os pés).</summary>
+        public float Y { get; }
     }
 
     /// <summary>Um inimigo saiu do mundo sem ser derrotado (ex.: o herói caiu e a fase reiniciou).</summary>

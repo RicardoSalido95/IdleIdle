@@ -11,7 +11,8 @@ Mostrar como o jogo começa, quando salva e como paga o tempo em que não foi si
 2. Cria a `GameSimulation` (jogo novo: nível 1, fase 1, sem ouro), o `FixedTickRunner` e o `RealTimeGapDetector`.
 3. Cria o armazenamento `JsonFileSaveStorage`.
 4. Tenta carregar o save:
-   - **Existe**: restaura nível, pontos de atributo, fase e ouro (`GameSimulation.Restore`) e paga o ganho offline de "agora − hora do save" (que salva em seguida).
+   - **Teste do zero pedido** (`TestLaunchOptions.StartFresh`): nem lê o save; começa jogo novo, sem ganho offline. O próximo save grava por cima do anterior. Ver "Começar do zero (testes)" abaixo.
+   - **Existe**: restaura nível, XP, pontos de atributo, fase e ouro (`GameSimulation.Restore`) e paga o ganho offline de "agora − hora do save" (que salva em seguida).
    - **Não existe ou está ilegível**: começa jogo novo.
 
 **Start**
@@ -38,7 +39,9 @@ Mostrar como o jogo começa, quando salva e como paga o tempo em que não foi si
 flowchart TD
     A[Awake] --> B[GameBalance → GameConfig]
     B --> C[Cria GameSimulation, FixedTickRunner e RealTimeGapDetector]
-    C --> D{Existe save legível?}
+    C --> T{Teste do zero pedido?}
+    T -- Sim --> I
+    T -- Não --> D{Existe save legível?}
     D -- Não --> I
     D -- Sim --> F[Restore: nível, fase, ouro]
     F --> G[Ganho offline: agora − hora do save]
@@ -53,20 +56,33 @@ flowchart TD
     J -. perde foco / vai para segundo plano / sai .-> S[Salva]
 ```
 
+### Começar do zero (testes)
+Para testar sempre a partir de um jogo novo, sem o último save:
+
+| Onde | Como | Padrão |
+|---|---|---|
+| Editor (Play) | Menu **IdleIdle → Teste → Começar do zero ao dar Play** (com ✓ = ligado). Guardado no EditorPrefs desta máquina. | Ligado |
+| PC (executável) | Abrir com o argumento `-fresh`: `IdleIdle.exe -fresh` | Desligado |
+| Celular | Não existe: o jogo sempre carrega o save | — |
+
+Sem o pedido, o jogo carrega o save normalmente; assim o jogador nunca perde progresso por acidente.
+
 ### O que é salvo (`SaveData`, JSON)
 | Campo | Conteúdo |
 |---|---|
-| `Version` | Versão do formato (hoje 2) |
+| `Version` | Versão do formato (hoje 3) |
 | `HeroLevel` | Nível do herói |
 | `Stage` | Fase atual |
 | `Gold` | Ouro |
-| `AttributePoints` | Pontos gastos em cada atributo, na ordem de `HeroAttribute` (desde a versão 2) |
+| `AttributePoints` | Pontos comprados em cada atributo, na ordem de `HeroAttribute` (desde a versão 2) |
+| `Experience` | XP acumulado dentro do nível atual (desde a versão 3) |
 | `SavedAtUtcTicks` | Data/hora UTC do save, base do ganho offline |
 
 Arquivo: `save.json` em `Application.persistentDataPath` — no PC, `%USERPROFILE%\AppData\LocalLow\IdleIdle\IdleIdle\` (pronto para o Steam Auto-Cloud, ver [PC/Steam](../plataformas/pc-steam.md)).
 
 ## Onde está no código
 - `App/GameBootstrap.cs` — todo o fluxo.
+- `App/TestLaunchOptions.cs` — opção de teste "começar do zero"; `EditorTools/TestLaunchMenu.cs` — o menu do editor.
 - `Core/Simulation/GameSnapshot.cs` — o que o Core entrega para salvar.
 - `Save/SaveData.cs`, `Save/SaveMapper.cs` — formato e conversão.
 - `Save/ISaveStorage.cs`, `Save/JsonFileSaveStorage.cs` — gravação.
@@ -77,5 +93,6 @@ Arquivo: `save.json` em `Application.persistentDataPath` — no PC, `%USERPROFIL
 - **Save corrompido**: é ignorado com um aviso no log e o jogo começa do zero. (Futuro: manter uma cópia de segurança.)
 - **Hora inválida no save**: é limitada à faixa válida de `DateTime`, sem erro.
 - **Mudar o formato do save**: subir `SaveMapper.CurrentVersion` e tratar a versão antiga no `SaveMapper`.
-- **Save da versão 1** (antes dos atributos): carrega com zero pontos gastos; os pontos do nível ficam livres para distribuir.
+- **Save da versão 1** (antes dos atributos): carrega com zero pontos.
+- **Save das versões 1 e 2** (antes do XP): carrega com o nível que tinha e XP 0. Os pontos de atributo, que antes vinham do nível, continuam valendo (agora pontos novos se compram com ouro).
 - **O que não é salvo**: inimigos vivos, flechas, vida atual e posição (o herói volta em X = 0; o cenário é infinito, então não faz diferença). Ao voltar, a fase recomeça com o herói de vida cheia.

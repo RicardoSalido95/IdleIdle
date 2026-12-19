@@ -30,6 +30,9 @@ namespace IdleIdle.App
         [SerializeField]
         private AttributePanel _attributePanel;
 
+        [SerializeField, Tooltip("Tela \"Como jogar\", aberta pelo botão ⓘ do topo.")]
+        private RulesPanel _rulesPanel;
+
         [SerializeField, Tooltip("Câmera do mundo; recebe a área livre entre a barra do topo e a aba de baixo.")]
         private SideScrollCamera _worldCamera;
 
@@ -69,6 +72,7 @@ namespace IdleIdle.App
             _worldPresenter.Bind(_simulation);
             _hudPresenter.Bind(_simulation);
             _attributePanel.Bind(_simulation);
+            _rulesPanel.Bind(_simulation);
 
             // A UI diz quanto da tela ocupa; a câmera do mundo se encaixa no espaço que sobra.
             // Ligado aqui porque só o App conhece as duas camadas.
@@ -134,6 +138,13 @@ namespace IdleIdle.App
 
         private void LoadGame()
         {
+            if (TestLaunchOptions.StartFresh)
+            {
+                // Teste do zero: nem lê o save (nem paga tempo offline); o próximo save grava por cima.
+                Debug.Log("IdleIdle: começando do zero, sem carregar o save (opção de teste).");
+                return;
+            }
+
             if (!_saveStorage.TryLoad(out SaveData data))
             {
                 return;

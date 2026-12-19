@@ -16,6 +16,10 @@ namespace IdleIdle.Presentation
     [RequireComponent(typeof(Camera))]
     public sealed class SideScrollCamera : MonoBehaviour
     {
+        // Sementes do ruído de Perlin: uma por eixo, para os eixos não tremerem iguais.
+        private const float ShakeSeedX = 0.17f;
+        private const float ShakeSeedY = 3.71f;
+
         [SerializeField, Tooltip("Quem a câmera segue em X (a raiz do herói).")]
         private Transform _target;
 
@@ -37,12 +41,23 @@ namespace IdleIdle.Presentation
         [SerializeField, Min(0.01f), Tooltip("Rapidez com que a câmera acompanha mudanças na área livre (aba abrindo).")]
         private float _insetSmoothing = 12f;
 
+        [Header("Tremida")]
+        [SerializeField, Min(0f), Tooltip("Deslocamento máximo da tremida, em unidades do mundo.")]
+        private float _maxShakeOffset = 0.18f;
+
+        [SerializeField, Min(0.01f), Tooltip("Quanto da tremida some por segundo (1 = some em 1 s).")]
+        private float _shakeDecay = 2.2f;
+
+        [SerializeField, Min(0.01f), Tooltip("Rapidez da vibração.")]
+        private float _shakeFrequency = 22f;
+
         private Camera _camera;
         private Transform _transform;
         private float _lastAspect = -1f;
         private float _topInset;
         private float _bottomInset;
         private float _groundFraction = -1f;
+        private float _shake;
 
         /// <summary>Fração da tela (a partir do topo) coberta pela barra superior da UI.</summary>
         public void SetTopInset(float fraction)
@@ -54,6 +69,15 @@ namespace IdleIdle.Presentation
         public void SetBottomInset(float fraction)
         {
             _bottomInset = Mathf.Clamp01(fraction);
+        }
+
+        /// <summary>
+        /// Treme a câmera (crítico, herói apanhando). Os pedidos se somam até 1 e somem sozinhos.
+        /// </summary>
+        /// <param name="amount">Força, de 0 a 1.</param>
+        public void AddShake(float amount)
+        {
+            _shake = Mathf.Clamp01(_shake + amount);
         }
 
         /// <summary>Acompanha a recentralização do mundo feita pelo Core.</summary>
@@ -105,6 +129,28 @@ namespace IdleIdle.Presentation
             {
                 _background.Scroll(position.x, _visibleWorldWidth, position.y - viewHeight * 0.5f);
             }
+
+            ApplyShake(position);
+        }
+
+        // Tremida por "trauma": a força cai em linha reta e o efeito usa força², que deixa os golpes
+        // fracos quase imperceptíveis e os fortes bem marcados. O ruído de Perlin dá um tremor
+        // contínuo (sem saltos aleatórios a cada quadro). Só desloca, sem girar: a HUD (Canvas
+        // Screen Space - Camera) acompanha a câmera e giraria junto. O cenário já foi posicionado
+        // pela posição sem tremida, então o mundo todo treme junto na tela e a HUD fica parada.
+        private void ApplyShake(Vector3 basePosition)
+        {
+            if (_shake <= 0f)
+            {
+                return;
+            }
+
+            float strength = _shake * _shake;
+            float time = Time.unscaledTime * _shakeFrequency;
+            float x = Mathf.PerlinNoise(time, ShakeSeedX) * 2f - 1f;
+            float y = Mathf.PerlinNoise(ShakeSeedY, time) * 2f - 1f;
+            _transform.position = basePosition + new Vector3(x, y, 0f) * (_maxShakeOffset * strength);
+            _shake = Mathf.Max(0f, _shake - _shakeDecay * Time.unscaledDeltaTime);
         }
 
         // Tamanho ortográfico = metade da altura visível; altura = largura / aspecto.

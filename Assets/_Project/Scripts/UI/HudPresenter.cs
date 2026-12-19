@@ -3,17 +3,16 @@ using IdleIdle.Core.Simulation;
 using IdleIdle.UI.Formatting;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace IdleIdle.UI
 {
     /// <summary>
-    /// HUD principal: ouro, fase, nível do herói e botão de subir nível.
+    /// HUD principal: ouro, fase, nível e vida do herói, e a barra de XP com os números "+X XP".
     /// </summary>
     /// <remarks>
-    /// Só mostra e repassa ações: os textos mudam apenas quando o Core avisa por evento (nunca
-    /// todo frame) e o clique só chama <see cref="GameSimulation.TryLevelUpHero"/>; o custo e a
-    /// permissão vêm prontos do Core.
+    /// Só mostra: os textos mudam apenas quando o Core avisa por evento (nunca todo frame).
+    /// O nível sobe sozinho com o XP (não há botão); a barra e os números são ligados aqui
+    /// junto com a HUD.
     /// </remarks>
     public sealed class HudPresenter : MonoBehaviour
     {
@@ -32,14 +31,17 @@ namespace IdleIdle.UI
         [SerializeField]
         private TMP_Text _heroLevelText;
 
-        [SerializeField]
-        private TMP_Text _levelUpCostText;
-
         [SerializeField, Tooltip("Opcional. Vida atual / máxima do herói.")]
         private TMP_Text _heroHealthText;
 
-        [SerializeField]
-        private Button _levelUpButton;
+        [SerializeField, Tooltip("Opcional. Barra de XP.")]
+        private ExperienceBar _experienceBar;
+
+        [SerializeField, Tooltip("Opcional. Números \"+X XP\" que voam até a barra.")]
+        private ExperienceFlyout _experienceFlyout;
+
+        [SerializeField, Tooltip("Opcional. Números de dano que saltam de quem apanhou.")]
+        private DamageNumbers _damageNumbers;
 
         // Um buffer reaproveitado para todos os textos: SetText(StringBuilder) copia o conteúdo.
         private readonly StringBuilder _textBuffer = new StringBuilder(TextBufferCapacity);
@@ -57,7 +59,22 @@ namespace IdleIdle.UI
             events.HeroLevelChanged += OnHeroLevelChanged;
             events.HeroHit += OnHeroHit;
             events.HeroDefeated += RefreshHeroHealth;
-            _levelUpButton.onClick.AddListener(OnLevelUpClicked);
+            events.AttributesChanged += RefreshHeroHealth; // ponto em Vida muda a vida máxima
+
+            if (_experienceFlyout != null)
+            {
+                _experienceFlyout.Bind(simulation);
+            }
+
+            if (_damageNumbers != null)
+            {
+                _damageNumbers.Bind(simulation);
+            }
+
+            if (_experienceBar != null)
+            {
+                _experienceBar.Bind(simulation);
+            }
 
             OnGoldChanged(simulation.World.Wallet.Gold);
             OnStageChanged(simulation.World.Stage.Number);
@@ -78,7 +95,23 @@ namespace IdleIdle.UI
             events.HeroLevelChanged -= OnHeroLevelChanged;
             events.HeroHit -= OnHeroHit;
             events.HeroDefeated -= RefreshHeroHealth;
-            _levelUpButton.onClick.RemoveListener(OnLevelUpClicked);
+            events.AttributesChanged -= RefreshHeroHealth;
+
+            if (_experienceFlyout != null)
+            {
+                _experienceFlyout.Unbind();
+            }
+
+            if (_damageNumbers != null)
+            {
+                _damageNumbers.Unbind();
+            }
+
+            if (_experienceBar != null)
+            {
+                _experienceBar.Unbind();
+            }
+
             _simulation = null;
         }
 
@@ -87,17 +120,11 @@ namespace IdleIdle.UI
             Unbind();
         }
 
-        private void OnLevelUpClicked()
-        {
-            _simulation.TryLevelUpHero();
-        }
-
         private void OnGoldChanged(double gold)
         {
             _textBuffer.Clear();
             NumberFormatter.AppendAbbreviated(_textBuffer, gold);
             _goldText.SetText(_textBuffer);
-            RefreshLevelUpButton();
         }
 
         private void OnStageChanged(int stage)
@@ -112,11 +139,6 @@ namespace IdleIdle.UI
             _textBuffer.Clear().Append(LevelPrefix);
             NumberFormatter.AppendInteger(_textBuffer, level);
             _heroLevelText.SetText(_textBuffer);
-
-            _textBuffer.Clear();
-            NumberFormatter.AppendAbbreviated(_textBuffer, _simulation.HeroProgression.NextLevelCost);
-            _levelUpCostText.SetText(_textBuffer);
-            RefreshLevelUpButton();
             RefreshHeroHealth(); // subir de nível aumenta a vida máxima
         }
 
@@ -124,7 +146,7 @@ namespace IdleIdle.UI
 
         private void RefreshHeroHealth()
         {
-            if (_heroHealthText == null)
+            if (_heroHealthText == null || _simulation == null)
             {
                 return;
             }
@@ -136,11 +158,6 @@ namespace IdleIdle.UI
             _textBuffer.Append(HealthSeparator);
             NumberFormatter.AppendInteger(_textBuffer, (long)Mathf.Ceil(hero.Stats.MaxHealth));
             _heroHealthText.SetText(_textBuffer);
-        }
-
-        private void RefreshLevelUpButton()
-        {
-            _levelUpButton.interactable = _simulation.HeroProgression.CanLevelUp;
         }
     }
 }

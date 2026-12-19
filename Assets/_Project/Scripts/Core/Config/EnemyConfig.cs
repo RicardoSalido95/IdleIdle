@@ -25,6 +25,12 @@ namespace IdleIdle.Core.Config
         /// <summary>Multiplicador do ouro a cada fase.</summary>
         public double GoldGrowthPerStage;
 
+        /// <summary>XP dado ao morrer, na fase 1.</summary>
+        public double BaseExperienceReward;
+
+        /// <summary>Multiplicador do XP a cada fase.</summary>
+        public double ExperienceGrowthPerStage;
+
         /// <summary>
         /// Quantos tipos (visuais) de monstro existem. Cada inimigo nasce com um tipo sorteado de 0 a
         /// KindCount − 1; a Presentation escolhe a aparência pelo tipo. Mínimo 1.

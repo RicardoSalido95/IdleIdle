@@ -6,12 +6,21 @@ namespace IdleIdle.Presentation
     /// <summary>
     /// Boneco de um monstro. Reaproveitado pelo <see cref="EnemyViewPool"/>: um prefab só, e a
     /// aparência (sprite, tamanho, se voa) muda conforme o tipo sorteado pelo Core.
-    /// Animações procedurais: gingado ao andar, flutuação de quem voa, barra de vida e um
-    /// esmaecimento ao morrer antes de voltar ao pool.
+    /// Animações procedurais com volume "3D":
+    /// <list type="bullet">
+    /// <item>entrada: "estoura" do chão com um pulinho;</item>
+    /// <item>andar: passos com pulinho, achata no apoio, gingado e corpo inclinado rumo ao herói;</item>
+    /// <item>parado: respira e gira um pouco em Y; quem voa flutua e balança mais;</item>
+    /// <item>ataque: bote esticado, com o corpo inclinado à frente;</item>
+    /// <item>morte: pula, gira em Y mostrando o verso, encolhe e some.</item>
+    /// </list>
     /// </summary>
     public sealed class EnemyView : CharacterView
     {
         private const float FullTurn = 2f * Mathf.PI;
+
+        // Razão áurea: espalha a fase de cada monstro (pelo Id) para não andarem todos no mesmo passo.
+        private const float PhaseSpread = 0.618034f;
 
         /// <summary>Aparência de um tipo de monstro.</summary>
         [Serializable]
@@ -30,15 +39,38 @@ namespace IdleIdle.Presentation
         [SerializeField, Tooltip("Uma aparência por tipo de monstro (índice = tipo do Core).")]
         private EnemyLook[] _looks = Array.Empty<EnemyLook>();
 
+        [Header("Entrada")]
+        [SerializeField, Min(0.01f)]
+        private float _spawnSeconds = 0.35f;
+
+        [SerializeField, Min(0f), Tooltip("Altura do pulinho ao aparecer.")]
+        private float _spawnHopHeight = 0.25f;
+
         [Header("Andar")]
         [SerializeField, Tooltip("Gingado de um lado para o outro ao andar (graus).")]
-        private float _walkRockDegrees = 7f;
+        private float _walkRockDegrees = 6f;
 
         [SerializeField, Min(0f)]
         private float _walkStepsPerSecond = 2.2f;
 
         [SerializeField, Min(0f)]
-        private float _walkBobHeight = 0.06f;
+        private float _walkBobHeight = 0.08f;
+
+        [SerializeField, Min(0f), Tooltip("Achatar/esticar a cada passo (0,08 = 8%).")]
+        private float _walkSquash = 0.08f;
+
+        [SerializeField, Min(0f), Tooltip("Inclinação rumo ao herói ao andar (desvio por altura).")]
+        private float _walkBend = 0.1f;
+
+        [Header("Parado e voo")]
+        [SerializeField, Min(0f)]
+        private float _breathScale = 0.035f;
+
+        [SerializeField, Min(0f)]
+        private float _breathsPerSecond = 0.9f;
+
+        [SerializeField, Min(0f), Tooltip("Giro em Y de um lado para o outro (graus); quem voa gira o dobro.")]
+        private float _idleTurnDegrees = 14f;
 
         [SerializeField, Min(0f), Tooltip("Amplitude da flutuação de quem voa.")]
         private float _hoverAmplitude = 0.15f;
@@ -46,15 +78,28 @@ namespace IdleIdle.Presentation
         [SerializeField, Min(0f)]
         private float _hoverCyclesPerSecond = 0.8f;
 
-        [Header("Ataque e morte")]
+        [Header("Ataque")]
         [SerializeField, Min(0f), Tooltip("Avanço do bote ao atacar (unidades do mundo).")]
-        private float _lungeDistance = 0.25f;
+        private float _lungeDistance = 0.35f;
 
         [SerializeField, Min(0.01f)]
-        private float _lungeSeconds = 0.25f;
+        private float _lungeSeconds = 0.35f;
 
+        [SerializeField, Min(0f), Tooltip("Quanto estica no bote (0,15 = 15%).")]
+        private float _lungeSquash = 0.15f;
+
+        [SerializeField, Min(0f), Tooltip("Inclinação do corpo no bote (desvio por altura).")]
+        private float _lungeBend = 0.3f;
+
+        [Header("Morte")]
         [SerializeField, Min(0.01f)]
-        private float _deathSeconds = 0.35f;
+        private float _deathSeconds = 0.55f;
+
+        [SerializeField, Min(0f), Tooltip("Altura do pulo ao morrer.")]
+        private float _deathHopHeight = 0.45f;
+
+        [SerializeField, Min(0f), Tooltip("Meias-voltas em Y ao morrer (1 = mostra o verso).")]
+        private float _deathHalfTurns = 1.5f;
 
         [Header("Barra de vida")]
         [SerializeField, Tooltip("Raiz da barra de vida (escondida com vida cheia).")]
@@ -67,9 +112,11 @@ namespace IdleIdle.Presentation
         private float _healthBarGap = 0.15f;
 
         private float _walkPhase;
+        private float _idlePhase;
         private float _hoverPhase;
-        private float _lungeTimeLeft;
-        private float _deathTimeLeft;
+        private float _spawnAge = float.MaxValue;
+        private float _lungeAge = float.MaxValue;
+        private float _deathAge = float.MaxValue;
         private float _hoverHeight;
         private float _healthFraction = -1f;
         private Action<EnemyView> _onDeathFinished;
@@ -81,18 +128,28 @@ namespace IdleIdle.Presentation
         public float HitHeight { get; private set; }
 
         /// <summary>Se está tocando a animação de morte (já não pertence a nenhum inimigo vivo).</summary>
-        public bool IsDying => _deathTimeLeft > 0f;
+        public bool IsDying => _deathAge < _deathSeconds;
+
+        /// <inheritdoc/>
+        // Flechas vêm da esquerda: o golpe empurra o topo do corpo para a direita.
+        protected override float HitPushDirection => 1f;
 
         /// <summary>Liga o boneco a um inimigo do Core (ao sair do pool) e aplica a aparência do tipo.</summary>
         public void Bind(int enemyId, int kind)
         {
             EnemyId = enemyId;
             _onDeathFinished = null;
-            _deathTimeLeft = 0f;
-            _lungeTimeLeft = 0f;
             ApplyLook(kind);
             ResetVisuals(); // pode ter voltado ao pool no meio de um efeito
             SetHealth(1f);
+
+            // Cada monstro começa num ponto diferente do ciclo: fase = fração(Id × 0,618) × volta.
+            float phase = Mathf.Repeat(enemyId * PhaseSpread, 1f) * FullTurn;
+            _walkPhase = phase;
+            _idlePhase = phase;
+            _hoverPhase = phase;
+            _spawnAge = 0f;
+            TriggerRespawnAnimation(); // boneco reaproveitado do pool pode estar parado na pose de morte
         }
 
         /// <summary>Atualiza a barra de vida. Só mexe na cena quando o valor muda.</summary>
@@ -124,64 +181,133 @@ namespace IdleIdle.Presentation
         public void PlayDeath(Action<EnemyView> onFinished)
         {
             _onDeathFinished = onFinished;
-            _deathTimeLeft = _deathSeconds;
+            _deathAge = 0f;
+            _lungeAge = float.MaxValue;
             SetHealth(0f);
+            TriggerDeathAnimation();
+        }
+
+        /// <inheritdoc/>
+        public override void ResetVisuals()
+        {
+            _spawnAge = float.MaxValue;
+            _lungeAge = float.MaxValue;
+            _deathAge = float.MaxValue;
+            base.ResetVisuals();
         }
 
         /// <inheritdoc/>
         protected override void OnAttack()
         {
-            _lungeTimeLeft = _lungeSeconds;
+            _lungeAge = 0f;
         }
 
         /// <inheritdoc/>
-        protected override void Animate(float deltaTime)
+        protected override void Animate(float deltaTime, ref Pose pose)
         {
             if (IsDying)
             {
-                AnimateDeath(deltaTime);
+                AnimateDeath(deltaTime, ref pose);
                 return;
             }
 
             float walk = MoveWeight;
+            float idle = 1f - walk;
             // Um meio ciclo de seno por passo: o |seno| dá um pulinho por passo e o seno ginga
             // para um lado num passo e para o outro no seguinte.
             _walkPhase = Mathf.Repeat(_walkPhase + deltaTime * _walkStepsPerSecond * Mathf.PI, FullTurn);
+            _idlePhase = Mathf.Repeat(_idlePhase + deltaTime * _breathsPerSecond * FullTurn, FullTurn);
             _hoverPhase = Mathf.Repeat(_hoverPhase + deltaTime * _hoverCyclesPerSecond * FullTurn, FullTurn);
 
-            float rock = Mathf.Sin(_walkPhase) * _walkRockDegrees * walk;
-            float bob = Mathf.Abs(Mathf.Sin(_walkPhase)) * _walkBobHeight * walk;
-            float hover = _hoverHeight > 0f ? _hoverHeight + Mathf.Sin(_hoverPhase) * _hoverAmplitude : 0f;
-
-            // Bote: avança para a esquerda (rumo ao herói) e volta, num arco de seno.
-            float lunge = 0f;
-            if (_lungeTimeLeft > 0f)
-            {
-                _lungeTimeLeft -= deltaTime;
-                float t = 1f - Mathf.Max(0f, _lungeTimeLeft) / _lungeSeconds;
-                lunge = Mathf.Sin(t * Mathf.PI) * _lungeDistance;
-            }
-
-            Visual.localPosition = new Vector3(-lunge, bob + hover, 0f);
-            Visual.localRotation = Quaternion.Euler(0f, 0f, rock);
+            AddWalk(walk, ref pose);
+            AddIdle(idle, ref pose);
+            AddHover(ref pose);
+            AddLunge(deltaTime, ref pose);
+            AddSpawn(deltaTime, ref pose);
         }
 
-        private void AnimateDeath(float deltaTime)
+        private void AddWalk(float walk, ref Pose pose)
         {
-            _deathTimeLeft -= deltaTime;
-            float t = Mathf.Max(0f, _deathTimeLeft) / _deathSeconds; // 1 → 0
+            float step = Mathf.Abs(Mathf.Sin(_walkPhase));
+            float high = step * 2f - 1f; // −1 no apoio, +1 no alto do passo
+            pose.Offset.y += step * _walkBobHeight * walk;
+            pose.Roll += Mathf.Sin(_walkPhase) * _walkRockDegrees * walk;
+            pose.Stretch.x *= 1f - high * _walkSquash * walk;
+            pose.Stretch.y *= 1f + high * _walkSquash * walk;
+            pose.Bend -= _walkBend * walk; // negativo = topo para a esquerda, rumo ao herói
+        }
 
-            // Encolhe, tomba e some.
-            Visual.localScale = VisualBaseScale * Mathf.Lerp(0.6f, 1f, t);
-            Visual.localRotation = Quaternion.Euler(0f, 0f, (1f - t) * 25f);
-            if (SpriteRenderer != null)
+        private void AddIdle(float idle, ref Pose pose)
+        {
+            float breath = Mathf.Sin(_idlePhase);
+            pose.Stretch.y *= 1f + breath * _breathScale * idle;
+            pose.Stretch.x *= 1f - breath * _breathScale * 0.6f * idle;
+            pose.Yaw += Mathf.Sin(_idlePhase * 0.5f) * _idleTurnDegrees * Mathf.Deg2Rad * idle;
+        }
+
+        private void AddHover(ref Pose pose)
+        {
+            if (_hoverHeight <= 0f)
             {
-                Color color = SpriteRenderer.color;
-                color.a = t;
-                SpriteRenderer.color = color;
+                return;
             }
 
-            if (_deathTimeLeft <= 0f)
+            float wave = Mathf.Sin(_hoverPhase);
+            pose.Offset.y += _hoverHeight + wave * _hoverAmplitude;
+            // Voando, o corpo balança e gira mais (sem chão para firmar).
+            pose.Roll += Mathf.Cos(_hoverPhase) * _walkRockDegrees;
+            pose.Yaw += Mathf.Sin(_hoverPhase * 0.5f) * _idleTurnDegrees * Mathf.Deg2Rad;
+            pose.Bend += wave * _walkBend * 0.5f;
+        }
+
+        // Bote: avança esticado e volta. Começa já no avanço porque o evento chega na hora do dano
+        // (um "tomar impulso" antes deixaria o golpe no herói adiantado em relação ao bote).
+        private void AddLunge(float deltaTime, ref Pose pose)
+        {
+            if (_lungeAge >= _lungeSeconds)
+            {
+                return;
+            }
+
+            _lungeAge += deltaTime;
+            float t = Mathf.Clamp01(_lungeAge / _lungeSeconds);
+
+            // Arco de seno com subida rápida (EaseOut): sai num tranco e volta devagar.
+            float strike = Mathf.Sin(ProceduralMotion.EaseOut(t) * Mathf.PI);
+            pose.Offset.x -= strike * _lungeDistance;
+            pose.Offset.y += strike * _lungeDistance * 0.3f;
+            pose.Stretch.x *= 1f + strike * _lungeSquash;
+            pose.Stretch.y *= 1f - strike * _lungeSquash * 0.5f;
+            pose.Bend -= strike * _lungeBend;
+        }
+
+        private void AddSpawn(float deltaTime, ref Pose pose)
+        {
+            if (_spawnAge >= _spawnSeconds)
+            {
+                return;
+            }
+
+            _spawnAge += deltaTime;
+            float t = Mathf.Clamp01(_spawnAge / _spawnSeconds);
+            pose.Stretch *= Mathf.Max(0.05f, ProceduralMotion.EaseOutBack(t));
+            pose.Offset.y += ProceduralMotion.Hop(t) * _spawnHopHeight;
+        }
+
+        private void AnimateDeath(float deltaTime, ref Pose pose)
+        {
+            _deathAge += deltaTime;
+            float t = Mathf.Clamp01(_deathAge / _deathSeconds); // 0 → 1
+
+            // Pula, gira em Y (passando de 90° mostra o verso), tomba, encolhe e some.
+            pose.Offset.y += _hoverHeight + ProceduralMotion.Hop(t) * _deathHopHeight;
+            pose.Yaw += ProceduralMotion.EaseOut(t) * _deathHalfTurns * Mathf.PI;
+            pose.Roll += t * 30f;
+            pose.Stretch *= Mathf.Lerp(1f, 0.45f, ProceduralMotion.EaseIn(t));
+            pose.Alpha = 1f - ProceduralMotion.EaseIn(t);
+            pose.Flash += (1f - t) * 0.5f;
+
+            if (_deathAge >= _deathSeconds)
             {
                 _onDeathFinished?.Invoke(this);
             }
@@ -207,8 +333,7 @@ namespace IdleIdle.Presentation
                 height = look.Sprite != null ? look.Sprite.bounds.max.y * scale : 1f;
             }
 
-            Visual.localScale = new Vector3(scale, scale, 1f);
-            SetVisualBaseScale(Visual.localScale);
+            SetVisualBaseScale(new Vector3(scale, scale, 1f));
             HitHeight = _hoverHeight + height * 0.5f;
 
             if (_healthBar != null)

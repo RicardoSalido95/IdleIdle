@@ -86,19 +86,15 @@ namespace IdleIdle.Tests.Simulation
         }
 
         [Test]
-        public void TryLevelUpHero_SpendsGoldAndImprovesStats()
+        public void Kills_GiveExperience_AndLevelRisesWithoutGold()
         {
             var simulation = new GameSimulation(TestConfigs.Game(), Seed);
-            simulation.Restore(new GameSnapshot(heroLevel: 1, stage: 1, gold: 25d));
-            float attackBefore = simulation.World.Hero.Stats.Attack;
 
-            Assert.That(simulation.TryLevelUpHero(), Is.True);           // custa 10
-            Assert.That(simulation.World.Hero.Level, Is.EqualTo(2));
-            Assert.That(simulation.World.Wallet.Gold, Is.EqualTo(15d));
-            Assert.That(simulation.World.Hero.Stats.Attack, Is.GreaterThan(attackBefore));
+            // XP 4 por inimigo da fase 1 e 10 para o nível 2: o 3º abate sobe o nível.
+            Run(simulation, 30f);
 
-            Assert.That(simulation.TryLevelUpHero(), Is.False);          // custa 20, só tem 15
-            Assert.That(simulation.World.Hero.Level, Is.EqualTo(2));
+            Assert.That(simulation.World.Hero.Level, Is.GreaterThan(1));
+            Assert.That(simulation.World.Wallet.Gold, Is.GreaterThan(0d)); // o ouro fica todo para os atributos
         }
 
         [Test]

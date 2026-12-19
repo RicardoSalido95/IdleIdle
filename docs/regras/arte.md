@@ -34,26 +34,54 @@ O `TestSceneBuilder` configura cada imagem como sprite e monta prefabs e cena:
 | Monstros | 125 px por unidade (mantém a proporção da folha) | base, no centro |
 | Paisagens | 26 px por unidade (~8,6 de altura) | centro |
 
-Também gera, em `Art/Generated/`: flecha, seta da aba e quadrados de cor (barra de vida, terra).
+Também gera, em `Art/Generated/`: flecha, seta da aba, quadrados de cor (barra de vida, terra) e as texturas e materiais dos efeitos de combate (faísca, estrela).
 
-### Animação
-A arte atual é **uma imagem por personagem**, então as animações são feitas por código (`CharacterView` e filhas):
-- **Arqueiro**: pulinho e inclinação ao correr, respiração parado, recuo e achatamento ao disparar, flecha saindo da ponta do arco.
-- **Monstros**: gingado ao andar, flutuação do que voa (monstro 4), bote ao atacar, piscar vermelho ao levar flecha, barra de vida e encolher/sumir ao morrer.
+### Animação com volume "3D"
+A arte atual é **uma imagem por personagem**, então as animações são feitas por código (`CharacterView` e filhas) e o volume vem de um shader próprio. Nenhum pacote extra.
 
-### Trocar por modelo 3D
-O pedido é herói e monstros em 3D. As imagens recebidas são 2D (o arqueiro é um render de um modelo 3D), por isso entram como sprites por enquanto. Para usar modelos 3D com animação de verdade:
-1. Importar o modelo (FBX) com as animações (correr, atirar, levar dano).
-2. No prefab, trocar o sprite do filho `Visual` pelo modelo e adicionar um `Animator` com o trigger `Attack`, o trigger `Hit` e o bool `Running`.
-3. Ligar o Animator no campo `_animator` do `HeroView`/`EnemyView`. Os mesmos eventos do Core passam a acionar o Animator; o resto (Core, câmera, cenário) não muda.
+**Volume (shader `IdleIdle/Character3D`)**, aplicado a todos os bonecos:
+- **Luz de borda** no lado da luz (de cima e da esquerda) e sombra na borda oposta: compara o alfa do pixel com o vizinho na direção da luz.
+- **Mais escuro perto dos pés** e um pouco mais claro no alto, como luz vinda de cima.
+- **Inclinação com os pés parados**: os vértices andam em X proporcional à altura (`desvio = inclinação × altura`).
+- **Giro em Y**: a largura do desenho vira `cos(ângulo)` e o lado que se afasta escurece por `sen(ângulo)`. Passando de 90° aparece o verso (espelhado). Com câmera ortográfica é o mesmo que girar um cartão 3D.
+- **Flash branco** no golpe.
+- **Sombra no chão**: elipse suave nos pés, que encolhe quando o boneco sobe (`escala = máx(45%, 1 − altura × 0,35)`) e some junto com ele.
+
+**Movimentos**:
+| | Arqueiro | Monstros |
+|---|---|---|
+| Andar | Passada com pulinho, achata no apoio e estica no alto, corpo inclinado para frente | Passos com pulinho e gingado, achata no apoio, corpo inclinado rumo ao herói |
+| Parado | Respira, muda o peso de perna e gira um pouco em Y | Respira e gira em Y; o que voa (monstro 4) flutua, balança e gira mais |
+| Ataque | Tranco da corda: o corpo vai para trás e volta em mola | Bote esticado, inclinado à frente (começa já no avanço, porque o dano chega junto com o evento) |
+| Golpe | Flash branco, cor vermelha, tremida em mola empurrada para trás e achatamento | Igual, empurrado para a direita |
+| Entrada / volta | Depois de ser derrotado, reaparece girando em Y e "estoura" no tamanho | Aparece "estourando" do chão com um pulinho |
+| Morte | — | Pula, gira em Y mostrando o verso, tomba, encolhe e some |
+
+- Cada monstro começa num ponto diferente do ciclo (fase pelo Id × razão áurea), para não andarem todos no mesmo passo.
+- As curvas (mola amortecida, entrada com sobra, pulo) ficam em `ProceduralMotion`, escritas por extenso.
+- Todos os valores (alturas, graus, durações) são campos ajustáveis no Inspector dos prefabs `Hero` (na cena) e `Enemy`.
+- Custo: um material só para todos os bonecos (valores por boneco via `MaterialPropertyBlock`, enviados só quando mudam); a cor do sprite só é reescrita durante o golpe e a morte.
+
+Os efeitos do golpe (números de dano, faíscas, clarão, nuvem da morte, rastro da flecha e tremida da câmera) estão em [efeitos-de-combate.md](efeitos-de-combate.md).
+
+### Trocar por boneco com ossos ou modelo 3D
+O caminho escolhido para o visual final é o **boneco 2D com ossos** (pacote 2D Animation; ver a [decisão](../decisoes/2026-12-19-animacao-2d-com-ossos.md)). O passo a passo está em [boneco-com-ossos.md](../fluxos/boneco-com-ossos.md). Em resumo, vale também para um modelo 3D (FBX):
+1. Pôr o boneco (ou modelo) **dentro** do filho `Visual`, com o `Animator` nele (nunca no `Visual`, que recebe a pose por código).
+2. Usar um *Animator Override Controller* do `Art/Animation/CharacterBase.controller` (menu *IdleIdle → Arte → Criar Animator padrão de personagem*): triggers `Attack`, `Hit`, `Die`, `Respawn` e bool `Running`.
+3. Ligar o Animator no campo `_animator` do `HeroView`/`EnemyView` e baixar `_proceduralWeight`. Os mesmos eventos do Core passam a acionar o Animator; o resto (Core, câmera, cenário, efeitos) não muda.
 4. Câmera ortográfica continua funcionando com 3D; luz direcional simples basta.
 
 ## Onde está no código
 - `tools/art/ProcessArt.ps1`, `tools/art/ArtProcessor.cs` — preparação.
 - `EditorTools/TestSceneBuilder.cs` — importação, prefabs, cena.
-- `Presentation/CharacterView.cs`, `HeroView.cs`, `EnemyView.cs`, `ArrowView.cs` — animações.
+- `EditorTools/CharacterAnimatorBuilder.cs` — Animator padrão dos bonecos com ossos (`Art/Animation/`).
+- `Presentation/CharacterView.cs` (pose, golpe, sombra, Animator e peso do movimento por código), `HeroView.cs`, `EnemyView.cs`, `ArrowView.cs` — animações.
+- `Presentation/CharacterShading.cs` — envia inclinação, giro e flash ao shader; `Presentation/ProceduralMotion.cs` — curvas das animações.
+- `Shaders/Character3D.shader` — volume "3D"; o material `Art/Generated/Character3D.mat` e a sombra `Art/Generated/Shadow.png` são gerados pelo `TestSceneBuilder`.
 
 ## Casos especiais
+- **Material sem o shader dos bonecos** (ex.: trocado à mão por um de sprite comum): as animações continuam; só o volume (luz de borda, inclinação, sombreado de giro, flash branco) deixa de aparecer.
+- **Modelo 3D no lugar do sprite**: os campos de sprite e sombra continuam opcionais; a pose (posição, giro, escala) segue valendo para o modelo.
 - **Resolução baixa**: as paisagens têm ~350 px de largura e aparecem ampliadas (ficam suaves). Substituir por versões maiores com o mesmo nome e rodar de novo o passo de importação; se a proporção mudar, rever os cortes (`GroundCut`) e a linha dos pés (`BiomeFeetLine`).
 - **Arte nova com fundo transparente**: o recorte de branco não estraga (não há branco ligado à borda).
 - **Monstros encostando no arco**: o alcance dos monstros (2) foi escolhido para não sobrepor o desenho do arco.

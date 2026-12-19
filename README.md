@@ -29,7 +29,7 @@ As configurações de build ficam em código e são aplicadas pelo menu **IdleId
 
 ## Arquitetura
 
-O jogo é um **idle RPG de corrida lateral**: numa tela em retrato, o herói arqueiro corre sozinho para a direita, o cenário rola sem fim e monstros aleatórios aparecem à frente; ele para, atira flechas, ganha ouro e avança de fase. O jogador gasta o ouro em níveis e distribui pontos de atributo (Força, Vida, Defesa, Velocidade de ataque) numa aba que abre até a metade da tela. A regra fica separada da tela: **o Core calcula, o resto só mostra ou guarda.**
+O jogo é um **idle RPG de corrida lateral**: numa tela em retrato, o herói arqueiro corre sozinho para a direita, o cenário rola sem fim e monstros aleatórios aparecem à frente; ele para, atira flechas, ganha ouro e XP e avança de fase. O XP enche uma barra e sobe o nível sozinho; o ouro compra pontos de atributo (Força, Vida, Defesa, Velocidade de ataque) numa aba que abre até a metade da tela. A regra fica separada da tela: **o Core calcula, o resto só mostra ou guarda.**
 
 ### Camadas
 
@@ -59,7 +59,7 @@ graph TD
 ```
 
 Como o Core conversa com o resto:
-- **Entrada**: só pela `GameSimulation` (`Tick`, `TryLevelUpHero`, `TrySpendAttributePoint`, `ApplyOfflineProgress`, `Restore`, `CreateSnapshot`).
+- **Entrada**: só pela `GameSimulation` (`Tick`, `TryBuyAttributePoints`, `ApplyOfflineProgress`, `Restore`, `CreateSnapshot`).
 - **Saída**: só pelos eventos de `GameEvents` (inimigo nasceu, flecha disparada, morreu, ouro mudou, mundo recentralizado…). Presentation e UI escutam.
 - **Leitura**: Presentation e UI podem ler `GameWorld`, nunca alterar.
 
@@ -71,9 +71,9 @@ Como o Core conversa com o resto:
 | `Movement/` | `MovementSystem`: herói corre para a direita até ter um monstro no alcance, inimigos andam até o herói; `WorldRecenterSystem`: traz o mundo de volta à origem em corridas longas |
 | `Combat/` | `CombatSystem` (recarga, alvo, alcance, disparo), `ProjectileSystem` + `ProjectileState` + `ProjectileBuffer` (flechas em voo), `DeathSystem` (recompensa, remoção, derrota do herói), `CombatRules` |
 | `Enemies/` | `EnemyState`, `EnemyBuffer` (array fixo), `EnemySpawnSystem` (nascimento à frente do herói, tipo sorteado), `EnemyQueries` (mais próximo, alvo válido, por id) |
-| `Hero/` | `HeroState`, `HeroProgression` (comprar níveis, gastar pontos de atributo) |
-| `Attributes/` | `HeroAttribute` (Força, Vida, Defesa, Velocidade), `AttributePoints` (pontos gastos) |
-| `Formulas/` | **Todos os cálculos**, como funções puras: dano, escala dos inimigos, nível do herói, atributos, bioma por fase, ganho offline |
+| `Hero/` | `HeroState`, `HeroProgression` (XP e nível, compra de pontos de atributo com ouro) |
+| `Attributes/` | `HeroAttribute` (Força, Vida, Defesa, Velocidade), `AttributePoints` (pontos comprados), `AttributeSpendAmounts` |
+| `Formulas/` | **Todos os cálculos**, como funções puras: dano, escala dos inimigos, XP e nível do herói, atributos e preço dos atributos, bioma por fase, ganho offline |
 | `Economy/` | `Wallet` (ouro) |
 | `Progression/` | `StageProgress` (fase atual e abates) |
 | `Offline/` | `OfflineProgressCalculator` (junta o estado atual e aplica a fórmula offline), `RealTimeGapDetector` (detecta tempo parado: celular em segundo plano, PC suspenso) |
@@ -92,12 +92,13 @@ Como o Core conversa com o resto:
 | Como a flecha voa | `Core/Combat/ProjectileSystem` (desenho da trajetória: `Presentation/WorldPresenter`) |
 | O que cada ponto de atributo dá | `Core/Formulas/AttributeFormula` + asset `GameBalance` |
 | Câmera, cenário, paralaxe, biomas | `Presentation/SideScrollCamera`, `Presentation/ParallaxBackground`, `Core/Formulas/BiomeFormula` |
-| Arte (recorte, importação, trocar por 3D) | `tools/art/` + `EditorTools/TestSceneBuilder` + [docs/regras/arte.md](docs/regras/arte.md) |
+| Arte (recorte, importação, trocar por 3D, boneco com ossos) | `tools/art/` + `EditorTools/TestSceneBuilder` + `EditorTools/CharacterAnimatorBuilder` + [docs/regras/arte.md](docs/regras/arte.md) e [docs/fluxos/boneco-com-ossos.md](docs/fluxos/boneco-com-ossos.md) |
 | O que acontece quando alguém morre | `Core/Combat/DeathSystem` |
 | Como os inimigos nascem | `Core/Enemies/EnemySpawnSystem` |
 | A ordem das coisas em cada tick | `Core/Simulation/GameSimulation.Tick` |
-| Aparência, animação, efeitos | `Presentation/` (prefabs em `Assets/_Project/Prefabs`, gerados pelo `TestSceneBuilder`) |
-| Textos, botões, telas, aba de atributos | `UI/` |
+| Aparência, animação, efeitos | `Presentation/` (prefabs em `Assets/_Project/Prefabs`, gerados pelo `TestSceneBuilder`); volume "3D" dos bonecos em `Shaders/Character3D.shader`; faíscas, clarões, rastro e tremida em `Presentation/CombatEffects` ([docs/regras/efeitos-de-combate.md](docs/regras/efeitos-de-combate.md)) |
+| Tela "Como jogar" (ícone ⓘ) | `UI/RulesPanel` + `UI/Formatting/RulesText` (texto gerado do balanceamento) + [docs/regras/tela-de-regras.md](docs/regras/tela-de-regras.md) |
+| Textos, botões, telas, aba de atributos, barra de XP, números "+X XP" e números de dano | `UI/` |
 | O que vai no save | `Core/Simulation/GameSnapshot` + `Save/SaveData` + `Save/SaveMapper` |
 | Configuração de build (Android, PC) | `EditorTools/PlatformSetup` + menu *IdleIdle → Configurar plataformas* |
 | Algo que muda entre celular e PC em execução | `Platform/` (`PlatformInfo`, `PlatformSettings`) |
@@ -109,7 +110,7 @@ Como o Core conversa com o resto:
 - **Zero alocação no tick**: inimigos em array fixo de structs, alterados por `ref`; eventos com structs; a UI escreve números sem criar strings; bonecos de inimigo reaproveitados por pool.
 - **Core testável**: tudo do Core tem teste em `Tests/EditMode`, rodando sem abrir cena.
 - **Balanceamento em dados**: ajustar números não exige mexer em código.
-- **Números grandes**: hoje o ouro é `double`, mostrado abreviado (1.23K, 4.56M, 7.89aa) — ver [regra](docs/regras/numeros-na-tela.md). Um tipo próprio de número grande fica para quando os valores passarem do que `double` aguenta.
+- **Números grandes**: o ouro é `double`, mostrado abreviado (1.23K, 4.56M, 7.89aa); ver [números na tela](docs/regras/numeros-na-tela.md). Contas que crescem sem fim saturam no maior valor finito em vez de virar infinito ou NaN (`Core/Common/SaturatingMath`). Os limites de hoje e os resultados dos testes de estresse estão em [números grandes](docs/regras/numeros-grandes.md).
 - **Ganho offline**: ao abrir ou voltar ao jogo, o tempo desde o último save vira ouro ([regra](docs/regras/ganho-offline.md)).
 
 ## Estrutura de pastas
@@ -117,11 +118,13 @@ Como o Core conversa com o resto:
 ```
 Assets/_Project/
   Art/            imagens e sprites (Git LFS): Source/ (originais), Characters/, Monsters/,
-                  Backgrounds/ (preparadas por tools/art), Generated/ (geradas pela cena)
+                  Backgrounds/ (preparadas por tools/art), Generated/ (geradas pela cena),
+                  Animation/ (Animator padrão dos bonecos com ossos)
   Audio/          sons e músicas (Git LFS)
   Data/           GameBalance.asset e PlatformSettings.asset
   Prefabs/        Enemy.prefab e Arrow.prefab (herói, cenário e HUD ficam na cena)
   Scenes/         Game.unity (cena do jogo, gerada)
+  Shaders/        Character3D.shader (volume "3D" dos bonecos)
   Scripts/
     Core/         IdleIdle.Core — regras (C# puro)
       Attributes/ Combat/ Common/ Config/ Economy/ Enemies/ Formulas/
@@ -139,11 +142,13 @@ Assets/_Project/
 
 ## Rodar a cena
 
-A cena `Game.unity` é jogável com a arte enviada: o **arqueiro** corre para a direita, o cenário (campo, montanhas, deserto, trocando a cada 5 fases) rola com paralaxe, e 6 tipos de **monstro** aparecem aleatoriamente à frente. O arqueiro para, atira flechas (com recuo do arco), os monstros piscam ao serem atingidos, mostram barra de vida, encolhem ao morrer e dão ouro; a fase avança a cada 10 abates. Embaixo, a aba **Atributos** (toque ou clique no título) abre até a metade da tela com Força, Vida, Defesa e Velocidade de ataque; o botão **Subir nível** fica no cabeçalho dela. A câmera sobe quando a aba abre, para a batalha nunca ficar coberta.
+A cena `Game.unity` é jogável com a arte enviada: o **arqueiro** corre para a direita, o cenário (campo, montanhas, deserto, trocando a cada 5 fases) rola com paralaxe, e 6 tipos de **monstro** aparecem aleatoriamente à frente. Os bonecos têm animação com volume "3D" feita por código (luz de borda, sombra no chão, giro em Y, achatar e esticar). O arqueiro para e atira flechas com o tranco da corda; os monstros dão o bote, piscam e tremem ao serem atingidos, mostram barra de vida, pulam girando ao morrer e dão ouro e XP; um número "+X XP" voa do monstro até a **barra de XP** no topo, que enche e sobe o nível sozinha; a fase avança a cada 10 abates. Embaixo, a aba **Atributos** (toque ou clique no título) abre até a metade da tela com Força, Vida, Defesa e Velocidade de ataque, comprados com ouro, e a escolha de quantos pontos cada botão compra (+1, +10, +100 ou Máx). A câmera sobe quando a aba abre, para a batalha nunca ficar coberta.
 
 **No editor (Play):** abra `Assets/_Project/Scenes/Game.unity` e aperte **Play**. Para ver como no celular ou no PC, escolha no Game view uma resolução retrato (1080×2340 ou 540×960).
 
 **No PC, como o jogador vai ver:** rode o `Builds/Windows/IdleIdle.exe` (gerado pelo menu abaixo; a pasta `Builds/` fica fora do Git).
+
+**Testar do zero:** no editor, o Play começa sempre de um jogo novo, sem o último save (o menu *IdleIdle → Teste → Começar do zero ao dar Play* liga e desliga). No executável, abra com `IdleIdle.exe -fresh`. Ver [inicialização e save](docs/fluxos/inicializacao-e-save.md).
 
 A arte é preparada uma vez por `tools/art/ProcessArt.ps1` (recorta o fundo branco, separa os monstros e as paisagens; ver [arte](docs/regras/arte.md)). A cena e o build são gerados pelo `EditorTools/TestSceneBuilder.cs`, no menu **IdleIdle → Teste**:
 
@@ -166,6 +171,8 @@ No editor, com o perfil de build **Android** ativo o jogo se comporta como celul
 ## Testes
 
 No Unity: *Window → General → Test Runner → EditMode → Run All*.
+
+Os testes de estresse (`Tests/EditMode/Stress`, categoria **Stress**) simulam horas de jogo e números gigantes e levam alguns segundos. Ver [números grandes](docs/regras/numeros-grandes.md).
 
 Pela linha de comando (com o editor fechado):
 
@@ -190,10 +197,14 @@ docs/
 | [Inimigos](docs/regras/inimigos.md) | | [Tick fixo próprio](docs/decisoes/2026-12-18-tick-fixo-proprio.md) | [Tela e entrada](docs/plataformas/tela-e-entrada.md) |
 | [Progressão](docs/regras/progressao.md) | | [Celular e PC (Steam)](docs/decisoes/2026-12-19-celular-e-pc-steam.md) | |
 | [Ganho offline](docs/regras/ganho-offline.md) | | [Mundo horizontal e flechas](docs/decisoes/2026-12-19-mundo-horizontal-e-flechas.md) | |
-| [Números na tela](docs/regras/numeros-na-tela.md) | | | |
-| [Atributos](docs/regras/atributos.md) | | | |
+| [Números na tela](docs/regras/numeros-na-tela.md) | [Boneco com ossos](docs/fluxos/boneco-com-ossos.md) | [Animação 2D com ossos](docs/decisoes/2026-12-19-animacao-2d-com-ossos.md) | |
+| [Atributos](docs/regras/atributos.md) | | [Saturar números grandes](docs/decisoes/2026-12-19-saturar-numeros-grandes.md) | |
+| | | [Pontos multiplicam](docs/decisoes/2026-12-19-pontos-multiplicam.md) | |
 | [Cenário](docs/regras/cenario.md) | | | |
 | [Arte](docs/regras/arte.md) | | | |
+| [Efeitos de combate](docs/regras/efeitos-de-combate.md) | | | |
+| [Números grandes e estresse](docs/regras/numeros-grandes.md) | | | |
+| [Tela "Como jogar"](docs/regras/tela-de-regras.md) | | | |
 
 Os arquivos são criados conforme cada assunto surge (ver [CLAUDE.md](CLAUDE.md)).
 

@@ -38,9 +38,9 @@ namespace IdleIdle.Core.Simulation
             _movementSystem = new MovementSystem(World);
             _projectileSystem = new ProjectileSystem(World, Events);
             _combatSystem = new CombatSystem(World, Events, random, _projectileSystem, config.Hero.ProjectileSpeed);
-            _deathSystem = new DeathSystem(config, World, Events);
-            _recenterSystem = new WorldRecenterSystem(World, Events);
             HeroProgression = new HeroProgression(config.Hero, config.Attributes, World.Hero, World.Wallet, Events);
+            _deathSystem = new DeathSystem(config, World, Events, HeroProgression);
+            _recenterSystem = new WorldRecenterSystem(World, Events);
 
             HeroProgression.SetLevel(World.Hero.Level);
             World.Hero.RestoreFullHealth();
@@ -55,7 +55,7 @@ namespace IdleIdle.Core.Simulation
         /// <summary>Estado atual do jogo (para leitura fora do Core).</summary>
         public GameWorld World { get; }
 
-        /// <summary>Compra de níveis e pontos de atributo do herói.</summary>
+        /// <summary>XP e nível do herói e compra de pontos de atributo.</summary>
         public HeroProgression HeroProgression { get; }
 
         /// <summary>
@@ -74,18 +74,14 @@ namespace IdleIdle.Core.Simulation
             _recenterSystem.Tick();
         }
 
-        /// <summary>Ação do jogador: comprar um nível para o herói.</summary>
-        /// <returns><c>true</c> se comprou.</returns>
-        public bool TryLevelUpHero()
+        /// <summary>
+        /// Ação do jogador: comprar pontos num atributo com ouro (+1, +10, +100 ou o máximo com
+        /// <see cref="AttributeSpendAmounts.All"/>). Compra no máximo o que o ouro paga.
+        /// </summary>
+        /// <returns>Quantos pontos foram comprados.</returns>
+        public int TryBuyAttributePoints(HeroAttribute attribute, int requested)
         {
-            return HeroProgression.TryLevelUp();
-        }
-
-        /// <summary>Ação do jogador: colocar um ponto num atributo.</summary>
-        /// <returns><c>true</c> se havia ponto livre e ele foi gasto.</returns>
-        public bool TrySpendAttributePoint(HeroAttribute attribute)
-        {
-            return HeroProgression.TrySpendAttributePoint(attribute);
+            return HeroProgression.TryBuyAttributePoints(attribute, requested);
         }
 
         /// <summary>Calcula e credita o ouro do tempo em que o jogo esteve fechado.</summary>
@@ -101,7 +97,8 @@ namespace IdleIdle.Core.Simulation
         /// <summary>Retrato do progresso para salvar.</summary>
         public GameSnapshot CreateSnapshot()
         {
-            return new GameSnapshot(World.Hero.Level, World.Stage.Number, World.Wallet.Gold, World.Hero.Attributes.ToArray());
+            HeroState hero = World.Hero;
+            return new GameSnapshot(hero.Level, World.Stage.Number, World.Wallet.Gold, hero.Attributes.ToArray(), hero.Experience);
         }
 
         /// <summary>Restaura o progresso de um save. Chamar logo depois de criar a simulação.</summary>
@@ -110,7 +107,7 @@ namespace IdleIdle.Core.Simulation
             World.Stage.Restore(snapshot.Stage);
             Events.RaiseStageChanged(World.Stage.Number);
 
-            HeroProgression.SetLevel(snapshot.HeroLevel);
+            HeroProgression.SetLevel(snapshot.HeroLevel, snapshot.Experience);
             HeroProgression.RestoreAttributes(snapshot.AttributePoints);
             World.Hero.RestoreFullHealth();
 

@@ -1,4 +1,5 @@
 using System;
+using IdleIdle.Core.Common;
 using IdleIdle.Core.Config;
 using IdleIdle.Core.Stats;
 
@@ -14,15 +15,19 @@ namespace IdleIdle.Core.Formulas
         /// Escala um valor pela fase.
         /// <para>valor(fase) = base × crescimento^(fase − 1)</para>
         /// </summary>
+        /// <remarks>
+        /// Satura no maior valor finito (<see cref="SaturatingMath"/>): numa fase alta demais o valor
+        /// passaria do que o tipo aguenta e viraria infinito, deixando o monstro impossível de matar.
+        /// </remarks>
         public static float Scale(float baseValue, float growthPerStage, int stage)
         {
-            return baseValue * MathF.Pow(growthPerStage, stage - 1);
+            return SaturatingMath.Finite(baseValue * MathF.Pow(growthPerStage, stage - 1));
         }
 
         /// <inheritdoc cref="Scale(float, float, int)"/>
         public static double Scale(double baseValue, double growthPerStage, int stage)
         {
-            return baseValue * Math.Pow(growthPerStage, stage - 1);
+            return SaturatingMath.Finite(baseValue * Math.Pow(growthPerStage, stage - 1));
         }
 
         /// <summary>
@@ -44,6 +49,15 @@ namespace IdleIdle.Core.Formulas
         public static double GoldForStage(in EnemyConfig config, int stage)
         {
             return Scale(config.BaseGoldReward, config.GoldGrowthPerStage, stage);
+        }
+
+        /// <summary>
+        /// XP dado por um inimigo derrotado na fase informada.
+        /// <para>xp(fase) = xpBase × crescimentoXp^(fase − 1)</para>
+        /// </summary>
+        public static double ExperienceForStage(in EnemyConfig config, int stage)
+        {
+            return Scale(config.BaseExperienceReward, config.ExperienceGrowthPerStage, stage);
         }
     }
 }

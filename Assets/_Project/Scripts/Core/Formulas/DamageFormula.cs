@@ -1,4 +1,5 @@
 using System;
+using IdleIdle.Core.Common;
 using IdleIdle.Core.Stats;
 
 namespace IdleIdle.Core.Formulas
@@ -23,10 +24,11 @@ namespace IdleIdle.Core.Formulas
         /// <param name="defense">Defesa de quem apanha. Valores negativos contam como zero.</param>
         /// <param name="isCritical">Se o golpe foi crítico.</param>
         /// <param name="critMultiplier">Multiplicador aplicado quando é crítico.</param>
+        /// <remarks>Satura no maior float finito: um crítico sobre um ataque gigante não vira infinito.</remarks>
         public static float Calculate(float attack, float defense, bool isCritical, float critMultiplier)
         {
             float critFactor = isCritical ? critMultiplier : 1f;
-            return attack * Mitigation(defense) * critFactor;
+            return SaturatingMath.Finite(attack * Mitigation(defense) * critFactor);
         }
 
         /// <summary>
@@ -48,7 +50,7 @@ namespace IdleIdle.Core.Formulas
         public static float ExpectedDamagePerSecond(in CombatStats attacker, float targetDefense)
         {
             float averageCritFactor = 1f + attacker.CritChance * (attacker.CritMultiplier - 1f);
-            return attacker.Attack * Mitigation(targetDefense) * averageCritFactor * attacker.AttacksPerSecond;
+            return SaturatingMath.Finite(attacker.Attack * Mitigation(targetDefense) * averageCritFactor * attacker.AttacksPerSecond);
         }
 
         // Fração do dano que passa pela defesa: DefenseScale / (DefenseScale + defesa).

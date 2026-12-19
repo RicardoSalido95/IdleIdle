@@ -24,7 +24,7 @@ Só ataca quem estiver a uma distância menor ou igual ao seu `AttackRange` do a
 O herói é um arqueiro: cada ataque dispara uma flecha (`HeroConfig.ProjectileSpeed` > 0).
 1. No disparo, o dano (e o crítico) é sorteado e **reservado** no alvo (`IncomingDamage`); eventos `HeroAttacked` (animação) e `ProjectileFired` (desenho da flecha).
 2. A cada tick a flecha voa em linha reta rumo à posição **atual** do alvo, a `ProjectileSpeed` unidades por segundo.
-3. Ao chegar, o dano entra (`EnemyHit`) e a reserva é desfeita; evento `ProjectileEnded` com `HitTarget = true`.
+3. Ao chegar, o dano entra (`EnemyHit`, com a posição do alvo para o número de dano) e a reserva é desfeita; evento `ProjectileEnded` com `HitTarget = true`.
 4. Se o alvo sumiu antes (o herói caiu e a fase recomeçou), a flecha termina no último ponto conhecido, sem acertar.
 
 O dano entra na chegada (e não no disparo) para a vida do monstro cair no instante em que a flecha encosta nele na tela. A reserva evita flecha desperdiçada: o herói não atira em quem já vai morrer com as flechas a caminho.
@@ -56,8 +56,8 @@ dps = ataque × mitigação × (1 + chanceCrítico × (multiplicadorCrítico −
 ### Valores iniciais (GameBalance)
 | | Herói (nível 1) | Inimigo (fase 1) |
 |---|---|---|
-| Vida | 100 | 30 |
-| Ataque | 10 | 4 |
+| Vida | 100 | 20 |
+| Ataque | 10 | 2 |
 | Ataques por segundo | 1 | 0,8 |
 | Alcance | 5,5 | 2 |
 | Defesa | 0 | 0 |

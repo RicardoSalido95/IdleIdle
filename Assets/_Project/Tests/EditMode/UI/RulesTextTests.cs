@@ -1,0 +1,71 @@
+using System.Text;
+using IdleIdle.Core.Config;
+using IdleIdle.UI.Formatting;
+using NUnit.Framework;
+
+namespace IdleIdle.Tests.UI
+{
+    public sealed class RulesTextTests
+    {
+        private static string Build(GameConfig config)
+        {
+            var builder = new StringBuilder();
+            RulesText.Build(builder, config);
+            return builder.ToString();
+        }
+
+        [Test]
+        public void Build_HasEverySection()
+        {
+            string text = Build(TestConfigs.Game());
+
+            foreach (string section in new[] { "Fases", "Ouro", "XP e nível", "Atributos", "Dano e crítico", "Ganho offline", "Números grandes" })
+            {
+                Assert.That(text, Does.Contain(section), section);
+            }
+        }
+
+        [Test]
+        public void Build_UsesNumbersFromTheBalance()
+        {
+            // TestConfigs: 3 abates por fase, monstros ×2 por fase, Força +50%, Vida +10%, Defesa +3,
+            // velocidade +10% até 2/s, nível +10%, offline 1 hora a 50%.
+            string text = Build(TestConfigs.Game());
+
+            Assert.That(text, Does.Contain("3 monstros"));
+            Assert.That(text, Does.Contain("+100% de vida"));
+            Assert.That(text, Does.Contain("Força</b>: cada ponto dá +50%"));
+            Assert.That(text, Does.Contain("Vida</b>: cada ponto dá +10%"));
+            Assert.That(text, Does.Contain("Defesa</b>: +3 por ponto"));
+            Assert.That(text, Does.Contain("até 2 por segundo"));
+            Assert.That(text, Does.Contain("1 hora</b>"));
+            Assert.That(text, Does.Contain("50% do que ganharia"));
+        }
+
+        [Test]
+        public void Build_ChangesWhenTheBalanceChanges()
+        {
+            AttributeConfig attributes = TestConfigs.Attributes();
+            attributes.AttackGrowthPerStrength = 0.075f;
+            OfflineConfig offline = new OfflineConfig { MaxOfflineHours = 8f, Efficiency = 0.25f, MinGapSeconds = 5f };
+            GameConfig baseConfig = TestConfigs.Game(attributes: attributes);
+            var config = new GameConfig(baseConfig.Simulation, baseConfig.Hero, baseConfig.Enemy, baseConfig.Stage, offline, baseConfig.Attributes);
+
+            string text = Build(config);
+
+            Assert.That(text, Does.Contain("+7.5%"));
+            Assert.That(text, Does.Contain("8 horas</b>"));
+            Assert.That(text, Does.Contain("25% do que ganharia"));
+        }
+
+        [Test]
+        public void Build_ClearsPreviousContent()
+        {
+            var builder = new StringBuilder("lixo antigo");
+
+            RulesText.Build(builder, TestConfigs.Game());
+
+            Assert.That(builder.ToString(), Does.Not.Contain("lixo antigo"));
+        }
+    }
+}

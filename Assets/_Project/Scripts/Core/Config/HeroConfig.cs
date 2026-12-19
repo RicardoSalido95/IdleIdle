@@ -4,7 +4,7 @@ using IdleIdle.Core.Stats;
 namespace IdleIdle.Core.Config
 {
     /// <summary>
-    /// Balanceamento do herói: atributos iniciais, ganho por nível e custo de subir de nível.
+    /// Balanceamento do herói: atributos iniciais, XP para subir de nível e bônus de cada nível.
     /// Fórmulas em <see cref="Formulas.HeroLevelFormula"/> e em <c>docs/regras/progressao.md</c>.
     /// </summary>
     [Serializable]
@@ -13,17 +13,17 @@ namespace IdleIdle.Core.Config
         /// <summary>Atributos do herói no nível 1.</summary>
         public CombatStats BaseStats;
 
-        /// <summary>Ataque somado a cada nível acima do 1.</summary>
-        public float AttackPerLevel;
+        /// <summary>XP para subir do nível 1 para o 2.</summary>
+        public double ExperienceBaseRequired;
 
-        /// <summary>Vida máxima somada a cada nível acima do 1.</summary>
-        public float HealthPerLevel;
+        /// <summary>Quanto o XP necessário é multiplicado a cada nível (1,2 = +20% por nível).</summary>
+        public double ExperienceGrowth;
 
-        /// <summary>Custo em ouro para subir do nível 1 para o 2.</summary>
-        public double LevelUpBaseCost;
+        /// <summary>Fração somada ao ataque a cada nível acima do 1 (0,02 = +2% por nível).</summary>
+        public float AttackBonusPerLevel;
 
-        /// <summary>Quanto o custo é multiplicado a cada nível (1,15 = +15% por nível).</summary>
-        public double LevelUpCostGrowth;
+        /// <summary>Fração somada à vida máxima a cada nível acima do 1 (0,02 = +2% por nível).</summary>
+        public float HealthBonusPerLevel;
 
         /// <summary>
         /// Velocidade da flecha, em unidades do mundo por segundo. Zero = golpe instantâneo (sem projétil).

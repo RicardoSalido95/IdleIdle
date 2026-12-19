@@ -70,6 +70,7 @@ namespace IdleIdle.Core.Enemies
             // Nasce com o ataque "recarregando": o herói sempre tem a chance do primeiro golpe.
             enemy.AttackCooldown = enemy.Stats.AttackInterval;
             enemy.GoldReward = EnemyScalingFormula.GoldForStage(_config.Enemy, stage);
+            enemy.ExperienceReward = EnemyScalingFormula.ExperienceForStage(_config.Enemy, stage);
 
             if (_world.Enemies.TryAdd(enemy))
             {

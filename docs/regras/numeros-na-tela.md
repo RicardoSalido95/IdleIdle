@@ -9,6 +9,7 @@ Mostrar valores grandes (ouro, custos) de forma curta e legível, sem gerar lixo
   - `1.23K`, `12.3K`, `123K`
 - Sufixos: `K` (mil), `M` (milhão), `B` (bilhão), `T` (trilhão), depois pares de letras: `aa`, `ab`, …, `az`, `ba`, …
 - Os valores são **truncados**, nunca arredondados para cima: o jogador nunca vê mais ouro do que tem (`999 999` → `999K`, não `1.00M`).
+- Uma folga mínima (10^-9) corrige o erro de ponto flutuante da divisão: 10^28 dividido por 1000 nove vezes dá 9,99999…, que deve aparecer como `10.0ae` e não como `10.00ae`. A folga só pega erro de arredondamento, nunca valor real.
 - Separador decimal: ponto.
 - Números negativos ganham `-` na frente.
 
@@ -25,5 +26,6 @@ Mostrar valores grandes (ouro, custos) de forma curta e legível, sem gerar lixo
 - Testes: `Tests/EditMode/UI/NumberFormatterTests.cs`.
 
 ## Casos especiais
-- `NaN` ou infinito aparecem como `-` (não devem acontecer; indicam erro de balanceamento).
-- Quando o ouro passar do limite de precisão do `double` (~10^15 com precisão de unidades), será preciso um tipo próprio de número grande. O formatador já suporta sufixos até ~10^2000.
+- `NaN` ou infinito aparecem como `-`. Não devem acontecer: o Core satura os valores (ver [números grandes](numeros-grandes.md)).
+- O maior `double` (~1,8 × 10^308) aparece como `179dt`. Todas as potências de 10 até ele cabem em 6 caracteres (testado em `Tests/EditMode/Stress/GiantNumberStressTests.cs`).
+- Acima de ~10^15 o `double` perde as unidades (só guarda ~15 algarismos), mas a tela mostra só 3, então isso não aparece. Um tipo próprio de número grande só será preciso se o jogo passar de 10^308.

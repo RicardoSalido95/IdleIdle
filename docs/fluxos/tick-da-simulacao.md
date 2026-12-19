@@ -21,7 +21,7 @@ A ordem é fixa e importa:
 | 2 | `MovementSystem` | Guarda as posições anteriores; herói corre para a direita (ou até o monstro entrar no alcance), inimigos andam até o herói |
 | 3 | `CombatSystem` | Herói dispara (flecha ou golpe instantâneo); depois os inimigos atacam |
 | 4 | `ProjectileSystem` | Flechas voam; as que chegam aplicam o dano |
-| 5 | `DeathSystem` | Remove inimigos mortos (ouro, abate, fase); se o herói caiu, reinicia a fase |
+| 5 | `DeathSystem` | Remove inimigos mortos (ouro, XP — que pode subir o nível —, abate, fase); se o herói caiu, reinicia a fase |
 | 6 | `WorldRecenterSystem` | Se o herói passou de 1000 unidades, desloca o mundo todo de volta para perto da origem |
 
 Motivos da ordem:
@@ -46,7 +46,7 @@ sequenceDiagram
     loop n vezes
         B->>S: Tick(passoFixo)
         S->>S: Spawn → Movement → Combat → Projectiles → Death → Recenter
-        S-->>E: eventos (nasceu, acertou, morreu, ouro…)
+        S-->>E: eventos (nasceu, acertou, morreu, ouro, XP…)
         E-->>P: reage (pool, animação, texto)
     end
     B->>P: Render(alpha)

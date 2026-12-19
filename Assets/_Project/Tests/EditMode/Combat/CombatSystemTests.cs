@@ -95,6 +95,24 @@ namespace IdleIdle.Tests.Combat
         }
 
         [Test]
+        public void HitEvents_CarryPositionOfWhoWasHit()
+        {
+            // A UI usa a posição para mostrar o número de dano em cima de quem apanhou.
+            AddEnemy(0.5f, attackCooldown: 0f);
+            EnemyHitEvent enemyHit = default;
+            HeroHitEvent heroHit = default;
+            _events.EnemyHit += data => enemyHit = data;
+            _events.HeroHit += data => heroHit = data;
+
+            _combat.Tick(OneTick);
+
+            Assert.That(enemyHit.X, Is.EqualTo(0.5f).Within(Tolerance));
+            Assert.That(enemyHit.Y, Is.EqualTo(0f).Within(Tolerance));
+            Assert.That(heroHit.X, Is.EqualTo(_world.Hero.Position.X).Within(Tolerance));
+            Assert.That(heroHit.Y, Is.EqualTo(_world.Hero.Position.Y).Within(Tolerance));
+        }
+
+        [Test]
         public void Enemy_StillReloading_DoesNotAttack()
         {
             AddEnemy(0.5f, attackCooldown: 1f);

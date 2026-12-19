@@ -18,6 +18,11 @@ namespace IdleIdle.UI.Formatting
         private const char FirstLetter = 'a';
         private const int LettersInAlphabet = 26;
 
+        // Folga contra erro de ponto flutuante: dividir 10^28 por 1000 nove vezes dá 9,99999…, que
+        // deve contar como 10 (senão sairia "10.00ae" em vez de "10.0ae"). Os valores aqui ficam em
+        // [1, 1000), então uma folga absoluta pequena só corrige erro de arredondamento, nunca valor real.
+        private const double FloatTolerance = 1e-9;
+
         // Sufixos com nome. Depois deles vêm pares de letras: aa, ab, ..., az, ba, ...
         private static readonly string[] NamedSuffixes = { "", "K", "M", "B", "T" };
 
@@ -47,7 +52,7 @@ namespace IdleIdle.UI.Formatting
 
             // Divide em vez de usar log10: Math.Log10(1000) pode dar 2,9999… e errar o sufixo.
             int tier = 0;
-            while (value >= Thousand)
+            while (value + FloatTolerance >= Thousand)
             {
                 value /= Thousand;
                 tier++;
@@ -117,11 +122,12 @@ namespace IdleIdle.UI.Formatting
         // value está em [1, 1000): 1.23 / 12.3 / 123.
         private static void AppendThreeSignificantDigits(StringBuilder builder, double value)
         {
-            int decimals = value >= 100d ? 0 : value >= 10d ? 1 : 2;
+            // A folga entra também na escolha das casas: 9,99999… é 10 e ganha uma casa só.
+            double adjusted = value + FloatTolerance;
+            int decimals = adjusted >= 100d ? 0 : adjusted >= 10d ? 1 : 2;
             int scale = decimals == 0 ? 1 : decimals == 1 ? 10 : 100;
 
-            // Pequena folga contra erro de float (1.23 guardado como 1.22999…).
-            const double FloatTolerance = 1e-9;
+            // A mesma folga no piso: 1.23 guardado como 1.22999… ainda mostra 1.23.
             long scaled = (long)Math.Floor(value * scale + FloatTolerance);
             long whole = scaled / scale;
             AppendInteger(builder, whole);
