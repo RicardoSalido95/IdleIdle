@@ -1,0 +1,104 @@
+using IdleIdle.Core.Combat;
+using IdleIdle.Core.Common;
+using IdleIdle.Core.Config;
+using IdleIdle.Core.Enemies;
+using IdleIdle.Core.Hero;
+using IdleIdle.Core.Movement;
+using IdleIdle.Core.Offline;
+
+namespace IdleIdle.Core.Simulation
+{
+    /// <summary>
+    /// Ponto de entrada do Core: monta o mundo e os sistemas, roda o tick na ordem certa e
+    /// expõe as ações do jogador. Quem está fora do Core (App, UI, Save) fala só com esta classe,
+    /// com <see cref="GameEvents"/> e com a leitura de <see cref="GameWorld"/>.
+    /// </summary>
+    /// <remarks>Fluxo do tick em <c>docs/fluxos/tick-da-simulacao.md</c>.</remarks>
+    public sealed class GameSimulation
+    {
+        private readonly EnemySpawnSystem _spawnSystem;
+        private readonly MovementSystem _movementSystem;
+        private readonly CombatSystem _combatSystem;
+        private readonly DeathSystem _deathSystem;
+
+        /// <summary>Cria a simulação num estado de jogo novo (nível 1, fase 1, sem ouro).</summary>
+        /// <param name="config">Balanceamento.</param>
+        /// <param name="seed">Semente do sorteio (críticos, posição de nascimento).</param>
+        public GameSimulation(GameConfig config, uint seed)
+        {
+            Config = config;
+            Events = new GameEvents();
+            World = new GameWorld(config, Events);
+
+            var random = new DeterministicRandom(seed);
+            _spawnSystem = new EnemySpawnSystem(config, World, Events, random);
+            _movementSystem = new MovementSystem(World);
+            _combatSystem = new CombatSystem(World, Events, random);
+            _deathSystem = new DeathSystem(config, World, Events);
+            HeroProgression = new HeroProgression(config.Hero, World.Hero, World.Wallet, Events);
+
+            HeroProgression.SetLevel(World.Hero.Level);
+            World.Hero.RestoreFullHealth();
+        }
+
+        /// <summary>Balanceamento em uso.</summary>
+        public GameConfig Config { get; }
+
+        /// <summary>Eventos para Presentation e UI.</summary>
+        public GameEvents Events { get; }
+
+        /// <summary>Estado atual do jogo (para leitura fora do Core).</summary>
+        public GameWorld World { get; }
+
+        /// <summary>Compra de níveis do herói.</summary>
+        public HeroProgression HeroProgression { get; }
+
+        /// <summary>
+        /// Avança a simulação um tick. A ordem importa: nasce → anda → ataca → resolve mortes.
+        /// Assim quem morreu neste tick some antes de a tela desenhar, e ninguém ataca parado longe.
+        /// </summary>
+        /// <param name="deltaTime">Duração do tick, em segundos (o passo fixo).</param>
+        public void Tick(float deltaTime)
+        {
+            _spawnSystem.Tick(deltaTime);
+            _movementSystem.Tick(deltaTime);
+            _combatSystem.Tick(deltaTime);
+            _deathSystem.Tick();
+        }
+
+        /// <summary>Ação do jogador: comprar um nível para o herói.</summary>
+        /// <returns><c>true</c> se comprou.</returns>
+        public bool TryLevelUpHero()
+        {
+            return HeroProgression.TryLevelUp();
+        }
+
+        /// <summary>Calcula e credita o ouro do tempo em que o jogo esteve fechado.</summary>
+        /// <param name="elapsedSeconds">Segundos desde o último save.</param>
+        /// <returns>Ouro creditado (para a UI mostrar "você ganhou X").</returns>
+        public double ApplyOfflineProgress(double elapsedSeconds)
+        {
+            double gold = OfflineProgressCalculator.CalculateGold(Config, World, elapsedSeconds);
+            World.Wallet.Add(gold);
+            return gold;
+        }
+
+        /// <summary>Retrato do progresso para salvar.</summary>
+        public GameSnapshot CreateSnapshot()
+        {
+            return new GameSnapshot(World.Hero.Level, World.Stage.Number, World.Wallet.Gold);
+        }
+
+        /// <summary>Restaura o progresso de um save. Chamar logo depois de criar a simulação.</summary>
+        public void Restore(in GameSnapshot snapshot)
+        {
+            World.Stage.Restore(snapshot.Stage);
+            Events.RaiseStageChanged(World.Stage.Number);
+
+            HeroProgression.SetLevel(snapshot.HeroLevel);
+            World.Hero.RestoreFullHealth();
+
+            World.Wallet.Restore(snapshot.Gold);
+        }
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "name": "IdleIdle.Save",
+    "rootNamespace": "IdleIdle.Save",
+    "references": ["IdleIdle.Core"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

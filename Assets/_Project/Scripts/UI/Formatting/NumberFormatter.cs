@@ -1,0 +1,125 @@
+using System;
+using System.Text;
+
+namespace IdleIdle.UI.Formatting
+{
+    /// <summary>
+    /// Escreve números para a tela sem alocar memória: inteiros e valores abreviados
+    /// (1.23K, 45.6M, 789aa). Regra em <c>docs/regras/numeros-na-tela.md</c>.
+    /// </summary>
+    /// <remarks>
+    /// Escreve direto num <see cref="StringBuilder"/> reaproveitado, que o TextMeshPro aceita sem
+    /// criar string. <c>double.ToString()</c> criaria uma string nova a cada atualização.
+    /// </remarks>
+    public static class NumberFormatter
+    {
+        private const double Thousand = 1000d;
+        private const char DecimalSeparator = '.';
+        private const char FirstLetter = 'a';
+        private const int LettersInAlphabet = 26;
+
+        // Sufixos com nome. Depois deles vêm pares de letras: aa, ab, ..., az, ba, ...
+        private static readonly string[] NamedSuffixes = { "", "K", "M", "B", "T" };
+
+        /// <summary>
+        /// Escreve o valor abreviado com 3 algarismos significativos, truncando (nunca arredonda para
+        /// cima, para não mostrar mais ouro do que o jogador tem). Abaixo de 1000 mostra o inteiro.
+        /// </summary>
+        public static void AppendAbbreviated(StringBuilder builder, double value)
+        {
+            if (double.IsNaN(value) || double.IsInfinity(value))
+            {
+                builder.Append('-');
+                return;
+            }
+
+            if (value < 0d)
+            {
+                builder.Append('-');
+                value = -value;
+            }
+
+            if (value < Thousand)
+            {
+                AppendInteger(builder, (long)value);
+                return;
+            }
+
+            // Divide em vez de usar log10: Math.Log10(1000) pode dar 2,9999… e errar o sufixo.
+            int tier = 0;
+            while (value >= Thousand)
+            {
+                value /= Thousand;
+                tier++;
+            }
+
+            AppendThreeSignificantDigits(builder, value);
+            AppendSuffix(builder, tier);
+        }
+
+        /// <summary>Escreve um número inteiro, dígito a dígito.</summary>
+        public static void AppendInteger(StringBuilder builder, long value)
+        {
+            if (value < 0)
+            {
+                builder.Append('-');
+                // long.MinValue não tem positivo correspondente; trata como o maior positivo.
+                value = value == long.MinValue ? long.MaxValue : -value;
+            }
+
+            long divisor = 1;
+            while (value / divisor >= 10)
+            {
+                divisor *= 10;
+            }
+
+            while (divisor > 0)
+            {
+                long digit = value / divisor;
+                builder.Append((char)('0' + digit));
+                value -= digit * divisor;
+                divisor /= 10;
+            }
+        }
+
+        // value está em [1, 1000): 1.23 / 12.3 / 123.
+        private static void AppendThreeSignificantDigits(StringBuilder builder, double value)
+        {
+            int decimals = value >= 100d ? 0 : value >= 10d ? 1 : 2;
+            int scale = decimals == 0 ? 1 : decimals == 1 ? 10 : 100;
+
+            // Pequena folga contra erro de float (1.23 guardado como 1.22999…).
+            const double FloatTolerance = 1e-9;
+            long scaled = (long)Math.Floor(value * scale + FloatTolerance);
+            long whole = scaled / scale;
+            AppendInteger(builder, whole);
+
+            if (decimals == 0)
+            {
+                return;
+            }
+
+            builder.Append(DecimalSeparator);
+            long fraction = scaled - whole * scale;
+            if (decimals == 2 && fraction < 10)
+            {
+                builder.Append('0'); // 1.05K, não 1.5K
+            }
+
+            AppendInteger(builder, fraction);
+        }
+
+        private static void AppendSuffix(StringBuilder builder, int tier)
+        {
+            if (tier < NamedSuffixes.Length)
+            {
+                builder.Append(NamedSuffixes[tier]);
+                return;
+            }
+
+            int letterIndex = tier - NamedSuffixes.Length;
+            builder.Append((char)(FirstLetter + letterIndex / LettersInAlphabet));
+            builder.Append((char)(FirstLetter + letterIndex % LettersInAlphabet));
+        }
+    }
+}

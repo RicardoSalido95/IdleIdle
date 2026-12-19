@@ -1,0 +1,14 @@
+{
+    "name": "IdleIdle.Data",
+    "rootNamespace": "IdleIdle.Data",
+    "references": ["IdleIdle.Core"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

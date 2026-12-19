@@ -1,0 +1,37 @@
+namespace IdleIdle.Core.Config
+{
+    /// <summary>
+    /// Todo o balanceamento que a simulação precisa, reunido num objeto só.
+    /// </summary>
+    /// <remarks>
+    /// O Core não conhece ScriptableObjects. Quem monta este objeto é a camada <c>Data</c>
+    /// (<c>GameBalance.ToConfig()</c>) ou os testes. Depois de criado, não muda.
+    /// </remarks>
+    public sealed class GameConfig
+    {
+        /// <summary>Cria a configuração a partir de cada parte do balanceamento.</summary>
+        public GameConfig(SimulationConfig simulation, HeroConfig hero, EnemyConfig enemy, StageConfig stage, OfflineConfig offline)
+        {
+            Simulation = simulation;
+            Hero = hero;
+            Enemy = enemy;
+            Stage = stage;
+            Offline = offline;
+        }
+
+        /// <summary>Relógio da simulação.</summary>
+        public SimulationConfig Simulation { get; }
+
+        /// <summary>Balanceamento do herói.</summary>
+        public HeroConfig Hero { get; }
+
+        /// <summary>Balanceamento dos inimigos.</summary>
+        public EnemyConfig Enemy { get; }
+
+        /// <summary>Regras das fases e do nascimento de inimigos.</summary>
+        public StageConfig Stage { get; }
+
+        /// <summary>Regras do ganho offline.</summary>
+        public OfflineConfig Offline { get; }
+    }
+}

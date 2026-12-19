@@ -1,0 +1,149 @@
+using System;
+using IdleIdle.Core.Config;
+using IdleIdle.Core.Offline;
+using IdleIdle.Core.Simulation;
+using IdleIdle.Data;
+using IdleIdle.Presentation;
+using IdleIdle.Save;
+using IdleIdle.UI;
+using UnityEngine;
+
+namespace IdleIdle.App
+{
+    /// <summary>
+    /// Ponto de partida do jogo na cena (raiz de composição): cria a simulação a partir do
+    /// balanceamento, carrega o save, aplica o ganho offline, liga Presentation e UI e roda o
+    /// relógio de ticks. É o único lugar que conhece todas as camadas.
+    /// </summary>
+    /// <remarks>Fluxo em <c>docs/fluxos/inicializacao-e-save.md</c>.</remarks>
+    public sealed class GameBootstrap : MonoBehaviour
+    {
+        [SerializeField]
+        private GameBalance _balance;
+
+        [SerializeField]
+        private WorldPresenter _worldPresenter;
+
+        [SerializeField]
+        private HudPresenter _hudPresenter;
+
+        [SerializeField, Min(1f), Tooltip("Segundos entre salvamentos automáticos.")]
+        private float _autosaveIntervalSeconds = 30f;
+
+        [SerializeField]
+        private string _saveFileName = "save.json";
+
+        private GameSimulation _simulation;
+        private FixedTickRunner _tickRunner;
+        private RealTimeGapDetector _gapDetector;
+        private ISaveStorage _saveStorage;
+        private float _timeUntilAutosave;
+
+        private void Awake()
+        {
+            GameConfig config = _balance.ToConfig();
+            _simulation = new GameSimulation(config, (uint)Environment.TickCount);
+            _tickRunner = new FixedTickRunner(config.Simulation.TickSeconds, config.Simulation.MaxTicksPerFrame);
+            _gapDetector = new RealTimeGapDetector(config.Offline.MinGapSeconds);
+            _saveStorage = new JsonFileSaveStorage(_saveFileName);
+            _timeUntilAutosave = _autosaveIntervalSeconds;
+
+            LoadGame();
+        }
+
+        // Liga as telas no Start, quando todos os componentes da cena já passaram pelo Awake.
+        private void Start()
+        {
+            _worldPresenter.Bind(_simulation);
+            _hudPresenter.Bind(_simulation);
+        }
+
+        private void Update()
+        {
+            // Tempo real que os ticks não cobriram (celular voltando do segundo plano, PC acordando
+            // da suspensão) vira ganho offline. Um caminho só, igual nas duas plataformas.
+            double gapSeconds = _gapDetector.Sample(UtcNowSeconds());
+            if (gapSeconds > 0d)
+            {
+                ApplyOfflineProgress(gapSeconds);
+            }
+
+            // Lógica em passo fixo; desenho uma vez por frame, interpolado (ver docs/fluxos/tick-da-simulacao.md).
+            int steps = _tickRunner.Advance(Time.deltaTime);
+            for (int i = 0; i < steps; i++)
+            {
+                _simulation.Tick(_tickRunner.StepSeconds);
+            }
+
+            _worldPresenter.Render(_tickRunner.Alpha);
+            TickAutosave(Time.unscaledDeltaTime);
+        }
+
+        // Celular: o app vai para segundo plano sem fechar e pode ser morto pelo sistema sem aviso
+        // (OnApplicationQuit nem sempre é chamado no Android). Salvar aqui é o que garante o progresso.
+        // A volta não precisa de tratamento: o buraco de tempo é detectado no Update.
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused)
+            {
+                SaveGame();
+            }
+        }
+
+        // PC: com runInBackground o jogo não pausa ao perder o foco, mas o jogador pode fechar pelo
+        // Gerenciador de Tarefas ou desligar o PC. Salvar ao perder o foco é barato e cobre isso.
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus)
+            {
+                SaveGame();
+            }
+        }
+
+        private void OnApplicationQuit()
+        {
+            SaveGame();
+        }
+
+        private void TickAutosave(float deltaTime)
+        {
+            _timeUntilAutosave -= deltaTime;
+            if (_timeUntilAutosave <= 0f)
+            {
+                SaveGame();
+            }
+        }
+
+        private void LoadGame()
+        {
+            if (!_saveStorage.TryLoad(out SaveData data))
+            {
+                return;
+            }
+
+            _simulation.Restore(SaveMapper.ToSnapshot(data));
+            double elapsedSeconds = (DateTime.UtcNow - SaveMapper.GetSavedAtUtc(data)).TotalSeconds;
+            ApplyOfflineProgress(elapsedSeconds);
+        }
+
+        private void ApplyOfflineProgress(double elapsedSeconds)
+        {
+            _simulation.ApplyOfflineProgress(elapsedSeconds);
+
+            // Salva na hora: se o app fechasse antes do próximo save, o mesmo tempo fora seria pago de novo.
+            SaveGame();
+        }
+
+        private void SaveGame()
+        {
+            _timeUntilAutosave = _autosaveIntervalSeconds;
+            _saveStorage.Save(SaveMapper.ToSaveData(_simulation.CreateSnapshot(), DateTime.UtcNow));
+        }
+
+        // Relógio de parede em segundos. DateTime é struct: chamar todo frame não aloca.
+        private static double UtcNowSeconds()
+        {
+            return (double)DateTime.UtcNow.Ticks / TimeSpan.TicksPerSecond;
+        }
+    }
+}

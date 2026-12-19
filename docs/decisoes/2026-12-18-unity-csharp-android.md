@@ -2,6 +2,8 @@
 
 **Data:** 2026-12-18
 
+> **Atualização (2026-12-19):** o jogo também sai no **PC pela Steam**. Ver [Duas plataformas desde o início](2026-12-19-celular-e-pc-steam.md).
+
 ## Contexto
 Precisávamos escolher a tecnologia do IdleIdle. A primeira proposta foi um jogo web em TypeScript, mas a equipe preferiu C#.
 

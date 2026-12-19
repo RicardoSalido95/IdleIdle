@@ -2,7 +2,9 @@
     "name": "IdleIdle.Tests.EditMode",
     "rootNamespace": "IdleIdle.Tests",
     "references": [
-        "IdleIdle",
+        "IdleIdle.Core",
+        "IdleIdle.Save",
+        "IdleIdle.UI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
