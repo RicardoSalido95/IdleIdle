@@ -1,3 +1,5 @@
+using IdleIdle.Core.Attributes;
+
 namespace IdleIdle.Core.Simulation
 {
     /// <summary>
@@ -7,11 +9,13 @@ namespace IdleIdle.Core.Simulation
     public readonly struct GameSnapshot
     {
         /// <summary>Cria o retrato.</summary>
-        public GameSnapshot(int heroLevel, int stage, double gold)
+        /// <param name="attributePoints">Pontos por atributo, na ordem de <see cref="HeroAttribute"/>. Nulo = nenhum.</param>
+        public GameSnapshot(int heroLevel, int stage, double gold, int[] attributePoints = null)
         {
             HeroLevel = heroLevel;
             Stage = stage;
             Gold = gold;
+            AttributePoints = attributePoints ?? new int[HeroAttributes.Count];
         }
 
         /// <summary>Nível do herói.</summary>
@@ -22,5 +26,8 @@ namespace IdleIdle.Core.Simulation
 
         /// <summary>Ouro.</summary>
         public double Gold { get; }
+
+        /// <summary>Pontos gastos em cada atributo, na ordem de <see cref="HeroAttribute"/>.</summary>
+        public int[] AttributePoints { get; }
     }
 }

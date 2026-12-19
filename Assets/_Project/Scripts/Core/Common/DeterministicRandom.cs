@@ -45,6 +45,18 @@ namespace IdleIdle.Core.Common
             return (NextUInt() >> (32 - FloatBits)) * FloatScale;
         }
 
+        /// <summary>Próximo inteiro na faixa [0, <paramref name="maxExclusive"/>). Devolve 0 se o limite for 1 ou menos.</summary>
+        public int NextInt(int maxExclusive)
+        {
+            if (maxExclusive <= 1)
+            {
+                return 0;
+            }
+
+            // Módulo tem um viés mínimo (2^32 não é múltiplo do limite), irrelevante para poucos valores.
+            return (int)(NextUInt() % (uint)maxExclusive);
+        }
+
         /// <summary>Próximo número decimal na faixa [<paramref name="min"/>, <paramref name="max"/>).</summary>
         public float Range(float min, float max)
         {

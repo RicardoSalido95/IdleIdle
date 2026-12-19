@@ -17,7 +17,11 @@ senão: larguraUsada = aspectoMáx / aspectoDaTela
        margem       = (1 − larguraUsada) / 2   (de cada lado)
 ```
 
-A altura do mundo visível é sempre a mesma (definida pelo tamanho da câmera ortográfica); só a largura varia entre os celulares.
+### Mundo horizontal dentro da tela em retrato
+- O mundo é uma faixa horizontal (o herói corre para a direita), então a câmera fixa a **largura** visível do mundo (8 unidades), não a altura: em qualquer celular ou janela o herói enxerga a mesma distância. Em telas mais altas sobra mais céu e terra.
+- A tela é dividida em três faixas: **barra do topo** (ouro, fase, nível, vida), **área do mundo** e **aba de atributos** embaixo.
+- A aba começa fechada (só o cabeçalho) e abre até **metade da tela**. A câmera recebe quanto da tela a barra do topo e a aba ocupam (`ViewportInsetProbe`, ligado pelo `GameBootstrap`) e coloca o chão sempre dentro da área livre: **a aba nunca cobre o herói e os monstros**. A transição é suave.
+- Detalhes e fórmulas em [cenário](../regras/cenario.md).
 
 ### Área segura (entalhe do celular)
 - No Android o jogo desenha atrás do entalhe da câmera e da barra de gestos (`renderOutsideSafeArea`), para o fundo ocupar a tela toda.
@@ -48,7 +52,9 @@ A lógica não depende da taxa de quadros: roda em tick fixo (ver [tick da simul
 
 ## Onde está no código
 - `Presentation/CameraAspectFitter.cs` — proporção máxima e faixas laterais.
-- `Presentation/CameraFollow.cs` — câmera acompanha o herói (igual nas duas plataformas).
+- `Presentation/SideScrollCamera.cs` — largura fixa do mundo, segue o herói, encaixa o chão na área livre (igual nas duas plataformas).
+- `UI/ViewportInsetProbe.cs` — mede quanto da tela a barra do topo e a aba ocupam.
+- `UI/AttributePanel.cs` — a aba de atributos (abre e fecha com toque ou clique).
 - `UI/SafeAreaFitter.cs` — área segura.
 - `Platform/PlatformInfo.cs` — qual plataforma é a atual.
 - `Platform/PlatformSettings.cs`, `Platform/PlatformProfile.cs`, `Platform/PlatformRuntime.cs` — fps, VSync, tela ligada, redução sem foco.
@@ -58,3 +64,4 @@ A lógica não depende da taxa de quadros: roda em tick fixo (ver [tick da simul
 - **No editor**, `PlatformInfo` segue o perfil de build ativo: com Android ativo, o editor se comporta como celular. Para testar a tela do celular, usar o Game view com uma resolução retrato (ex.: 1080×2340) ou o Device Simulator.
 - **Janela do PC muito pequena**: o Unity não impõe tamanho mínimo de janela; a UI escala junto e pode ficar pequena demais abaixo de ~360×640.
 - **Monitor ultrawide em tela cheia**: funciona, com faixas laterais largas.
+- **Aba aberta numa janela de PC baixa**: a área livre fica pequena; a câmera mantém o chão a 22% dela, então os bonecos continuam visíveis, mas o céu acima deles diminui.

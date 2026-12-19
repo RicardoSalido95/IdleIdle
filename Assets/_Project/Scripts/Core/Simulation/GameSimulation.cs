@@ -1,3 +1,4 @@
+using IdleIdle.Core.Attributes;
 using IdleIdle.Core.Combat;
 using IdleIdle.Core.Common;
 using IdleIdle.Core.Config;
@@ -19,11 +20,13 @@ namespace IdleIdle.Core.Simulation
         private readonly EnemySpawnSystem _spawnSystem;
         private readonly MovementSystem _movementSystem;
         private readonly CombatSystem _combatSystem;
+        private readonly ProjectileSystem _projectileSystem;
         private readonly DeathSystem _deathSystem;
+        private readonly WorldRecenterSystem _recenterSystem;
 
         /// <summary>Cria a simulação num estado de jogo novo (nível 1, fase 1, sem ouro).</summary>
         /// <param name="config">Balanceamento.</param>
-        /// <param name="seed">Semente do sorteio (críticos, posição de nascimento).</param>
+        /// <param name="seed">Semente do sorteio (críticos, posição e tipo dos monstros).</param>
         public GameSimulation(GameConfig config, uint seed)
         {
             Config = config;
@@ -33,9 +36,11 @@ namespace IdleIdle.Core.Simulation
             var random = new DeterministicRandom(seed);
             _spawnSystem = new EnemySpawnSystem(config, World, Events, random);
             _movementSystem = new MovementSystem(World);
-            _combatSystem = new CombatSystem(World, Events, random);
+            _projectileSystem = new ProjectileSystem(World, Events);
+            _combatSystem = new CombatSystem(World, Events, random, _projectileSystem, config.Hero.ProjectileSpeed);
             _deathSystem = new DeathSystem(config, World, Events);
-            HeroProgression = new HeroProgression(config.Hero, World.Hero, World.Wallet, Events);
+            _recenterSystem = new WorldRecenterSystem(World, Events);
+            HeroProgression = new HeroProgression(config.Hero, config.Attributes, World.Hero, World.Wallet, Events);
 
             HeroProgression.SetLevel(World.Hero.Level);
             World.Hero.RestoreFullHealth();
@@ -50,12 +55,13 @@ namespace IdleIdle.Core.Simulation
         /// <summary>Estado atual do jogo (para leitura fora do Core).</summary>
         public GameWorld World { get; }
 
-        /// <summary>Compra de níveis do herói.</summary>
+        /// <summary>Compra de níveis e pontos de atributo do herói.</summary>
         public HeroProgression HeroProgression { get; }
 
         /// <summary>
-        /// Avança a simulação um tick. A ordem importa: nasce → anda → ataca → resolve mortes.
-        /// Assim quem morreu neste tick some antes de a tela desenhar, e ninguém ataca parado longe.
+        /// Avança a simulação um tick. A ordem importa: nasce → anda → ataca → flechas voam → resolve
+        /// mortes → recentraliza o mundo se o herói foi longe. Assim quem morreu neste tick some antes
+        /// de a tela desenhar, e ninguém ataca parado longe.
         /// </summary>
         /// <param name="deltaTime">Duração do tick, em segundos (o passo fixo).</param>
         public void Tick(float deltaTime)
@@ -63,7 +69,9 @@ namespace IdleIdle.Core.Simulation
             _spawnSystem.Tick(deltaTime);
             _movementSystem.Tick(deltaTime);
             _combatSystem.Tick(deltaTime);
+            _projectileSystem.Tick(deltaTime);
             _deathSystem.Tick();
+            _recenterSystem.Tick();
         }
 
         /// <summary>Ação do jogador: comprar um nível para o herói.</summary>
@@ -71,6 +79,13 @@ namespace IdleIdle.Core.Simulation
         public bool TryLevelUpHero()
         {
             return HeroProgression.TryLevelUp();
+        }
+
+        /// <summary>Ação do jogador: colocar um ponto num atributo.</summary>
+        /// <returns><c>true</c> se havia ponto livre e ele foi gasto.</returns>
+        public bool TrySpendAttributePoint(HeroAttribute attribute)
+        {
+            return HeroProgression.TrySpendAttributePoint(attribute);
         }
 
         /// <summary>Calcula e credita o ouro do tempo em que o jogo esteve fechado.</summary>
@@ -86,7 +101,7 @@ namespace IdleIdle.Core.Simulation
         /// <summary>Retrato do progresso para salvar.</summary>
         public GameSnapshot CreateSnapshot()
         {
-            return new GameSnapshot(World.Hero.Level, World.Stage.Number, World.Wallet.Gold);
+            return new GameSnapshot(World.Hero.Level, World.Stage.Number, World.Wallet.Gold, World.Hero.Attributes.ToArray());
         }
 
         /// <summary>Restaura o progresso de um save. Chamar logo depois de criar a simulação.</summary>
@@ -96,6 +111,7 @@ namespace IdleIdle.Core.Simulation
             Events.RaiseStageChanged(World.Stage.Number);
 
             HeroProgression.SetLevel(snapshot.HeroLevel);
+            HeroProgression.RestoreAttributes(snapshot.AttributePoints);
             World.Hero.RestoreFullHealth();
 
             World.Wallet.Restore(snapshot.Gold);

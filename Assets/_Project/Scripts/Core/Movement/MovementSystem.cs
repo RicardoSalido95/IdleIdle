@@ -6,11 +6,15 @@ using IdleIdle.Core.Simulation;
 namespace IdleIdle.Core.Movement
 {
     /// <summary>
-    /// Movimentação: o herói anda até o inimigo vivo mais próximo e os inimigos andam até o herói.
-    /// Cada um para ao chegar no próprio alcance de ataque. Regra em <c>docs/regras/movimentacao.md</c>.
+    /// Movimentação numa faixa horizontal: o herói corre para a direita até ter um monstro no
+    /// alcance do arco e os monstros andam até o herói. Cada um para ao chegar no próprio alcance de
+    /// ataque. Regra em <c>docs/regras/movimentacao.md</c>.
     /// </summary>
     public sealed class MovementSystem
     {
+        /// <summary>Direção em que o herói avança no mundo (para a direita).</summary>
+        public static readonly Vector2 Forward = Vector2.UnitX;
+
         private readonly GameWorld _world;
 
         /// <summary>Cria o sistema de movimento.</summary>
@@ -68,14 +72,18 @@ namespace IdleIdle.Core.Movement
                 return;
             }
 
+            float step = hero.Stats.MoveSpeed * deltaTime;
             int targetIndex = EnemyQueries.FindNearestAlive(_world.Enemies, hero.Position);
             if (targetIndex == EnemyQueries.NoEnemy)
             {
-                return; // sem inimigos: o herói espera parado
+                // Sem monstros: segue correndo. É isso que faz o cenário rolar na tela.
+                hero.Position += Forward * step;
+                return;
             }
 
+            // Com monstro: avança até ele entrar no alcance do arco e para ali para atirar.
             Vector2 targetPosition = _world.Enemies[targetIndex].Position;
-            hero.Position = MoveTowards(hero.Position, targetPosition, hero.Stats.MoveSpeed * deltaTime, hero.Stats.AttackRange);
+            hero.Position = MoveTowards(hero.Position, targetPosition, step, hero.Stats.AttackRange);
         }
 
         private void MoveEnemies(float deltaTime)

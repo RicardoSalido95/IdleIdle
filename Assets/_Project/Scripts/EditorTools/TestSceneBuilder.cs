@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using IdleIdle.App;
+using IdleIdle.Core.Attributes;
 using IdleIdle.Data;
 using IdleIdle.Platform;
 using IdleIdle.Presentation;
@@ -17,17 +18,18 @@ using Object = UnityEngine.Object;
 namespace IdleIdle.EditorTools
 {
     /// <summary>
-    /// Monta uma cena de teste jogável com arte provisória gerada por código (herói = círculo azul,
-    /// monstro = quadrado vermelho, chão xadrez), e gera o build de PC.
+    /// Monta a cena jogável a partir da arte em <c>Assets/_Project/Art</c>: arqueiro, monstros, cenário
+    /// com paralaxe, flechas, HUD e aba de atributos. Também gera o build de PC.
     /// </summary>
     /// <remarks>
-    /// Serve para ver o jogo rodando antes de existir arte de verdade. Tudo é recriado ao rodar de
-    /// novo, então não edite a cena gerada à mão: mude este script. Passo a passo no README
-    /// ("Rodar a cena de teste"). Também roda pela linha de comando com <c>-executeMethod</c>.
+    /// Tudo é recriado ao rodar de novo, então não edite a cena gerada à mão: mude este script. Passo a
+    /// passo no README ("Rodar a cena"). Também roda pela linha de comando com <c>-executeMethod</c>.
+    /// A arte vem pronta do <c>tools/art/ProcessArt.ps1</c> (ver <c>docs/regras/arte.md</c>).
     /// </remarks>
     public static class TestSceneBuilder
     {
-        private const string ArtFolder = "Assets/_Project/Art/Placeholder";
+        private const string ArtFolder = "Assets/_Project/Art";
+        private const string GeneratedArtFolder = ArtFolder + "/Generated";
         private const string DataFolder = "Assets/_Project/Data";
         private const string PrefabFolder = "Assets/_Project/Prefabs";
         private const string ScenePath = "Assets/_Project/Scenes/Game.unity";
@@ -37,39 +39,81 @@ namespace IdleIdle.EditorTools
         private const string TmpEssentialsFile = "Package Resources/TMP Essential Resources.unitypackage";
         private const string TmpDefaultFontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
 
-        // Arte: sprites de 128 px = 1 unidade do mundo; chão em blocos de 1 unidade.
-        private const int CharacterTextureSize = 128;
-        private const int GroundTextureSize = 64;
-        private const int GroundCellPixels = 32;
-        private const float BorderFraction = 0.12f;
+        // ---------- Arte ----------
+        // Arqueiro: 2,4 unidades de altura; pivô nos pés (entre as botas, 33% da largura da imagem).
+        private const string ArcherPath = ArtFolder + "/Characters/Archer.png";
+        private const float HeroHeight = 2.4f;
+        private static readonly Vector2 ArcherPivot = new Vector2(0.33f, 0.01f);
 
-        // Cena
-        private const float CameraOrthographicSize = 8f;   // 16 unidades de altura visíveis
+        // Monstros: mesma densidade para todos, então os tamanhos relativos da folha original se mantêm.
+        private const int MonsterCount = 6;
+        private const float MonsterPixelsPerUnit = 125f;
+        private static readonly Vector2 FeetPivot = new Vector2(0.5f, 0f);
+
+        // Monstro 4 (o de asas) voa; o 5 (o mais alto) é reduzido para não passar o herói.
+        private static readonly float[] MonsterScales = { 1f, 1.1f, 1f, 1f, 0.85f, 1f };
+        private static readonly float[] MonsterHover = { 0f, 0f, 0f, 0.7f, 0f, 0f };
+
+        // Cenário: 225 px de altura viram 8,6 unidades (o fundo + chão ocupam ~metade da tela).
+        private const float BackgroundPixelsPerUnit = 26f;
+        private const int BackgroundTiles = 4;
+        private static readonly string[] BiomeNames = { "Meadow", "Mountains", "Desert" };
+
+        // Linha dos pés em cada chão, em fração da altura da imagem do chão (de cima), medida olhando a arte.
+        private static readonly float[] BiomeFeetLine = { 0.5f, 0.25f, 0.18f };
+
+        // Sprites gerados por código (cores sólidas, barra de vida, flecha, seta da aba).
+        private const int SolidTextureSize = 4;
+        private const int ArrowTextureWidth = 96;
+        private const int ArrowTextureHeight = 15;
+        private const float ArrowPixelsPerUnit = 100f;
+        private const int ChevronTextureSize = 64;
+
+        // ---------- Cena ----------
         private const float CameraDepth = -10f;
-        private const float GroundWorldSize = 200f;
-        private const float EnemyScale = 0.9f;
-        private const int GroundSortingOrder = -10;
-        private const int CharacterSortingOrder = 0;
         private const float CanvasPlaneDistance = 5f;
+        private const int DirtSortingOrder = -40;
+        private const int FarSortingOrder = -30;
+        private const int GroundSortingOrder = -20;
+        private const int EnemySortingOrder = 0;
+        private const int HeroSortingOrder = 5;
+        private const int ArrowSortingOrder = 10;
+        private const int HealthBarSortingOrder = 20;
+        private const int EnemyPoolSize = 8;
+        private const int ArrowPoolSize = 24;
+        private static readonly Vector2 HealthBarSize = new Vector2(1f, 0.12f);
+        private const float HealthBarBorder = 0.03f;
 
-        // HUD, em pixels da resolução de referência 1080×1920 (ver docs/plataformas/tela-e-entrada.md)
+        // ---------- HUD, em pixels da resolução de referência 1080×1920 ----------
         private static readonly Vector2 ReferenceResolution = new Vector2(1080f, 1920f);
         private const float HudMargin = 40f;
-        private const float TopBarHeight = 260f;
-        private const float LargeFontSize = 64f;
-        private const float SmallFontSize = 48f;
-        private static readonly Vector2 ButtonSize = new Vector2(720f, 200f);
-        private const float ButtonBottomMargin = 120f;
+        private const float TopBarHeight = 220f;
+        private const float LargeFontSize = 60f;
+        private const float MediumFontSize = 46f;
+        private const float SmallFontSize = 38f;
+        private const float SheetCollapsedHeight = 200f;
+        private const float RowHeight = 150f;
+        private static readonly Vector2 LevelUpButtonSize = new Vector2(400f, 150f);
+        private static readonly Vector2 PlusButtonSize = new Vector2(130f, 110f);
+        private static readonly Vector2 ChevronSize = new Vector2(56f, 40f);
 
-        private static readonly Color HeroColor = new Color(0.25f, 0.55f, 1f);
-        private static readonly Color EnemyColor = new Color(0.9f, 0.25f, 0.25f);
-        private static readonly Color OutlineColor = new Color(0.08f, 0.08f, 0.12f);
-        private static readonly Color GroundLight = new Color(0.36f, 0.62f, 0.32f);
-        private static readonly Color GroundDark = new Color(0.31f, 0.55f, 0.28f);
-        private static readonly Color SkyColor = new Color(0.12f, 0.14f, 0.18f);
         private static readonly Color TopBarColor = new Color(0f, 0f, 0f, 0.45f);
+        private static readonly Color SheetColor = new Color(0.14f, 0.11f, 0.09f, 0.97f);
+        private static readonly Color SheetHeaderColor = new Color(0.22f, 0.17f, 0.12f, 1f);
+        private static readonly Color RowColor = new Color(1f, 1f, 1f, 0.04f);
+        private static readonly Color AccentTextColor = new Color(1f, 0.82f, 0.35f);
         private static readonly Color ButtonColor = new Color(0.95f, 0.7f, 0.15f);
         private static readonly Color ButtonTextColor = new Color(0.15f, 0.1f, 0f);
+        private static readonly Color PlusButtonColor = new Color(0.35f, 0.75f, 0.3f);
+        private static readonly Color HealthBackColor = new Color(0.1f, 0.05f, 0.05f, 0.85f);
+        private static readonly Color HealthFillColor = new Color(0.9f, 0.2f, 0.2f);
+        private static readonly Color ArrowShaftColor = new Color(0.55f, 0.36f, 0.2f);
+        private static readonly Color ArrowHeadColor = new Color(0.2f, 0.2f, 0.22f);
+        private static readonly Color ArrowFletchColor = new Color(0.85f, 0.25f, 0.2f);
+
+        private static readonly string[] AttributeNames = { "Força", "Vida", "Defesa", "Vel. de ataque" };
+        private static readonly HeroAttribute[] AttributeOrder =
+            { HeroAttribute.Strength, HeroAttribute.Vitality, HeroAttribute.Defense, HeroAttribute.AttackSpeed };
 
         /// <summary>
         /// Importa as fontes padrão do TextMeshPro (uma vez por projeto).
@@ -124,12 +168,11 @@ namespace IdleIdle.EditorTools
             }
         }
 
-        /// <summary>Cria (ou recria) a arte provisória, os assets de dados, o prefab do monstro e a cena de teste.</summary>
-        [MenuItem("IdleIdle/Teste/2. Criar cena de teste")]
+        /// <summary>Configura a arte, cria os assets de dados, os prefabs e a cena do jogo.</summary>
+        [MenuItem("IdleIdle/Teste/2. Criar cena do jogo")]
         public static void CreateTestScene()
         {
-            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(TmpDefaultFontPath);
-            if (font == null)
+            if (AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(TmpDefaultFontPath) == null)
             {
                 throw new InvalidOperationException("Rode antes 'IdleIdle/Teste/1. Importar fontes do TextMeshPro'.");
             }
@@ -137,21 +180,20 @@ namespace IdleIdle.EditorTools
             // A cena nova vem PRIMEIRO: abrir uma cena no modo Single descarrega da memória os assets
             // carregados antes, e as referências guardadas viram nulas (a cena salvaria campos vazios).
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(TmpDefaultFontPath);
-
-            Sprite heroSprite = CreateCharacterSprite("Hero", HeroColor, roundShape: true);
-            Sprite enemySprite = CreateCharacterSprite("Enemy", EnemyColor, roundShape: false);
-            Sprite groundSprite = CreateGroundSprite();
+            var art = new ArtSet();
+            art.Font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(TmpDefaultFontPath);
+            ImportArt(art);
 
             var balance = CreateOrLoadAsset<GameBalance>(DataFolder + "/GameBalance.asset");
             var platformSettings = CreateOrLoadAsset<PlatformSettings>(DataFolder + "/PlatformSettings.asset");
-            EnemyView enemyPrefab = CreateEnemyPrefab(enemySprite);
+            EnemyView enemyPrefab = CreateEnemyPrefab(art);
+            ArrowView arrowPrefab = CreateArrowPrefab(art);
 
-            BuildScene(font, heroSprite, groundSprite, balance, platformSettings, enemyPrefab);
-            Debug.Log("IdleIdle: cena de teste criada em " + ScenePath);
+            BuildScene(art, balance, platformSettings, enemyPrefab, arrowPrefab);
+            Debug.Log("IdleIdle: cena do jogo criada em " + ScenePath);
         }
 
-        /// <summary>Gera o executável de PC (Windows x64) da cena de teste em <c>Builds/Windows</c>.</summary>
+        /// <summary>Gera o executável de PC (Windows x64) da cena em <c>Builds/Windows</c>.</summary>
         [MenuItem("IdleIdle/Teste/3. Gerar build de PC (Windows)")]
         public static void BuildWindows()
         {
@@ -172,101 +214,153 @@ namespace IdleIdle.EditorTools
             Debug.Log("IdleIdle: build de PC gerado em " + WindowsBuildPath);
         }
 
-        // ---------- Arte provisória ----------
+        // ---------- Arte ----------
 
-        private static Sprite CreateCharacterSprite(string name, Color fill, bool roundShape)
+        // Tudo o que a cena usa, carregado uma vez.
+        private sealed class ArtSet
         {
-            int size = CharacterTextureSize;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            float half = size * 0.5f;
-            float border = size * BorderFraction;
-
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    // Distância ao centro: euclidiana para o círculo, "de Chebyshev" (o maior eixo) para o quadrado.
-                    float dx = Mathf.Abs(x + 0.5f - half);
-                    float dy = Mathf.Abs(y + 0.5f - half);
-                    float distance = roundShape ? Mathf.Sqrt(dx * dx + dy * dy) : Mathf.Max(dx, dy);
-
-                    Color color = distance > half ? Color.clear
-                        : distance > half - border ? OutlineColor
-                        : fill;
-                    texture.SetPixel(x, y, color);
-                }
-            }
-
-            DrawEyes(texture);
-            return SaveSprite(texture, name, CharacterTextureSize, FilterMode.Bilinear, fullRect: false);
+            public TMP_FontAsset Font;
+            public Sprite Archer;
+            public Sprite[] Monsters;
+            public ParallaxBackground.BiomeLook[] Biomes;
+            public Sprite Solid;
+            public Sprite BarFill;
+            public Sprite Arrow;
+            public Sprite Chevron;
         }
 
-        // Dois olhos para o boneco ter "cara" e dar para distinguir de um botão.
-        private static void DrawEyes(Texture2D texture)
+        private static void ImportArt(ArtSet art)
         {
-            int size = texture.width;
-            int eyeRadius = size / 14;
-            int eyeY = size * 58 / 100;
-            int[] eyeXs = { size * 38 / 100, size * 62 / 100 };
+            Texture2D archerTexture = ReadPng(ArcherPath);
+            float archerPixelsHeight = archerTexture.height;
+            Object.DestroyImmediate(archerTexture);
+            art.Archer = ImportSprite(ArcherPath, archerPixelsHeight / HeroHeight, ArcherPivot, TextureWrapMode.Clamp);
 
-            foreach (int eyeX in eyeXs)
+            art.Monsters = new Sprite[MonsterCount];
+            for (int i = 0; i < MonsterCount; i++)
             {
-                for (int y = -eyeRadius; y <= eyeRadius; y++)
-                {
-                    for (int x = -eyeRadius; x <= eyeRadius; x++)
-                    {
-                        if (x * x + y * y <= eyeRadius * eyeRadius)
-                        {
-                            texture.SetPixel(eyeX + x, eyeY + y, Color.white);
-                        }
-                    }
-                }
-            }
-        }
-
-        private static Sprite CreateGroundSprite()
-        {
-            int size = GroundTextureSize;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    bool light = ((x / GroundCellPixels) + (y / GroundCellPixels)) % 2 == 0;
-                    texture.SetPixel(x, y, light ? GroundLight : GroundDark);
-                }
+                art.Monsters[i] = ImportSprite(ArtFolder + "/Monsters/Monster" + (i + 1) + ".png", MonsterPixelsPerUnit, FeetPivot, TextureWrapMode.Clamp);
             }
 
-            return SaveSprite(texture, "Ground", GroundCellPixels, FilterMode.Point, fullRect: true);
+            art.Biomes = new ParallaxBackground.BiomeLook[BiomeNames.Length];
+            for (int i = 0; i < BiomeNames.Length; i++)
+            {
+                string farPath = ArtFolder + "/Backgrounds/" + BiomeNames[i] + "Far.png";
+                string groundPath = ArtFolder + "/Backgrounds/" + BiomeNames[i] + "Ground.png";
+                var center = new Vector2(0.5f, 0.5f);
+                art.Biomes[i] = new ParallaxBackground.BiomeLook
+                {
+                    Far = ImportSprite(farPath, BackgroundPixelsPerUnit, center, TextureWrapMode.Clamp),
+                    Ground = ImportSprite(groundPath, BackgroundPixelsPerUnit, center, TextureWrapMode.Clamp),
+                    Sky = AverageRowColor(farPath, top: true),
+                    Dirt = AverageRowColor(groundPath, top: false),
+                    FeetLine = BiomeFeetLine[i],
+                };
+            }
+
+            art.Solid = CreateGeneratedSprite("Solid", SolidTextureSize, SolidTextureSize, SolidTextureSize, new Vector2(0.5f, 0.5f), (x, y) => Color.white);
+            art.BarFill = CreateGeneratedSprite("BarFill", SolidTextureSize, SolidTextureSize, SolidTextureSize, new Vector2(0f, 0.5f), (x, y) => Color.white);
+            art.Arrow = CreateGeneratedSprite("Arrow", ArrowTextureWidth, ArrowTextureHeight, ArrowPixelsPerUnit, new Vector2(0.85f, 0.5f), ArrowPixel);
+            art.Chevron = CreateGeneratedSprite("Chevron", ChevronTextureSize, ChevronTextureSize, ChevronTextureSize, new Vector2(0.5f, 0.5f), ChevronPixel);
         }
 
-        private static Sprite SaveSprite(Texture2D texture, string name, int pixelsPerUnit, FilterMode filter, bool fullRect)
+        // Flecha apontando para a direita: penas vermelhas, haste de madeira e ponta escura.
+        private static Color ArrowPixel(int x, int y)
         {
-            Directory.CreateDirectory(ArtFolder);
-            string path = ArtFolder + "/" + name + ".png";
-            File.WriteAllBytes(path, texture.EncodeToPNG());
+            int middle = ArrowTextureHeight / 2;
+            int distance = Math.Abs(y - middle);
+            const int FletchEnd = 18;
+            const int HeadStart = 78;
+            if (x >= HeadStart)
+            {
+                // Triângulo: a meia-altura diminui até a ponta.
+                int halfHeight = (ArrowTextureWidth - x) * middle / (ArrowTextureWidth - HeadStart);
+                return distance <= halfHeight ? ArrowHeadColor : Color.clear;
+            }
+
+            if (x < FletchEnd)
+            {
+                return distance <= middle - (x % 6) / 2 && distance >= 1 ? ArrowFletchColor : (distance <= 1 ? ArrowShaftColor : Color.clear);
+            }
+
+            return distance <= 1 ? ArrowShaftColor : Color.clear;
+        }
+
+        // Triângulo apontando para cima (a aba gira 180° quando aberta).
+        private static Color ChevronPixel(int x, int y)
+        {
+            int size = ChevronTextureSize;
+            int halfWidth = (size - y) / 2;
+            return Math.Abs(x - size / 2) <= halfWidth && y < size - 8 && y > 8 ? Color.white : Color.clear;
+        }
+
+        private static Texture2D ReadPng(string path)
+        {
+            var texture = new Texture2D(2, 2);
+            texture.LoadImage(File.ReadAllBytes(path));
+            return texture;
+        }
+
+        // Cor média da primeira (topo) ou última (base) linha da imagem: preenche o céu acima do fundo
+        // e a terra abaixo do chão com a cor que continua a imagem.
+        private static Color AverageRowColor(string path, bool top)
+        {
+            Texture2D texture = ReadPng(path);
+            int y = top ? texture.height - 1 : 0; // no Unity a linha 0 é a de baixo
+            Color sum = Color.clear;
+            for (int x = 0; x < texture.width; x++)
+            {
+                sum += texture.GetPixel(x, y);
+            }
+
+            Color average = sum / texture.width;
             Object.DestroyImmediate(texture);
-            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            average.a = 1f;
+            return average;
+        }
 
+        private static Sprite ImportSprite(string path, float pixelsPerUnit, Vector2 pivot, TextureWrapMode wrap)
+        {
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
             importer.spritePixelsPerUnit = pixelsPerUnit;
-            importer.filterMode = filter;
+            importer.filterMode = FilterMode.Bilinear;
             importer.mipmapEnabled = false;
-            importer.wrapMode = fullRect ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            importer.alphaIsTransparency = true;
+            importer.wrapMode = wrap;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
 
-            // O chão usa desenho "Tiled", que exige malha retangular cheia.
             var settings = new TextureImporterSettings();
             importer.ReadTextureSettings(settings);
-            settings.spriteMeshType = fullRect ? SpriteMeshType.FullRect : SpriteMeshType.Tight;
+            settings.spriteAlignment = (int)SpriteAlignment.Custom;
+            settings.spritePivot = pivot;
+            settings.spriteMeshType = SpriteMeshType.FullRect;
             importer.SetTextureSettings(settings);
             importer.SaveAndReimport();
-
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
-        // ---------- Assets e prefab ----------
+        private static Sprite CreateGeneratedSprite(string name, int width, int height, float pixelsPerUnit, Vector2 pivot, Func<int, int, Color> pixel)
+        {
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    texture.SetPixel(x, y, pixel(x, y));
+                }
+            }
+
+            Directory.CreateDirectory(GeneratedArtFolder);
+            string path = GeneratedArtFolder + "/" + name + ".png";
+            File.WriteAllBytes(path, texture.EncodeToPNG());
+            Object.DestroyImmediate(texture);
+            return ImportSprite(path, pixelsPerUnit, pivot, TextureWrapMode.Clamp);
+        }
+
+        // ---------- Assets e prefabs ----------
 
         private static T CreateOrLoadAsset<T>(string path) where T : ScriptableObject
         {
@@ -281,36 +375,75 @@ namespace IdleIdle.EditorTools
             return asset;
         }
 
-        private static EnemyView CreateEnemyPrefab(Sprite sprite)
+        // Monstro: raiz nos pés (EnemyView) → Visual (sprite) e Health Bar (fundo + preenchimento).
+        private static EnemyView CreateEnemyPrefab(ArtSet art)
         {
             var enemy = new GameObject("Enemy");
-            enemy.transform.localScale = Vector3.one * EnemyScale;
-            SpriteRenderer renderer = AddSprite(enemy, sprite, CharacterSortingOrder);
+            Transform visual = CreateChild("Visual", enemy.transform);
+            SpriteRenderer renderer = AddSprite(visual.gameObject, art.Monsters[0], EnemySortingOrder);
+
+            Transform bar = CreateChild("Health Bar", enemy.transform);
+            Transform back = CreateChild("Back", bar);
+            AddSprite(back.gameObject, art.Solid, HealthBarSortingOrder).color = HealthBackColor;
+            back.localScale = new Vector3(HealthBarSize.x + HealthBarBorder * 2f, HealthBarSize.y + HealthBarBorder * 2f, 1f);
+
+            Transform fill = CreateChild("Fill", bar);
+            AddSprite(fill.gameObject, art.BarFill, HealthBarSortingOrder + 1).color = HealthFillColor;
+            fill.localPosition = new Vector3(-HealthBarSize.x * 0.5f, 0f, 0f);
+            fill.localScale = new Vector3(HealthBarSize.x, HealthBarSize.y, 1f);
+            Transform fillPivot = CreateChild("Fill Pivot", bar);
+            fillPivot.localPosition = fill.localPosition;
+            fill.SetParent(fillPivot, true); // a escala X do pivô (0 a 1) encolhe a barra a partir da esquerda
+            bar.gameObject.SetActive(false);
+
             var view = enemy.AddComponent<EnemyView>();
+            SetReference(view, "_visual", visual);
             SetReference(view, "_spriteRenderer", renderer);
+            SetReference(view, "_healthBar", bar);
+            SetReference(view, "_healthFill", fillPivot);
+
+            var serialized = new SerializedObject(view);
+            SerializedProperty looks = serialized.FindProperty("_looks");
+            looks.arraySize = MonsterCount;
+            for (int i = 0; i < MonsterCount; i++)
+            {
+                SerializedProperty look = looks.GetArrayElementAtIndex(i);
+                look.FindPropertyRelative("Sprite").objectReferenceValue = art.Monsters[i];
+                look.FindPropertyRelative("Scale").floatValue = MonsterScales[i];
+                look.FindPropertyRelative("HoverHeight").floatValue = MonsterHover[i];
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
 
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(enemy, PrefabFolder + "/Enemy.prefab");
             Object.DestroyImmediate(enemy);
             return prefab.GetComponent<EnemyView>();
         }
 
+        private static ArrowView CreateArrowPrefab(ArtSet art)
+        {
+            var arrow = new GameObject("Arrow");
+            AddSprite(arrow, art.Arrow, ArrowSortingOrder);
+            arrow.AddComponent<ArrowView>();
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(arrow, PrefabFolder + "/Arrow.prefab");
+            Object.DestroyImmediate(arrow);
+            return prefab.GetComponent<ArrowView>();
+        }
+
         // ---------- Cena ----------
 
-        private static void BuildScene(
-            TMP_FontAsset font,
-            Sprite heroSprite,
-            Sprite groundSprite,
-            GameBalance balance,
-            PlatformSettings platformSettings,
-            EnemyView enemyPrefab)
+        private static void BuildScene(ArtSet art, GameBalance balance, PlatformSettings platformSettings, EnemyView enemyPrefab, ArrowView arrowPrefab)
         {
             Camera camera = CreateCamera();
-            CreateGround(groundSprite);
-            HeroView heroView = CreateHero(heroSprite);
-            SetReference(camera.GetComponent<CameraFollow>(), "_target", heroView.transform);
+            ParallaxBackground background = CreateBackground(art, camera);
+            HeroView heroView = CreateHero(art);
 
-            WorldPresenter worldPresenter = CreateWorld(heroView, enemyPrefab);
-            HudPresenter hudPresenter = CreateHud(camera, font);
+            var sideScroll = camera.GetComponent<SideScrollCamera>();
+            SetReference(sideScroll, "_target", heroView.transform);
+            SetReference(sideScroll, "_background", background);
+
+            WorldPresenter worldPresenter = CreateWorld(heroView, enemyPrefab, arrowPrefab, sideScroll, background);
+            Hud hud = CreateHud(camera, art);
 
             var platform = new GameObject("Platform").AddComponent<PlatformRuntime>();
             SetReference(platform, "_settings", platformSettings);
@@ -318,15 +451,24 @@ namespace IdleIdle.EditorTools
             var bootstrap = new GameObject("Game Bootstrap").AddComponent<GameBootstrap>();
             SetReference(bootstrap, "_balance", balance);
             SetReference(bootstrap, "_worldPresenter", worldPresenter);
-            SetReference(bootstrap, "_hudPresenter", hudPresenter);
+            SetReference(bootstrap, "_hudPresenter", hud.Presenter);
+            SetReference(bootstrap, "_attributePanel", hud.AttributePanel);
+            SetReference(bootstrap, "_worldCamera", sideScroll);
+            SetReference(bootstrap, "_topInsetProbe", hud.TopProbe);
+            SetReference(bootstrap, "_bottomInsetProbe", hud.BottomProbe);
 
             EnsureNoMissingReferences(
                 platform,
                 bootstrap,
                 worldPresenter,
                 worldPresenter.GetComponentInChildren<EnemyViewPool>(),
-                hudPresenter,
-                camera.GetComponent<CameraFollow>());
+                worldPresenter.GetComponentInChildren<ArrowViewPool>(),
+                hud.Presenter,
+                hud.AttributePanel,
+                hud.TopProbe,
+                hud.BottomProbe,
+                sideScroll,
+                background);
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
@@ -339,48 +481,101 @@ namespace IdleIdle.EditorTools
 
             var camera = cameraObject.AddComponent<Camera>();
             camera.orthographic = true;
-            camera.orthographicSize = CameraOrthographicSize;
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = SkyColor;
 
             cameraObject.AddComponent<CameraAspectFitter>();
-            cameraObject.AddComponent<CameraFollow>();
+            cameraObject.AddComponent<SideScrollCamera>();
             return camera;
         }
 
-        private static void CreateGround(Sprite sprite)
+        private static ParallaxBackground CreateBackground(ArtSet art, Camera camera)
         {
-            var ground = new GameObject("Ground");
-            SpriteRenderer renderer = AddSprite(ground, sprite, GroundSortingOrder);
-            renderer.drawMode = SpriteDrawMode.Tiled;
-            renderer.size = new Vector2(GroundWorldSize, GroundWorldSize);
+            var root = new GameObject("Background");
+            var background = root.AddComponent<ParallaxBackground>();
+
+            var far = new SpriteRenderer[BackgroundTiles];
+            var ground = new SpriteRenderer[BackgroundTiles];
+            for (int i = 0; i < BackgroundTiles; i++)
+            {
+                far[i] = AddSprite(CreateChild("Far " + i, root.transform).gameObject, art.Biomes[0].Far, FarSortingOrder);
+                ground[i] = AddSprite(CreateChild("Ground " + i, root.transform).gameObject, art.Biomes[0].Ground, GroundSortingOrder);
+            }
+
+            SpriteRenderer dirt = AddSprite(CreateChild("Dirt", root.transform).gameObject, art.Solid, DirtSortingOrder);
+            dirt.sprite = art.Solid;
+
+            SetReferenceArray(background, "_farTiles", far);
+            SetReferenceArray(background, "_groundTiles", ground);
+            SetReference(background, "_dirtFill", dirt);
+            SetReference(background, "_camera", camera);
+
+            var serialized = new SerializedObject(background);
+            SerializedProperty biomes = serialized.FindProperty("_biomes");
+            biomes.arraySize = art.Biomes.Length;
+            for (int i = 0; i < art.Biomes.Length; i++)
+            {
+                SerializedProperty biome = biomes.GetArrayElementAtIndex(i);
+                biome.FindPropertyRelative("Far").objectReferenceValue = art.Biomes[i].Far;
+                biome.FindPropertyRelative("Ground").objectReferenceValue = art.Biomes[i].Ground;
+                biome.FindPropertyRelative("Sky").colorValue = art.Biomes[i].Sky;
+                biome.FindPropertyRelative("Dirt").colorValue = art.Biomes[i].Dirt;
+                biome.FindPropertyRelative("FeetLine").floatValue = art.Biomes[i].FeetLine;
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return background;
         }
 
-        private static HeroView CreateHero(Sprite sprite)
+        private static HeroView CreateHero(ArtSet art)
         {
             var hero = new GameObject("Hero");
-            SpriteRenderer renderer = AddSprite(hero, sprite, CharacterSortingOrder + 1);
+            Transform visual = CreateChild("Visual", hero.transform);
+            SpriteRenderer renderer = AddSprite(visual.gameObject, art.Archer, HeroSortingOrder);
             var view = hero.AddComponent<HeroView>();
+            SetReference(view, "_visual", visual);
             SetReference(view, "_spriteRenderer", renderer);
+
+            // Ponta da flecha no desenho, em relação aos pés: (97% da largura, 55% da altura) da imagem.
+            Bounds bounds = art.Archer.bounds;
+            var launch = new Vector2(bounds.min.x + bounds.size.x * 0.97f, bounds.min.y + bounds.size.y * 0.55f);
+            var serialized = new SerializedObject(view);
+            serialized.FindProperty("_arrowLaunchOffset").vector2Value = launch;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
             return view;
         }
 
-        private static WorldPresenter CreateWorld(HeroView heroView, EnemyView enemyPrefab)
+        private static WorldPresenter CreateWorld(HeroView heroView, EnemyView enemyPrefab, ArrowView arrowPrefab, SideScrollCamera camera, ParallaxBackground background)
         {
             var world = new GameObject("World");
 
-            var poolObject = new GameObject("Enemy Pool");
-            poolObject.transform.SetParent(world.transform, false);
-            var pool = poolObject.AddComponent<EnemyViewPool>();
-            SetReference(pool, "_prefab", enemyPrefab);
+            var enemyPool = CreateChild("Enemy Pool", world.transform).gameObject.AddComponent<EnemyViewPool>();
+            SetReference(enemyPool, "_prefab", enemyPrefab);
+            SetInt(enemyPool, "_prewarmCount", EnemyPoolSize);
+
+            var arrowPool = CreateChild("Arrow Pool", world.transform).gameObject.AddComponent<ArrowViewPool>();
+            SetReference(arrowPool, "_prefab", arrowPrefab);
+            SetInt(arrowPool, "_prewarmCount", ArrowPoolSize);
 
             var presenter = world.AddComponent<WorldPresenter>();
             SetReference(presenter, "_heroView", heroView);
-            SetReference(presenter, "_enemyPool", pool);
+            SetReference(presenter, "_enemyPool", enemyPool);
+            SetReference(presenter, "_arrowPool", arrowPool);
+            SetReference(presenter, "_camera", camera);
+            SetReference(presenter, "_background", background);
             return presenter;
         }
 
-        private static HudPresenter CreateHud(Camera camera, TMP_FontAsset font)
+        // ---------- HUD ----------
+
+        private struct Hud
+        {
+            public HudPresenter Presenter;
+            public AttributePanel AttributePanel;
+            public ViewportInsetProbe TopProbe;
+            public ViewportInsetProbe BottomProbe;
+        }
+
+        private static Hud CreateHud(Camera camera, ArtSet art)
         {
             new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
 
@@ -397,43 +592,160 @@ namespace IdleIdle.EditorTools
             scaler.matchWidthOrHeight = 0f;
 
             RectTransform safeArea = CreateRect("Safe Area", canvasObject.transform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-            var safeAreaFitter = safeArea.gameObject.AddComponent<SafeAreaFitter>();
-            SetReference(safeAreaFitter, "_canvasCamera", camera);
+            SetReference(safeArea.gameObject.AddComponent<SafeAreaFitter>(), "_canvasCamera", camera);
 
-            // Barra do topo, escura e translúcida, para o texto ler bem sobre o chão.
-            RectTransform topBar = CreateRect("Top Bar", safeArea, new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, TopBarHeight));
-            topBar.gameObject.AddComponent<Image>().color = TopBarColor;
+            var hud = new Hud();
+            TMP_Text gold, stage, level, health;
+            hud.TopProbe = CreateTopBar(safeArea, camera, art.Font, out gold, out stage, out level, out health);
 
-            TMP_Text gold = CreateText("Gold", topBar, font, new Vector2(0f, 1f), new Vector2(HudMargin, -HudMargin), LargeFontSize, TextAlignmentOptions.TopLeft);
-            TMP_Text stage = CreateText("Stage", topBar, font, new Vector2(0.5f, 1f), new Vector2(0f, -HudMargin), LargeFontSize, TextAlignmentOptions.Top);
-            TMP_Text level = CreateText("Hero Level", topBar, font, new Vector2(1f, 1f), new Vector2(-HudMargin, -HudMargin), LargeFontSize, TextAlignmentOptions.TopRight);
-            TMP_Text health = CreateText("Hero Health", topBar, font, new Vector2(0.5f, 1f), new Vector2(0f, -HudMargin - LargeFontSize * 2f), SmallFontSize, TextAlignmentOptions.Top);
+            Button levelUpButton;
+            TMP_Text cost;
+            hud.AttributePanel = CreateAttributePanel(safeArea, camera, art, out hud.BottomProbe, out levelUpButton, out cost);
 
-            Button button = CreateButton(safeArea, font, out TMP_Text cost);
-
-            var hud = canvasObject.AddComponent<HudPresenter>();
-            SetReference(hud, "_goldText", gold);
-            SetReference(hud, "_stageText", stage);
-            SetReference(hud, "_heroLevelText", level);
-            SetReference(hud, "_levelUpCostText", cost);
-            SetReference(hud, "_levelUpButton", button);
-            SetReference(hud, "_heroHealthText", health);
+            hud.Presenter = canvasObject.AddComponent<HudPresenter>();
+            SetReference(hud.Presenter, "_goldText", gold);
+            SetReference(hud.Presenter, "_stageText", stage);
+            SetReference(hud.Presenter, "_heroLevelText", level);
+            SetReference(hud.Presenter, "_levelUpCostText", cost);
+            SetReference(hud.Presenter, "_levelUpButton", levelUpButton);
+            SetReference(hud.Presenter, "_heroHealthText", health);
             return hud;
         }
 
-        private static Button CreateButton(Transform parent, TMP_FontAsset font, out TMP_Text costText)
+        // Barra do topo, escura e translúcida, para o texto ler bem sobre o céu.
+        private static ViewportInsetProbe CreateTopBar(RectTransform safeArea, Camera camera, TMP_FontAsset font, out TMP_Text gold, out TMP_Text stage, out TMP_Text level, out TMP_Text health)
         {
-            RectTransform rect = CreateRect("Level Up Button", parent, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, ButtonBottomMargin), ButtonSize);
+            RectTransform topBar = CreateRect("Top Bar", safeArea, new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, TopBarHeight));
+            topBar.gameObject.AddComponent<Image>().color = TopBarColor;
+
+            gold = CreateText("Gold", topBar, font, new Vector2(0f, 1f), new Vector2(HudMargin, -HudMargin), LargeFontSize, TextAlignmentOptions.TopLeft);
+            gold.color = AccentTextColor;
+            stage = CreateText("Stage", topBar, font, new Vector2(0.5f, 1f), new Vector2(0f, -HudMargin), LargeFontSize, TextAlignmentOptions.Top);
+            level = CreateText("Hero Level", topBar, font, new Vector2(1f, 1f), new Vector2(-HudMargin, -HudMargin), LargeFontSize, TextAlignmentOptions.TopRight);
+            health = CreateText("Hero Health", topBar, font, new Vector2(0.5f, 1f), new Vector2(0f, -HudMargin - LargeFontSize * 1.6f), SmallFontSize, TextAlignmentOptions.Top);
+
+            var probe = topBar.gameObject.AddComponent<ViewportInsetProbe>();
+            SetEnum(probe, "_edge", (int)ViewportInsetProbe.Edge.Top);
+            SetReference(probe, "_camera", camera);
+            return probe;
+        }
+
+        // Aba de atributos: cabeçalho (abre/fecha, pontos livres, subir nível) e uma linha por atributo.
+        private static AttributePanel CreateAttributePanel(RectTransform safeArea, Camera camera, ArtSet art, out ViewportInsetProbe probe, out Button levelUpButton, out TMP_Text costText)
+        {
+            TMP_FontAsset font = art.Font;
+            RectTransform sheet = CreateRect("Attribute Panel", safeArea, Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, SheetCollapsedHeight));
+            sheet.gameObject.AddComponent<Image>().color = SheetColor;
+            sheet.gameObject.AddComponent<RectMask2D>(); // linhas abaixo da altura atual ficam recortadas
+
+            // Cabeçalho, sempre visível.
+            RectTransform header = CreateRect("Header", sheet, new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, SheetCollapsedHeight));
+            header.gameObject.AddComponent<Image>().color = SheetHeaderColor;
+
+            RectTransform toggleRect = CreateRect("Toggle", header, Vector2.zero, new Vector2(0.6f, 1f), new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero);
+            toggleRect.gameObject.AddComponent<Image>().color = Color.clear; // área de toque invisível
+            var toggle = toggleRect.gameObject.AddComponent<Button>();
+
+            RectTransform chevron = CreateRect("Chevron", toggleRect, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(HudMargin + ChevronSize.x * 0.5f, 0f), ChevronSize);
+            var chevronImage = chevron.gameObject.AddComponent<Image>();
+            chevronImage.sprite = art.Chevron;
+            chevronImage.color = AccentTextColor;
+            chevronImage.raycastTarget = false;
+
+            float textLeft = HudMargin * 2f + ChevronSize.x;
+            TMP_Text title = CreateText("Title", toggleRect, font, new Vector2(0f, 0.5f), new Vector2(textLeft, MediumFontSize * 0.55f), MediumFontSize, TextAlignmentOptions.Left);
+            title.rectTransform.pivot = new Vector2(0f, 0.5f);
+            title.text = "Atributos";
+            TMP_Text points = CreateText("Points", toggleRect, font, new Vector2(0f, 0.5f), new Vector2(textLeft, -SmallFontSize * 0.7f), SmallFontSize, TextAlignmentOptions.Left);
+            points.rectTransform.pivot = new Vector2(0f, 0.5f);
+            points.color = AccentTextColor;
+
+            levelUpButton = CreateLevelUpButton(header, font, out costText);
+
+            // Corpo com as linhas; só recebe toque com a aba aberta (CanvasGroup controlado pela aba).
+            RectTransform body = CreateRect("Body", sheet, Vector2.zero, Vector2.one, new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
+            body.offsetMax = new Vector2(0f, -SheetCollapsedHeight);
+            body.offsetMin = Vector2.zero;
+            var bodyGroup = body.gameObject.AddComponent<CanvasGroup>();
+
+            var panel = sheet.gameObject.AddComponent<AttributePanel>();
+            var serialized = new SerializedObject(panel);
+            SerializedProperty rows = serialized.FindProperty("_rows");
+            rows.arraySize = AttributeOrder.Length;
+            for (int i = 0; i < AttributeOrder.Length; i++)
+            {
+                CreateAttributeRow(body, font, i, out TMP_Text value, out TMP_Text spent, out Button plus);
+                SerializedProperty row = rows.GetArrayElementAtIndex(i);
+                row.FindPropertyRelative("Attribute").intValue = (int)AttributeOrder[i];
+                row.FindPropertyRelative("ValueText").objectReferenceValue = value;
+                row.FindPropertyRelative("SpentText").objectReferenceValue = spent;
+                row.FindPropertyRelative("PlusButton").objectReferenceValue = plus;
+            }
+
+            serialized.FindProperty("_collapsedHeight").floatValue = SheetCollapsedHeight;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            SetReference(panel, "_sheet", sheet);
+            SetReference(panel, "_heightReference", safeArea);
+            SetReference(panel, "_toggleButton", toggle);
+            SetReference(panel, "_chevron", chevron);
+            SetReference(panel, "_body", bodyGroup);
+            SetReference(panel, "_pointsText", points);
+
+            probe = sheet.gameObject.AddComponent<ViewportInsetProbe>();
+            SetEnum(probe, "_edge", (int)ViewportInsetProbe.Edge.Bottom);
+            SetReference(probe, "_camera", camera);
+            return panel;
+        }
+
+        private static Button CreateLevelUpButton(RectTransform header, TMP_FontAsset font, out TMP_Text costText)
+        {
+            RectTransform rect = CreateRect("Level Up Button", header, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-HudMargin, 0f), LevelUpButtonSize);
             rect.gameObject.AddComponent<Image>().color = ButtonColor;
             var button = rect.gameObject.AddComponent<Button>();
 
-            TMP_Text label = CreateText("Label", rect, font, new Vector2(0.5f, 1f), new Vector2(0f, -HudMargin * 0.5f), SmallFontSize, TextAlignmentOptions.Top);
+            TMP_Text label = CreateText("Label", rect, font, new Vector2(0.5f, 0.5f), new Vector2(0f, SmallFontSize * 0.6f), SmallFontSize, TextAlignmentOptions.Center);
+            label.rectTransform.sizeDelta = new Vector2(LevelUpButtonSize.x, SmallFontSize * 1.3f);
             label.text = "Subir nível";
             label.color = ButtonTextColor;
 
-            costText = CreateText("Cost", rect, font, new Vector2(0.5f, 0f), new Vector2(0f, HudMargin * 0.5f), SmallFontSize, TextAlignmentOptions.Bottom);
+            costText = CreateText("Cost", rect, font, new Vector2(0.5f, 0.5f), new Vector2(0f, -SmallFontSize * 0.6f), SmallFontSize, TextAlignmentOptions.Center);
+            costText.rectTransform.sizeDelta = new Vector2(LevelUpButtonSize.x, SmallFontSize * 1.3f);
             costText.color = ButtonTextColor;
             return button;
+        }
+
+        private static void CreateAttributeRow(RectTransform body, TMP_FontAsset font, int index, out TMP_Text value, out TMP_Text spent, out Button plus)
+        {
+            float top = -index * RowHeight;
+            RectTransform row = CreateRect(AttributeNames[index], body, new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, top), new Vector2(0f, RowHeight));
+            if (index % 2 == 0)
+            {
+                var stripe = row.gameObject.AddComponent<Image>();
+                stripe.color = RowColor;
+                stripe.raycastTarget = false;
+            }
+
+            TMP_Text name = CreateText("Name", row, font, new Vector2(0f, 0.5f), new Vector2(HudMargin, MediumFontSize * 0.45f), MediumFontSize, TextAlignmentOptions.Left);
+            name.rectTransform.pivot = new Vector2(0f, 0.5f);
+            name.text = AttributeNames[index];
+
+            value = CreateText("Value", row, font, new Vector2(0f, 0.5f), new Vector2(HudMargin, -SmallFontSize * 0.65f), SmallFontSize, TextAlignmentOptions.Left);
+            value.rectTransform.pivot = new Vector2(0f, 0.5f);
+            value.fontStyle = FontStyles.Normal;
+            value.color = new Color(1f, 1f, 1f, 0.8f);
+
+            spent = CreateText("Spent", row, font, new Vector2(1f, 0.5f), new Vector2(-HudMargin * 2f - PlusButtonSize.x, 0f), MediumFontSize, TextAlignmentOptions.Right);
+            spent.rectTransform.pivot = new Vector2(1f, 0.5f);
+            spent.rectTransform.sizeDelta = new Vector2(200f, MediumFontSize * 1.5f);
+            spent.color = AccentTextColor;
+
+            RectTransform plusRect = CreateRect("Plus", row, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-HudMargin, 0f), PlusButtonSize);
+            plusRect.gameObject.AddComponent<Image>().color = PlusButtonColor;
+            plus = plusRect.gameObject.AddComponent<Button>();
+            TMP_Text plusLabel = CreateText("Label", plusRect, font, new Vector2(0.5f, 0.5f), Vector2.zero, LargeFontSize, TextAlignmentOptions.Center);
+            plusLabel.rectTransform.sizeDelta = PlusButtonSize;
+            plusLabel.text = "+";
         }
 
         private static TMP_Text CreateText(string name, Transform parent, TMP_FontAsset font, Vector2 anchor, Vector2 position, float fontSize, TextAlignmentOptions alignment)
@@ -461,6 +773,13 @@ namespace IdleIdle.EditorTools
             rect.anchoredPosition = position;
             rect.sizeDelta = size;
             return rect;
+        }
+
+        private static Transform CreateChild(string name, Transform parent)
+        {
+            var child = new GameObject(name).transform;
+            child.SetParent(parent, false);
+            return child;
         }
 
         private static SpriteRenderer AddSprite(GameObject target, Sprite sprite, int sortingOrder)
@@ -494,14 +813,46 @@ namespace IdleIdle.EditorTools
         private static void SetReference(Object component, string fieldName, Object value)
         {
             var serialized = new SerializedObject(component);
+            FindPropertyOrThrow(serialized, component, fieldName).objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetReferenceArray(Object component, string fieldName, Object[] values)
+        {
+            var serialized = new SerializedObject(component);
+            SerializedProperty property = FindPropertyOrThrow(serialized, component, fieldName);
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+            {
+                property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetInt(Object component, string fieldName, int value)
+        {
+            var serialized = new SerializedObject(component);
+            FindPropertyOrThrow(serialized, component, fieldName).intValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetEnum(Object component, string fieldName, int value)
+        {
+            var serialized = new SerializedObject(component);
+            FindPropertyOrThrow(serialized, component, fieldName).enumValueIndex = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static SerializedProperty FindPropertyOrThrow(SerializedObject serialized, Object component, string fieldName)
+        {
             SerializedProperty property = serialized.FindProperty(fieldName);
             if (property == null)
             {
                 throw new InvalidOperationException($"Campo '{fieldName}' não existe em {component.GetType().Name}.");
             }
 
-            property.objectReferenceValue = value;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return property;
         }
     }
 }

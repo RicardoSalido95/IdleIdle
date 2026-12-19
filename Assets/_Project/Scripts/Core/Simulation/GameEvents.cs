@@ -39,6 +39,24 @@ namespace IdleIdle.Core.Simulation
         /// <summary>O nível do herói mudou. Recebe o nível atual.</summary>
         public event Action<int> HeroLevelChanged;
 
+        /// <summary>O herói disparou um ataque.</summary>
+        public event Action<HeroAttackedEvent> HeroAttacked;
+
+        /// <summary>Uma flecha foi disparada.</summary>
+        public event Action<ProjectileFiredEvent> ProjectileFired;
+
+        /// <summary>Uma flecha chegou ao destino (acertou ou não) e saiu do mundo.</summary>
+        public event Action<ProjectileEndedEvent> ProjectileEnded;
+
+        /// <summary>
+        /// O mundo foi deslocado em X para voltar à origem (ver <c>WorldRecenterSystem</c>). Recebe o
+        /// deslocamento (negativo). Quem guarda posições do mundo fora do Core soma este valor a elas.
+        /// </summary>
+        public event Action<float> WorldRecentered;
+
+        /// <summary>Os pontos de atributo mudaram (gasto, nível novo ou save carregado).</summary>
+        public event Action AttributesChanged;
+
         internal void RaiseEnemySpawned(EnemySpawnedEvent data) => EnemySpawned?.Invoke(data);
 
         internal void RaiseEnemyHit(EnemyHitEvent data) => EnemyHit?.Invoke(data);
@@ -56,5 +74,15 @@ namespace IdleIdle.Core.Simulation
         internal void RaiseStageChanged(int stage) => StageChanged?.Invoke(stage);
 
         internal void RaiseHeroLevelChanged(int level) => HeroLevelChanged?.Invoke(level);
+
+        internal void RaiseHeroAttacked(HeroAttackedEvent data) => HeroAttacked?.Invoke(data);
+
+        internal void RaiseProjectileFired(ProjectileFiredEvent data) => ProjectileFired?.Invoke(data);
+
+        internal void RaiseProjectileEnded(ProjectileEndedEvent data) => ProjectileEnded?.Invoke(data);
+
+        internal void RaiseWorldRecentered(float shiftX) => WorldRecentered?.Invoke(shiftX);
+
+        internal void RaiseAttributesChanged() => AttributesChanged?.Invoke();
     }
 }

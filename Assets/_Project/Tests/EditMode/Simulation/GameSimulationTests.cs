@@ -127,6 +127,30 @@ namespace IdleIdle.Tests.Simulation
         }
 
         [Test]
+        public void Running_WithArrows_HeroRunsShootsAndKills()
+        {
+            var heroStats = TestConfigs.HeroStats();
+            heroStats.Attack = 1000f;
+            heroStats.MaxHealth = 100000f;
+            heroStats.AttackRange = 4f; // arqueiro: atira de longe
+            var hero = TestConfigs.Hero(heroStats);
+            hero.ProjectileSpeed = 15f;
+            var stage = TestConfigs.Stage();
+            stage.SpawnDistance = 8f;
+            var simulation = new GameSimulation(TestConfigs.Game(hero: hero, stage: stage), Seed);
+            int arrows = 0;
+            int deaths = 0;
+            simulation.Events.ProjectileFired += _ => arrows++;
+            simulation.Events.EnemyDied += _ => deaths++;
+
+            Run(simulation, 20f);
+
+            Assert.That(simulation.World.Hero.Position.X, Is.GreaterThan(0f), "o herói avança para a direita");
+            Assert.That(arrows, Is.GreaterThan(0));
+            Assert.That(deaths, Is.GreaterThan(0));
+        }
+
+        [Test]
         public void ApplyOfflineProgress_CreditsGold()
         {
             var simulation = new GameSimulation(TestConfigs.Game(), Seed);

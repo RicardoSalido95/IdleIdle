@@ -29,7 +29,7 @@ As configurações de build ficam em código e são aplicadas pelo menu **IdleId
 
 ## Arquitetura
 
-O jogo é um **idle RPG 2D**: o herói anda sozinho até o inimigo mais próximo, ataca, ganha ouro e avança de fase; o jogador gasta o ouro para fortalecer o herói. A regra fica separada da tela: **o Core calcula, o resto só mostra ou guarda.**
+O jogo é um **idle RPG de corrida lateral**: numa tela em retrato, o herói arqueiro corre sozinho para a direita, o cenário rola sem fim e monstros aleatórios aparecem à frente; ele para, atira flechas, ganha ouro e avança de fase. O jogador gasta o ouro em níveis e distribui pontos de atributo (Força, Vida, Defesa, Velocidade de ataque) numa aba que abre até a metade da tela. A regra fica separada da tela: **o Core calcula, o resto só mostra ou guarda.**
 
 ### Camadas
 
@@ -37,14 +37,14 @@ Cada camada é um *assembly* próprio (`.asmdef`). Assim o compilador **impede**
 
 | Camada | Assembly | Responsabilidade | Depende de |
 |---|---|---|---|
-| Core | `IdleIdle.Core` | Todas as regras: tick, movimento, combate, inimigos, fórmulas, ouro, fases, ganho offline. **C# puro, sem Unity.** | nada |
+| Core | `IdleIdle.Core` | Todas as regras: tick, movimento, combate e flechas, inimigos, atributos, fórmulas, ouro, fases, ganho offline. **C# puro, sem Unity.** | nada |
 | Data | `IdleIdle.Data` | Balanceamento editável no Inspector (`GameBalance`, ScriptableObject). Converte para a config do Core. | Core |
 | Save | `IdleIdle.Save` | Formato do save, conversão de/para o Core e gravação em JSON local. | Core |
 | Presentation | `IdleIdle.Presentation` | O mundo na tela: bonecos do herói e dos inimigos, pool, animações, interpolação. | Core |
 | UI | `IdleIdle.UI` | HUD e telas: textos e botões. Mostra valores e repassa ações do jogador. | Core |
 | Platform | `IdleIdle.Platform` | O que muda entre celular e PC em execução: qual é a plataforma, fps, VSync, comportamento sem foco. Futuro lugar do Steamworks. | nada |
 | App | `IdleIdle.App` | Inicialização (`GameBootstrap`): liga as camadas, roda o relógio, salva e carrega. | Core, Data, Save, Presentation, UI |
-| EditorTools | `IdleIdle.EditorTools` | Só no editor: configuração de build das plataformas (`PlatformSetup`) e geração da cena de teste (`TestSceneBuilder`). Não entra no jogo. | App, Data, Platform, Presentation, UI |
+| EditorTools | `IdleIdle.EditorTools` | Só no editor: configuração de build das plataformas (`PlatformSetup`) e geração da cena do jogo (`TestSceneBuilder`). Não entra no jogo. | App, Core, Data, Platform, Presentation, UI |
 
 ```mermaid
 graph TD
@@ -59,8 +59,8 @@ graph TD
 ```
 
 Como o Core conversa com o resto:
-- **Entrada**: só pela `GameSimulation` (`Tick`, `TryLevelUpHero`, `ApplyOfflineProgress`, `Restore`, `CreateSnapshot`).
-- **Saída**: só pelos eventos de `GameEvents` (inimigo nasceu, morreu, ouro mudou…). Presentation e UI escutam.
+- **Entrada**: só pela `GameSimulation` (`Tick`, `TryLevelUpHero`, `TrySpendAttributePoint`, `ApplyOfflineProgress`, `Restore`, `CreateSnapshot`).
+- **Saída**: só pelos eventos de `GameEvents` (inimigo nasceu, flecha disparada, morreu, ouro mudou, mundo recentralizado…). Presentation e UI escutam.
 - **Leitura**: Presentation e UI podem ler `GameWorld`, nunca alterar.
 
 ### Dentro do Core
@@ -68,11 +68,12 @@ Como o Core conversa com o resto:
 | Pasta | O que tem |
 |---|---|
 | `Simulation/` | `GameSimulation` (ponto de entrada e ordem do tick), `GameWorld` (estado), `GameEvents`, `FixedTickRunner` (tick fixo), `GameSnapshot` (o que é salvo) |
-| `Movement/` | `MovementSystem`: herói anda até o inimigo, inimigos andam até o herói |
-| `Combat/` | `CombatSystem` (recarga, alcance, dano), `DeathSystem` (recompensa, remoção, derrota do herói), `CombatRules` |
-| `Enemies/` | `EnemyState`, `EnemyBuffer` (array fixo), `EnemySpawnSystem` (nascimento), `EnemyQueries` (inimigo mais próximo) |
-| `Hero/` | `HeroState`, `HeroProgression` (comprar níveis) |
-| `Formulas/` | **Todos os cálculos**, como funções puras: dano, escala dos inimigos, nível do herói, ganho offline |
+| `Movement/` | `MovementSystem`: herói corre para a direita até ter um monstro no alcance, inimigos andam até o herói; `WorldRecenterSystem`: traz o mundo de volta à origem em corridas longas |
+| `Combat/` | `CombatSystem` (recarga, alvo, alcance, disparo), `ProjectileSystem` + `ProjectileState` + `ProjectileBuffer` (flechas em voo), `DeathSystem` (recompensa, remoção, derrota do herói), `CombatRules` |
+| `Enemies/` | `EnemyState`, `EnemyBuffer` (array fixo), `EnemySpawnSystem` (nascimento à frente do herói, tipo sorteado), `EnemyQueries` (mais próximo, alvo válido, por id) |
+| `Hero/` | `HeroState`, `HeroProgression` (comprar níveis, gastar pontos de atributo) |
+| `Attributes/` | `HeroAttribute` (Força, Vida, Defesa, Velocidade), `AttributePoints` (pontos gastos) |
+| `Formulas/` | **Todos os cálculos**, como funções puras: dano, escala dos inimigos, nível do herói, atributos, bioma por fase, ganho offline |
 | `Economy/` | `Wallet` (ouro) |
 | `Progression/` | `StageProgress` (fase atual e abates) |
 | `Offline/` | `OfflineProgressCalculator` (junta o estado atual e aplica a fórmula offline), `RealTimeGapDetector` (detecta tempo parado: celular em segundo plano, PC suspenso) |
@@ -88,11 +89,15 @@ Como o Core conversa com o resto:
 | Uma fórmula (dano, custo, crescimento) | `Core/Formulas/` + teste + `docs/regras/` |
 | Como o boneco anda | `Core/Movement/MovementSystem` |
 | Como o boneco ataca | `Core/Combat/CombatSystem` |
+| Como a flecha voa | `Core/Combat/ProjectileSystem` (desenho da trajetória: `Presentation/WorldPresenter`) |
+| O que cada ponto de atributo dá | `Core/Formulas/AttributeFormula` + asset `GameBalance` |
+| Câmera, cenário, paralaxe, biomas | `Presentation/SideScrollCamera`, `Presentation/ParallaxBackground`, `Core/Formulas/BiomeFormula` |
+| Arte (recorte, importação, trocar por 3D) | `tools/art/` + `EditorTools/TestSceneBuilder` + [docs/regras/arte.md](docs/regras/arte.md) |
 | O que acontece quando alguém morre | `Core/Combat/DeathSystem` |
 | Como os inimigos nascem | `Core/Enemies/EnemySpawnSystem` |
 | A ordem das coisas em cada tick | `Core/Simulation/GameSimulation.Tick` |
-| Aparência, animação, efeitos | `Presentation/` (prefabs em `Assets/_Project/Prefabs`) |
-| Textos, botões, telas | `UI/` |
+| Aparência, animação, efeitos | `Presentation/` (prefabs em `Assets/_Project/Prefabs`, gerados pelo `TestSceneBuilder`) |
+| Textos, botões, telas, aba de atributos | `UI/` |
 | O que vai no save | `Core/Simulation/GameSnapshot` + `Save/SaveData` + `Save/SaveMapper` |
 | Configuração de build (Android, PC) | `EditorTools/PlatformSetup` + menu *IdleIdle → Configurar plataformas* |
 | Algo que muda entre celular e PC em execução | `Platform/` (`PlatformInfo`, `PlatformSettings`) |
@@ -111,14 +116,15 @@ Como o Core conversa com o resto:
 
 ```
 Assets/_Project/
-  Art/            imagens e sprites (Git LFS); Placeholder/ = arte provisória gerada
+  Art/            imagens e sprites (Git LFS): Source/ (originais), Characters/, Monsters/,
+                  Backgrounds/ (preparadas por tools/art), Generated/ (geradas pela cena)
   Audio/          sons e músicas (Git LFS)
   Data/           GameBalance.asset e PlatformSettings.asset
-  Prefabs/        Enemy.prefab (herói e HUD ficam na cena)
-  Scenes/         Game.unity (cena de teste gerada)
+  Prefabs/        Enemy.prefab e Arrow.prefab (herói, cenário e HUD ficam na cena)
+  Scenes/         Game.unity (cena do jogo, gerada)
   Scripts/
     Core/         IdleIdle.Core — regras (C# puro)
-      Combat/ Common/ Config/ Economy/ Enemies/ Formulas/
+      Attributes/ Combat/ Common/ Config/ Economy/ Enemies/ Formulas/
       Hero/ Movement/ Offline/ Progression/ Simulation/ Stats/
     Data/         IdleIdle.Data — GameBalance
     Save/         IdleIdle.Save — save em JSON
@@ -126,33 +132,34 @@ Assets/_Project/
     UI/           IdleIdle.UI — HUD e telas
     Platform/     IdleIdle.Platform — diferenças entre celular e PC
     App/          IdleIdle.App — GameBootstrap
-    EditorTools/  IdleIdle.EditorTools — build das plataformas e cena de teste (só editor)
+    EditorTools/  IdleIdle.EditorTools — build das plataformas e cena do jogo (só editor)
   Tests/
     EditMode/     IdleIdle.Tests.EditMode — mesma divisão de pastas do Core
 ```
 
-## Rodar a cena de teste
+## Rodar a cena
 
-Existe uma cena de teste jogável com **arte provisória gerada por código**: herói = círculo azul, monstro = quadrado vermelho, chão xadrez verde. O herói anda até os monstros, ataca (cresce um pouco no golpe), os monstros piscam em vermelho ao apanhar, dão ouro ao morrer e a fase avança a cada 10 abates. O botão amarelo sobe o nível do herói.
+A cena `Game.unity` é jogável com a arte enviada: o **arqueiro** corre para a direita, o cenário (campo, montanhas, deserto, trocando a cada 5 fases) rola com paralaxe, e 6 tipos de **monstro** aparecem aleatoriamente à frente. O arqueiro para, atira flechas (com recuo do arco), os monstros piscam ao serem atingidos, mostram barra de vida, encolhem ao morrer e dão ouro; a fase avança a cada 10 abates. Embaixo, a aba **Atributos** (toque ou clique no título) abre até a metade da tela com Força, Vida, Defesa e Velocidade de ataque; o botão **Subir nível** fica no cabeçalho dela. A câmera sobe quando a aba abre, para a batalha nunca ficar coberta.
 
 **No editor (Play):** abra `Assets/_Project/Scenes/Game.unity` e aperte **Play**. Para ver como no celular ou no PC, escolha no Game view uma resolução retrato (1080×2340 ou 540×960).
 
 **No PC, como o jogador vai ver:** rode o `Builds/Windows/IdleIdle.exe` (gerado pelo menu abaixo; a pasta `Builds/` fica fora do Git).
 
-A cena, a arte provisória e o build são gerados pelo `EditorTools/TestSceneBuilder.cs`, no menu **IdleIdle → Teste**:
+A arte é preparada uma vez por `tools/art/ProcessArt.ps1` (recorta o fundo branco, separa os monstros e as paisagens; ver [arte](docs/regras/arte.md)). A cena e o build são gerados pelo `EditorTools/TestSceneBuilder.cs`, no menu **IdleIdle → Teste**:
 
 1. **Importar fontes do TextMeshPro** — uma vez por projeto (cria `Assets/TextMesh Pro/`).
-2. **Criar cena de teste** — recria sprites em `Art/Placeholder`, o prefab `Prefabs/Enemy`, a cena `Scenes/Game.unity` e, se não existirem, `Data/GameBalance` e `Data/PlatformSettings` (um balanceamento já ajustado é mantido).
+2. **Criar cena do jogo** — configura a importação dos sprites, gera `Art/Generated`, os prefabs `Enemy` e `Arrow`, a cena `Scenes/Game.unity` e, se não existirem, `Data/GameBalance` e `Data/PlatformSettings` (um balanceamento já ajustado é mantido).
 3. **Gerar build de PC (Windows)** — gera `Builds/Windows/IdleIdle.exe`.
 
-> A cena é gerada: para mudar a montagem, mude o script e recrie, em vez de editar a cena à mão. Quando a arte de verdade chegar, os sprites provisórios são trocados nos prefabs.
+> A cena é gerada: para mudar a montagem, mude o script e recrie, em vez de editar a cena à mão.
 
-O que a cena contém (e o que uma cena de verdade precisa ter):
-- **Câmera** ortográfica com `CameraAspectFitter` (área 9:16) e `CameraFollow` (segue o herói).
+O que a cena contém:
+- **Câmera** ortográfica com `CameraAspectFitter` (área 9:16) e `SideScrollCamera` (largura fixa de mundo, segue o herói, encaixa o chão no espaço livre). Ver [cenário](docs/regras/cenario.md).
+- **Cenário**: `ParallaxBackground` com 4 cópias de fundo e 4 de chão por bioma, mais o preenchimento de terra.
 - **Plataforma**: `PlatformRuntime` apontando para o `PlatformSettings`.
-- **Herói** com `HeroView`; **monstro** como prefab com `EnemyView`, reaproveitado pelo `EnemyViewPool`; `WorldPresenter` ligando os dois.
-- **HUD**: Canvas *Screen Space - Camera*, Canvas Scaler 1080×1920 com *Match* 0, painel com `SafeAreaFitter`, textos TextMeshPro e o `HudPresenter`. Ver [tela e entrada](docs/plataformas/tela-e-entrada.md).
-- **GameBootstrap** ligando `GameBalance`, `WorldPresenter` e `HudPresenter`.
+- **Herói** com `HeroView` (filho `Visual` com o sprite); **monstro** e **flecha** como prefabs (`EnemyView`, `ArrowView`), reaproveitados pelo `EnemyViewPool` e `ArrowViewPool`; `WorldPresenter` ligando tudo.
+- **HUD**: Canvas *Screen Space - Camera*, Canvas Scaler 1080×1920 com *Match* 0, painel com `SafeAreaFitter`, barra do topo (`HudPresenter`) e a aba `AttributePanel`, cada uma com um `ViewportInsetProbe`. Ver [tela e entrada](docs/plataformas/tela-e-entrada.md).
+- **GameBootstrap** ligando `GameBalance`, `WorldPresenter`, `HudPresenter`, `AttributePanel`, a câmera e as medidas da UI.
 
 No editor, com o perfil de build **Android** ativo o jogo se comporta como celular; com **Windows**, como PC.
 
@@ -182,8 +189,11 @@ docs/
 | [Movimentação](docs/regras/movimentacao.md) | [Inicialização e save](docs/fluxos/inicializacao-e-save.md) | [Arquitetura em camadas](docs/decisoes/2026-12-18-arquitetura-em-camadas.md) | [PC / Steam](docs/plataformas/pc-steam.md) |
 | [Inimigos](docs/regras/inimigos.md) | | [Tick fixo próprio](docs/decisoes/2026-12-18-tick-fixo-proprio.md) | [Tela e entrada](docs/plataformas/tela-e-entrada.md) |
 | [Progressão](docs/regras/progressao.md) | | [Celular e PC (Steam)](docs/decisoes/2026-12-19-celular-e-pc-steam.md) | |
-| [Ganho offline](docs/regras/ganho-offline.md) | | | |
+| [Ganho offline](docs/regras/ganho-offline.md) | | [Mundo horizontal e flechas](docs/decisoes/2026-12-19-mundo-horizontal-e-flechas.md) | |
 | [Números na tela](docs/regras/numeros-na-tela.md) | | | |
+| [Atributos](docs/regras/atributos.md) | | | |
+| [Cenário](docs/regras/cenario.md) | | | |
+| [Arte](docs/regras/arte.md) | | | |
 
 Os arquivos são criados conforme cada assunto surge (ver [CLAUDE.md](CLAUDE.md)).
 

@@ -1,4 +1,3 @@
-using System;
 using System.Numerics;
 using IdleIdle.Core.Common;
 using IdleIdle.Core.Config;
@@ -8,12 +7,11 @@ using IdleIdle.Core.Simulation;
 namespace IdleIdle.Core.Enemies
 {
     /// <summary>
-    /// Faz os inimigos nascerem: no intervalo configurado, até o máximo de vivos, num círculo em
-    /// volta do herói. Regra em <c>docs/regras/inimigos.md</c>.
+    /// Faz os inimigos nascerem: no intervalo configurado, até o máximo de vivos, à frente do herói
+    /// (à direita, fora da tela) e com um tipo de monstro sorteado. Regra em <c>docs/regras/inimigos.md</c>.
     /// </summary>
     public sealed class EnemySpawnSystem
     {
-        private const float FullCircleRadians = 2f * MathF.PI;
         private const int FirstEnemyId = 1;
 
         private readonly GameConfig _config;
@@ -56,12 +54,15 @@ namespace IdleIdle.Core.Enemies
         private void Spawn()
         {
             int stage = _world.Stage.Number;
-            float angle = _random.Range(0f, FullCircleRadians);
-            Vector2 offset = new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * _config.Stage.SpawnDistance;
-            Vector2 position = _world.Hero.Position + offset;
+
+            // O mundo é uma faixa horizontal: o herói corre para a direita (+X) e os monstros nascem
+            // na mesma linha do chão, à frente dele: distância + variação sorteada em [0, spread).
+            float distance = _config.Stage.SpawnDistance + _random.Range(0f, _config.Stage.SpawnSpread);
+            Vector2 position = _world.Hero.Position + new Vector2(distance, 0f);
 
             EnemyState enemy = default;
             enemy.Id = _nextEnemyId++;
+            enemy.Kind = _random.NextInt(_config.Enemy.KindCount);
             enemy.Position = position;
             enemy.PreviousPosition = position;
             enemy.Stats = EnemyScalingFormula.StatsForStage(_config.Enemy, stage);
@@ -72,7 +73,7 @@ namespace IdleIdle.Core.Enemies
 
             if (_world.Enemies.TryAdd(enemy))
             {
-                _events.RaiseEnemySpawned(new EnemySpawnedEvent(enemy.Id));
+                _events.RaiseEnemySpawned(new EnemySpawnedEvent(enemy.Id, enemy.Kind));
             }
         }
     }

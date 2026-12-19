@@ -43,6 +43,7 @@ namespace IdleIdle.Tests
             HealthPerLevel = 10f,
             LevelUpBaseCost = 10d,
             LevelUpCostGrowth = 2d,
+            ProjectileSpeed = 0f, // golpe instantâneo: testes de combate não dependem do voo da flecha
         };
 
         /// <summary>Inimigo de teste.</summary>
@@ -53,6 +54,7 @@ namespace IdleIdle.Tests
             AttackGrowthPerStage = 2f,
             BaseGoldReward = 5d,
             GoldGrowthPerStage = 2d,
+            KindCount = 1,
         };
 
         /// <summary>Fases de teste.</summary>
@@ -62,20 +64,35 @@ namespace IdleIdle.Tests
             MaxAliveEnemies = maxAlive,
             SpawnIntervalSeconds = 0.5f,
             SpawnDistance = 3f,
+            SpawnSpread = 0f,
+            StagesPerBiome = 2,
+        };
+
+        /// <summary>Pontos de atributo de teste: 2 pontos por nível, valores redondos.</summary>
+        public static AttributeConfig Attributes() => new AttributeConfig
+        {
+            PointsPerLevel = 2,
+            AttackPerStrength = 5f,
+            HealthPerVitality = 10f,
+            DefensePerPoint = 3f,
+            AttackSpeedPerPoint = 0.1f,
+            MaxAttacksPerSecond = 2f,
         };
 
         /// <summary>Configuração completa de teste.</summary>
         public static GameConfig Game(
             HeroConfig? hero = null,
             EnemyConfig? enemy = null,
-            StageConfig? stage = null)
+            StageConfig? stage = null,
+            AttributeConfig? attributes = null)
         {
             return new GameConfig(
                 new SimulationConfig { TicksPerSecond = 20, MaxTicksPerFrame = 5 },
                 hero ?? Hero(),
                 enemy ?? Enemy(),
                 stage ?? Stage(),
-                new OfflineConfig { MaxOfflineHours = 1f, Efficiency = 0.5f, MinGapSeconds = 5f });
+                new OfflineConfig { MaxOfflineHours = 1f, Efficiency = 0.5f, MinGapSeconds = 5f },
+                attributes ?? Attributes());
         }
     }
 }

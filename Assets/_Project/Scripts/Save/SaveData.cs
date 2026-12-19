@@ -24,6 +24,12 @@ namespace IdleIdle.Save
         /// <summary>Ouro.</summary>
         public double Gold;
 
+        /// <summary>
+        /// Pontos gastos em cada atributo, na ordem de <c>HeroAttribute</c> (desde a versão 2).
+        /// Saves da versão 1 não têm o campo: chega nulo e vira "nenhum ponto gasto".
+        /// </summary>
+        public int[] AttributePoints;
+
         /// <summary>Quando foi salvo, em ticks de <see cref="DateTime"/> UTC. Base do ganho offline.</summary>
         public long SavedAtUtcTicks;
     }

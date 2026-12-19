@@ -27,6 +27,18 @@ namespace IdleIdle.App
         [SerializeField]
         private HudPresenter _hudPresenter;
 
+        [SerializeField]
+        private AttributePanel _attributePanel;
+
+        [SerializeField, Tooltip("Câmera do mundo; recebe a área livre entre a barra do topo e a aba de baixo.")]
+        private SideScrollCamera _worldCamera;
+
+        [SerializeField, Tooltip("Mede a barra do topo da HUD.")]
+        private ViewportInsetProbe _topInsetProbe;
+
+        [SerializeField, Tooltip("Mede a aba de atributos.")]
+        private ViewportInsetProbe _bottomInsetProbe;
+
         [SerializeField, Min(1f), Tooltip("Segundos entre salvamentos automáticos.")]
         private float _autosaveIntervalSeconds = 30f;
 
@@ -56,6 +68,12 @@ namespace IdleIdle.App
         {
             _worldPresenter.Bind(_simulation);
             _hudPresenter.Bind(_simulation);
+            _attributePanel.Bind(_simulation);
+
+            // A UI diz quanto da tela ocupa; a câmera do mundo se encaixa no espaço que sobra.
+            // Ligado aqui porque só o App conhece as duas camadas.
+            _topInsetProbe.Changed += _worldCamera.SetTopInset;
+            _bottomInsetProbe.Changed += _worldCamera.SetBottomInset;
         }
 
         private void Update()

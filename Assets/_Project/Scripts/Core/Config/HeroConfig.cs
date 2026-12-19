@@ -24,5 +24,11 @@ namespace IdleIdle.Core.Config
 
         /// <summary>Quanto o custo é multiplicado a cada nível (1,15 = +15% por nível).</summary>
         public double LevelUpCostGrowth;
+
+        /// <summary>
+        /// Velocidade da flecha, em unidades do mundo por segundo. Zero = golpe instantâneo (sem projétil).
+        /// Ver <see cref="Combat.ProjectileSystem"/> e <c>docs/regras/combate.md</c>.
+        /// </summary>
+        public float ProjectileSpeed;
     }
 }

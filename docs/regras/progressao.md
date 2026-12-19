@@ -27,7 +27,8 @@ vidaMáx(nível)= vidaBase   + vidaPorNível   × (nível − 1)
 ```
 - O custo cresce exponencialmente e os atributos linearmente: cada nível fica relativamente mais caro, o que pede avançar de fase para ganhar mais ouro.
 - Ao subir de nível, a vida ganha entra também na vida atual (ajuda na hora, no meio da luta).
-- O botão de subir nível na HUD fica desabilitado quando falta ouro.
+- Cada nível também dá **pontos de atributo** para o jogador distribuir (ver [atributos](atributos.md)).
+- O botão de subir nível fica no cabeçalho da aba de atributos e é desabilitado quando falta ouro.
 
 ### Valores iniciais (GameBalance)
 | Campo | Valor |
@@ -43,7 +44,7 @@ vidaMáx(nível)= vidaBase   + vidaPorNível   × (nível − 1)
 - `Core/Hero/HeroProgression.cs` — compra de nível.
 - `Core/Formulas/HeroLevelFormula.cs` — custo e atributos por nível.
 - `Core/Combat/DeathSystem.cs` — conta abates e trata a derrota do herói.
-- `UI/HudPresenter.cs` — mostra fase, nível, custo e o botão.
+- `UI/HudPresenter.cs` — mostra fase, nível, custo e o botão (que fica no cabeçalho da aba de atributos).
 - Testes: `Tests/EditMode/Formulas/HeroLevelFormulaTests.cs`, `Tests/EditMode/Simulation/GameSimulationTests.cs`.
 
 ## Casos especiais

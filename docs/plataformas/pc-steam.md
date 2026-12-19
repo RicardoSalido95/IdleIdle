@@ -35,7 +35,7 @@ Registrar como o jogo é configurado e gerado para PC, e o que falta para public
 3. **Build** para uma pasta em `Builds/Windows/` (fora do Git).
 4. A pasta inteira (o `.exe`, a pasta `_Data`, `UnityPlayer.dll`…) é o que vai para a Steam.
 
-Atalho: o menu **IdleIdle → Teste → Gerar build de PC (Windows)** faz os passos acima e gera `Builds/Windows/IdleIdle.exe` (ver README, "Rodar a cena de teste").
+Atalho: o menu **IdleIdle → Teste → Gerar build de PC (Windows)** faz os passos acima e gera `Builds/Windows/IdleIdle.exe` (ver README, "Rodar a cena").
 
 ### Pendente para publicar na Steam
 - [ ] Conta Steamworks e App ID.

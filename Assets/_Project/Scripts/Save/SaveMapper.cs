@@ -10,7 +10,7 @@ namespace IdleIdle.Save
     public static class SaveMapper
     {
         /// <summary>Versão atual do formato do save.</summary>
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
 
         /// <summary>Monta o save a partir do retrato do jogo.</summary>
         public static SaveData ToSaveData(in GameSnapshot snapshot, DateTime savedAtUtc)
@@ -21,6 +21,7 @@ namespace IdleIdle.Save
                 HeroLevel = snapshot.HeroLevel,
                 Stage = snapshot.Stage,
                 Gold = snapshot.Gold,
+                AttributePoints = (int[])snapshot.AttributePoints.Clone(),
                 SavedAtUtcTicks = savedAtUtc.ToUniversalTime().Ticks,
             };
         }
@@ -28,7 +29,8 @@ namespace IdleIdle.Save
         /// <summary>Lê o retrato do jogo a partir do save.</summary>
         public static GameSnapshot ToSnapshot(SaveData data)
         {
-            return new GameSnapshot(data.HeroLevel, data.Stage, data.Gold);
+            // Versão 1 não tinha pontos de atributo: nulo vira zeros no GameSnapshot.
+            return new GameSnapshot(data.HeroLevel, data.Stage, data.Gold, data.AttributePoints);
         }
 
         /// <summary>

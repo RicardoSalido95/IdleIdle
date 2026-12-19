@@ -3,6 +3,7 @@
     "rootNamespace": "IdleIdle.EditorTools",
     "references": [
         "IdleIdle.App",
+        "IdleIdle.Core",
         "IdleIdle.Data",
         "IdleIdle.Platform",
         "IdleIdle.Presentation",

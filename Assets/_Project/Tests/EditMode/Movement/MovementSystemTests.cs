@@ -55,11 +55,24 @@ namespace IdleIdle.Tests.Movement
         }
 
         [Test]
-        public void Tick_NoEnemies_HeroStaysStill()
+        public void Tick_NoEnemies_HeroRunsForward()
+        {
+            var world = new GameWorld(TestConfigs.Game(), new GameEvents());
+            world.Hero.Stats = TestConfigs.HeroStats(); // velocidade 2
+            world.Hero.RestoreFullHealth();
+
+            new MovementSystem(world).Tick(1f);
+
+            Assert.That(world.Hero.Position.X, Is.EqualTo(2f).Within(Tolerance));
+            Assert.That(world.Hero.Position.Y, Is.EqualTo(0f).Within(Tolerance));
+        }
+
+        [Test]
+        public void Tick_DeadHero_DoesNotMove()
         {
             var world = new GameWorld(TestConfigs.Game(), new GameEvents());
             world.Hero.Stats = TestConfigs.HeroStats();
-            world.Hero.RestoreFullHealth();
+            world.Hero.Health = 0f;
 
             new MovementSystem(world).Tick(1f);
 

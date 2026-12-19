@@ -10,13 +10,14 @@ namespace IdleIdle.Core.Config
     public sealed class GameConfig
     {
         /// <summary>Cria a configuração a partir de cada parte do balanceamento.</summary>
-        public GameConfig(SimulationConfig simulation, HeroConfig hero, EnemyConfig enemy, StageConfig stage, OfflineConfig offline)
+        public GameConfig(SimulationConfig simulation, HeroConfig hero, EnemyConfig enemy, StageConfig stage, OfflineConfig offline, AttributeConfig attributes)
         {
             Simulation = simulation;
             Hero = hero;
             Enemy = enemy;
             Stage = stage;
             Offline = offline;
+            Attributes = attributes;
         }
 
         /// <summary>Relógio da simulação.</summary>
@@ -33,5 +34,8 @@ namespace IdleIdle.Core.Config
 
         /// <summary>Regras do ganho offline.</summary>
         public OfflineConfig Offline { get; }
+
+        /// <summary>Pontos de atributo.</summary>
+        public AttributeConfig Attributes { get; }
     }
 }

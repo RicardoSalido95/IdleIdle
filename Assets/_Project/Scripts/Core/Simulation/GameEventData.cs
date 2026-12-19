@@ -7,10 +7,61 @@ namespace IdleIdle.Core.Simulation
     public readonly struct EnemySpawnedEvent
     {
         /// <summary>Cria o evento.</summary>
-        public EnemySpawnedEvent(int enemyId) { EnemyId = enemyId; }
+        public EnemySpawnedEvent(int enemyId, int kind)
+        {
+            EnemyId = enemyId;
+            Kind = kind;
+        }
 
         /// <summary>Identificador único do inimigo.</summary>
         public int EnemyId { get; }
+
+        /// <summary>Tipo do monstro, para a Presentation escolher a aparência.</summary>
+        public int Kind { get; }
+    }
+
+    /// <summary>O herói disparou um ataque (com ou sem flecha). Serve para tocar a animação de ataque.</summary>
+    public readonly struct HeroAttackedEvent
+    {
+        /// <summary>Cria o evento.</summary>
+        public HeroAttackedEvent(int targetEnemyId) { TargetEnemyId = targetEnemyId; }
+
+        /// <summary>Inimigo que é o alvo do ataque.</summary>
+        public int TargetEnemyId { get; }
+    }
+
+    /// <summary>Uma flecha saiu do arco.</summary>
+    public readonly struct ProjectileFiredEvent
+    {
+        /// <summary>Cria o evento.</summary>
+        public ProjectileFiredEvent(int projectileId, int targetEnemyId)
+        {
+            ProjectileId = projectileId;
+            TargetEnemyId = targetEnemyId;
+        }
+
+        /// <summary>Identificador único da flecha.</summary>
+        public int ProjectileId { get; }
+
+        /// <summary>Inimigo que a flecha persegue.</summary>
+        public int TargetEnemyId { get; }
+    }
+
+    /// <summary>Uma flecha chegou ao destino e saiu do mundo.</summary>
+    public readonly struct ProjectileEndedEvent
+    {
+        /// <summary>Cria o evento.</summary>
+        public ProjectileEndedEvent(int projectileId, bool hitTarget)
+        {
+            ProjectileId = projectileId;
+            HitTarget = hitTarget;
+        }
+
+        /// <summary>Flecha que terminou.</summary>
+        public int ProjectileId { get; }
+
+        /// <summary>Se acertou o alvo (falso quando o alvo sumiu antes, ex.: o herói caiu).</summary>
+        public bool HitTarget { get; }
     }
 
     /// <summary>O herói acertou um inimigo.</summary>

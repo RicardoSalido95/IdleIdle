@@ -6,7 +6,7 @@ Definir como herói e inimigos se atacam: quem é o alvo, quando o ataque aconte
 ## Descrição
 
 ### Alvo
-- O herói sempre mira o **inimigo vivo mais próximo**, escolhido de novo a cada tick (se outro chegar mais perto, ele troca).
+- O herói (arqueiro) mira o **inimigo mais próximo que ainda vale atirar**: vivo e com vida maior que o dano das flechas já no ar rumo a ele (`EnemyState.IsTargetable`). Escolhido de novo a cada tick.
 - Os inimigos sempre miram o herói.
 
 ### Alcance
@@ -20,6 +20,24 @@ Só ataca quem estiver a uma distância menor ou igual ao seu `AttackRange` do a
 - Inimigos nascem com a recarga cheia: o herói sempre tem a chance do primeiro golpe.
 - Em cada tick o **herói ataca antes** dos inimigos.
 
+### Flechas (projéteis)
+O herói é um arqueiro: cada ataque dispara uma flecha (`HeroConfig.ProjectileSpeed` > 0).
+1. No disparo, o dano (e o crítico) é sorteado e **reservado** no alvo (`IncomingDamage`); eventos `HeroAttacked` (animação) e `ProjectileFired` (desenho da flecha).
+2. A cada tick a flecha voa em linha reta rumo à posição **atual** do alvo, a `ProjectileSpeed` unidades por segundo.
+3. Ao chegar, o dano entra (`EnemyHit`) e a reserva é desfeita; evento `ProjectileEnded` com `HitTarget = true`.
+4. Se o alvo sumiu antes (o herói caiu e a fase recomeçou), a flecha termina no último ponto conhecido, sem acertar.
+
+O dano entra na chegada (e não no disparo) para a vida do monstro cair no instante em que a flecha encosta nele na tela. A reserva evita flecha desperdiçada: o herói não atira em quem já vai morrer com as flechas a caminho.
+
+Na tela a flecha sai da ponta do arco e faz um arco leve (`WorldPresenter`):
+```
+posição = lerp(saída, chegada, t) + cima × altura × 4t(1 − t)      t = progresso do voo no Core
+altura  = distância × 0,06
+```
+O Core continua voando em linha reta; o arco é só desenho.
+
+Com `ProjectileSpeed = 0` (ou buffer de flechas cheio, 64) o golpe é **instantâneo**, como num ataque corpo a corpo.
+
 ### Dano
 ```
 mitigação = 100 / (100 + defesa)          (defesa negativa conta como 0)
@@ -27,6 +45,7 @@ dano      = ataque × mitigação × (crítico ? multiplicadorCrítico : 1)
 ```
 - Com defesa 100 o dano cai pela metade; com 200, para um terço. Nunca chega a zero.
 - **Crítico**: sorteia um número de 0 a 1; se for menor que `CritChance`, é crítico.
+- Os atributos do herói já incluem os pontos distribuídos (ver [atributos](atributos.md)).
 
 ### Dano médio por segundo (estimativa)
 Usado no ganho offline, não no combate em tempo real:
@@ -40,19 +59,23 @@ dps = ataque × mitigação × (1 + chanceCrítico × (multiplicadorCrítico −
 | Vida | 100 | 30 |
 | Ataque | 10 | 4 |
 | Ataques por segundo | 1 | 0,8 |
-| Alcance | 1,5 | 1 |
+| Alcance | 5,5 | 2 |
 | Defesa | 0 | 0 |
 | Chance de crítico | 5% | 0% |
 | Multiplicador de crítico | 2× | 1× |
+| Velocidade da flecha | 16 | — |
 
 ## Onde está no código
-- `Core/Combat/CombatSystem.cs` — recarga, alvo, alcance, aplicação do dano.
+- `Core/Combat/CombatSystem.cs` — recarga, alvo, alcance, disparo ou dano instantâneo.
+- `Core/Combat/ProjectileSystem.cs`, `ProjectileState.cs`, `ProjectileBuffer.cs` — voo das flechas.
 - `Core/Combat/CombatRules.cs` — teste de alcance.
 - `Core/Formulas/DamageFormula.cs` — fórmulas de dano, crítico e dps.
 - `Core/Combat/DeathSystem.cs` — o que acontece depois que a vida chega a zero (ver [inimigos](inimigos.md) e [progressão](progressao.md)).
+- `Presentation/WorldPresenter.cs` (`RenderArrows`), `ArrowView.cs`, `HeroView.cs` (recuo do disparo).
 - Testes: `Tests/EditMode/Combat/`, `Tests/EditMode/Formulas/DamageFormulaTests.cs`.
 
 ## Casos especiais
-- **Overkill**: se o golpe tira mais vida do que o inimigo tem, o excesso é perdido (não passa para outro inimigo).
+- **Overkill**: com flechas, o herói não atira além do necessário (reserva de dano). No golpe instantâneo, o excesso é perdido.
 - **Ataques por segundo = 0**: o intervalo é infinito; o personagem dá no máximo o primeiro golpe e nunca mais ataca. Evitar esse valor no balanceamento.
-- **Herói morto**: inimigos param de atacar no mesmo tick em que a vida dele chega a zero.
+- **Herói morto**: inimigos param de atacar no mesmo tick em que a vida dele chega a zero; flechas no ar terminam sem acertar.
+- **Monstro anda enquanto a flecha voa**: a flecha persegue a posição atual, então sempre acerta quem continua vivo.

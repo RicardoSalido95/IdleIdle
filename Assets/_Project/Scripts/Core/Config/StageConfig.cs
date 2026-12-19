@@ -18,7 +18,13 @@ namespace IdleIdle.Core.Config
         /// <summary>Segundos entre o nascimento de dois inimigos.</summary>
         public float SpawnIntervalSeconds;
 
-        /// <summary>Distância do herói, em unidades do mundo, em que os inimigos nascem.</summary>
+        /// <summary>Distância à frente do herói (para a direita), em unidades do mundo, em que os inimigos nascem.</summary>
         public float SpawnDistance;
+
+        /// <summary>Variação sorteada somada à distância de nascimento (0 a este valor), para os monstros não nascerem empilhados.</summary>
+        public float SpawnSpread;
+
+        /// <summary>Quantas fases seguidas usam o mesmo cenário. Ver <see cref="Formulas.BiomeFormula"/>.</summary>
+        public int StagesPerBiome;
     }
 }

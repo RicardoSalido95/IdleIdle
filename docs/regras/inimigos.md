@@ -8,7 +8,8 @@ Definir como os inimigos nascem, quão fortes são em cada fase, quanto ouro dã
 ### Nascimento
 - A cada `SpawnIntervalSeconds` nasce um inimigo, desde que haja menos de `MaxAliveEnemies` vivos.
 - Se estiver lotado, o próximo nasce assim que uma vaga abrir.
-- Posição: um ponto sorteado num círculo de raio `SpawnDistance` em volta do herói.
+- Posição: **à frente do herói** (à direita, fora da tela), na linha do chão: `x = xHerói + SpawnDistance + sorteio(0, SpawnSpread)`, `y = 0`. A variação evita monstros empilhados.
+- **Tipo**: cada inimigo recebe um tipo sorteado de 0 a `KindCount − 1` (`EnemyState.Kind`). Hoje o tipo só muda a aparência (6 monstros da arte); os atributos são os mesmos.
 - Cada inimigo recebe um **Id único** (a Presentation usa o Id para achar o boneco certo).
 - O inimigo nasce com os atributos e o ouro **da fase atual** e com a recarga de ataque cheia.
 
@@ -32,7 +33,9 @@ Depois do combate, no mesmo tick, cada inimigo com vida ≤ 0:
 |---|---|
 | Intervalo de nascimento | 1,5 s |
 | Máximo de vivos | 5 |
-| Distância de nascimento | 6 |
+| Distância de nascimento (à frente) | 8,5 |
+| Variação da distância | 0 a 2 |
+| Tipos de monstro | 6 |
 | Crescimento da vida por fase | ×1,15 |
 | Crescimento do ataque por fase | ×1,10 |
 | Ouro na fase 1 | 2 |
@@ -45,10 +48,12 @@ Atributos base: ver tabela em [combate](combate.md).
 - `Core/Enemies/EnemyState.cs` e `Core/Enemies/EnemyBuffer.cs` — estado e armazenamento (array fixo, sem alocação).
 - `Core/Formulas/EnemyScalingFormula.cs` — força e ouro por fase.
 - `Core/Combat/DeathSystem.cs` — morte e recompensa.
-- `Presentation/EnemyView.cs`, `Presentation/EnemyViewPool.cs` — bonecos reaproveitados.
-- Testes: `Tests/EditMode/Enemies/`, `Tests/EditMode/Formulas/EnemyScalingFormulaTests.cs`.
+- `Presentation/EnemyView.cs`, `Presentation/EnemyViewPool.cs` — bonecos reaproveitados; a aparência de cada tipo (sprite, escala, altura de voo) fica no prefab `Enemy` (lista `_looks`).
+- Ao morrer, o boneco encolhe e some (0,35 s) antes de voltar ao pool; os removidos sem morrer (derrota do herói) somem na hora.
+- Testes: `Tests/EditMode/Enemies/` (inclui `EnemySpawnSystemTests`), `Tests/EditMode/Formulas/EnemyScalingFormulaTests.cs`.
 
 ## Casos especiais
 - **Mudança de fase com inimigos vivos**: os que já estavam vivos continuam com a força da fase em que nasceram; só os novos nascem mais fortes.
 - **Ordem no buffer**: remover um inimigo traz o último para o lugar dele, então a ordem não é preservada. Nada no jogo depende dessa ordem.
-- **Um só tipo de inimigo**: hoje existe um único arquétipo. Para vários tipos, transformar `EnemyConfig` em uma lista no `GameBalance` e o `EnemySpawnSystem` escolhe qual nasce (por fase ou sorteio).
+- **Tipos com atributos diferentes**: hoje o tipo é só visual. Para monstros com força própria, transformar `EnemyConfig` em uma lista no `GameBalance` (um por tipo) e o `EnemySpawnSystem` usar a do tipo sorteado.
+- **Mais tipos no Core do que na arte**: a Presentation usa `tipo % quantidadeDeAparências`, sem erro.

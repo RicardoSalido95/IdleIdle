@@ -9,20 +9,34 @@ namespace IdleIdle.Core.Combat
 {
     /// <summary>
     /// Ataques: recarga, alvo, alcance e aplicação do dano (herói → inimigo e inimigo → herói).
-    /// Só tira vida; quem trata a morte é o <see cref="DeathSystem"/>. Regra em <c>docs/regras/combate.md</c>.
+    /// O herói arqueiro dispara flechas (<see cref="ProjectileSystem"/>), que aplicam o dano ao chegar;
+    /// sem velocidade de flecha configurada o golpe é instantâneo. Só tira vida; quem trata a morte é o
+    /// <see cref="DeathSystem"/>. Regra em <c>docs/regras/combate.md</c>.
     /// </summary>
     public sealed class CombatSystem
     {
         private readonly GameWorld _world;
         private readonly GameEvents _events;
         private readonly DeterministicRandom _random;
+        private readonly ProjectileSystem _projectiles;
+        private readonly float _projectileSpeed;
 
-        /// <summary>Cria o sistema de combate.</summary>
+        /// <summary>Cria o sistema de combate com golpes instantâneos (sem flecha).</summary>
         public CombatSystem(GameWorld world, GameEvents events, DeterministicRandom random)
+            : this(world, events, random, null, 0f)
+        {
+        }
+
+        /// <summary>Cria o sistema de combate em que o herói dispara projéteis.</summary>
+        /// <param name="projectiles">Sistema de flechas. Nulo = golpe instantâneo.</param>
+        /// <param name="projectileSpeed">Velocidade da flecha. Zero ou menos = golpe instantâneo.</param>
+        public CombatSystem(GameWorld world, GameEvents events, DeterministicRandom random, ProjectileSystem projectiles, float projectileSpeed)
         {
             _world = world;
             _events = events;
             _random = random;
+            _projectiles = projectiles;
+            _projectileSpeed = projectileSpeed;
         }
 
         /// <summary>Processa os ataques de um tick. O herói ataca antes dos inimigos.</summary>
@@ -42,7 +56,8 @@ namespace IdleIdle.Core.Combat
 
             hero.AttackCooldown -= deltaTime;
             EnemyBuffer enemies = _world.Enemies;
-            int targetIndex = EnemyQueries.FindNearestAlive(enemies, hero.Position);
+            // Alvo = o mais próximo que ainda não vai morrer com as flechas que já estão no ar.
+            int targetIndex = EnemyQueries.FindNearestTargetable(enemies, hero.Position);
             if (targetIndex == EnemyQueries.NoEnemy
                 || !CombatRules.IsInRange(hero.Position, enemies[targetIndex].Position, hero.Stats.AttackRange))
             {
@@ -54,11 +69,19 @@ namespace IdleIdle.Core.Combat
 
             // Laço em vez de if: com mais ataques por segundo do que ticks por segundo, o herói
             // ataca mais de uma vez no mesmo tick e não perde golpes.
-            while (hero.AttackCooldown <= 0f && target.IsAlive)
+            while (hero.AttackCooldown <= 0f && target.IsTargetable)
             {
                 float damage = RollDamage(hero.Stats, target.Stats.Defense, out bool isCritical);
-                target.Health -= damage;
-                _events.RaiseEnemyHit(new EnemyHitEvent(target.Id, damage, isCritical));
+                _events.RaiseHeroAttacked(new HeroAttackedEvent(target.Id));
+                bool fired = _projectiles != null && _projectileSpeed > 0f
+                    && _projectiles.TryFire(hero.Position, targetIndex, _projectileSpeed, damage, isCritical);
+                if (!fired)
+                {
+                    // Sem flecha (ou sem espaço para mais uma): o dano entra na hora.
+                    target.Health -= damage;
+                    _events.RaiseEnemyHit(new EnemyHitEvent(target.Id, damage, isCritical));
+                }
+
                 hero.AttackCooldown += hero.Stats.AttackInterval;
             }
 

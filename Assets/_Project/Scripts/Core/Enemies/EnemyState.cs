@@ -27,10 +27,22 @@ namespace IdleIdle.Core.Enemies
         /// <summary>Segundos até o próximo ataque.</summary>
         public float AttackCooldown;
 
+        /// <summary>Tipo do monstro (0 a <c>EnemyConfig.KindCount</c> − 1). Só muda a aparência.</summary>
+        public int Kind;
+
+        /// <summary>
+        /// Dano de flechas já disparadas que ainda estão no ar rumo a este inimigo. O herói não atira
+        /// em quem já vai morrer com elas (evita flecha desperdiçada). Ver <c>ProjectileSystem</c>.
+        /// </summary>
+        public float IncomingDamage;
+
         /// <summary>Ouro dado ao morrer.</summary>
         public double GoldReward;
 
         /// <summary>Se o inimigo ainda está vivo.</summary>
         public bool IsAlive => Health > 0f;
+
+        /// <summary>Se ainda vale atirar: vivo e a vida passa do dano que já está a caminho.</summary>
+        public bool IsTargetable => Health - IncomingDamage > 0f;
     }
 }

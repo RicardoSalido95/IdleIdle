@@ -1,4 +1,5 @@
 using System.Numerics;
+using IdleIdle.Core.Attributes;
 using IdleIdle.Core.Formulas;
 using IdleIdle.Core.Stats;
 
@@ -26,7 +27,10 @@ namespace IdleIdle.Core.Hero
         /// <summary>Nível atual.</summary>
         public int Level = HeroLevelFormula.FirstLevel;
 
-        /// <summary>Atributos atuais (já com o bônus de nível).</summary>
+        /// <summary>Pontos de atributo gastos pelo jogador.</summary>
+        public readonly AttributePoints Attributes = new AttributePoints();
+
+        /// <summary>Atributos de combate atuais (nível + pontos de atributo).</summary>
         public CombatStats Stats;
 
         /// <summary>Segundos até o próximo ataque. Zero ou menos = pronto para atacar.</summary>

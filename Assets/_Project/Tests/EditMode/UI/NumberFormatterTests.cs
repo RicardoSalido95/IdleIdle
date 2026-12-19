@@ -28,6 +28,18 @@ namespace IdleIdle.Tests.UI
             Assert.That(builder.ToString(), Is.EqualTo(expected));
         }
 
+        [TestCase(1.5d, "1.50")]
+        [TestCase(1.006d, "1.01")]
+        [TestCase(0d, "0.00")]
+        [TestCase(12.346d, "12.35")]
+        [TestCase(-0.5d, "-0.50")]
+        public void AppendTwoDecimals_RoundsToHundredths(double value, string expected)
+        {
+            var builder = new StringBuilder();
+            NumberFormatter.AppendTwoDecimals(builder, value);
+            Assert.That(builder.ToString(), Is.EqualTo(expected));
+        }
+
         [TestCase(0L, "0")]
         [TestCase(10L, "10")]
         [TestCase(1234567L, "1234567")]

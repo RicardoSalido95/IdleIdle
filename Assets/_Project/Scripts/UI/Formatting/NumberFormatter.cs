@@ -82,6 +82,38 @@ namespace IdleIdle.UI.Formatting
             }
         }
 
+        /// <summary>
+        /// Escreve o valor com duas casas decimais, arredondado para o centésimo mais próximo
+        /// (1.5 → "1.50"). Para atributos como ataques por segundo.
+        /// </summary>
+        public static void AppendTwoDecimals(StringBuilder builder, double value)
+        {
+            const int Hundredths = 100;
+            if (double.IsNaN(value) || double.IsInfinity(value))
+            {
+                builder.Append('-');
+                return;
+            }
+
+            if (value < 0d)
+            {
+                builder.Append('-');
+                value = -value;
+            }
+
+            long scaled = (long)Math.Round(value * Hundredths, MidpointRounding.AwayFromZero);
+            long whole = scaled / Hundredths;
+            long fraction = scaled - whole * Hundredths;
+            AppendInteger(builder, whole);
+            builder.Append(DecimalSeparator);
+            if (fraction < 10)
+            {
+                builder.Append('0');
+            }
+
+            AppendInteger(builder, fraction);
+        }
+
         // value está em [1, 1000): 1.23 / 12.3 / 123.
         private static void AppendThreeSignificantDigits(StringBuilder builder, double value)
         {

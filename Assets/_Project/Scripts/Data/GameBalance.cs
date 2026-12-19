@@ -33,7 +33,7 @@ namespace IdleIdle.Data
                 MaxHealth = 100f,
                 Attack = 10f,
                 AttacksPerSecond = 1f,
-                AttackRange = 1.5f,
+                AttackRange = 5.5f,
                 MoveSpeed = 2.5f,
                 Defense = 0f,
                 CritChance = 0.05f,
@@ -43,6 +43,7 @@ namespace IdleIdle.Data
             HealthPerLevel = 10f,
             LevelUpBaseCost = 10d,
             LevelUpCostGrowth = 1.15d,
+            ProjectileSpeed = 16f,
         };
 
         [SerializeField]
@@ -53,8 +54,8 @@ namespace IdleIdle.Data
                 MaxHealth = 30f,
                 Attack = 4f,
                 AttacksPerSecond = 0.8f,
-                AttackRange = 1f,
-                MoveSpeed = 1.5f,
+                AttackRange = 2f,
+                MoveSpeed = 1.6f,
                 Defense = 0f,
                 CritChance = 0f,
                 CritMultiplier = 1f,
@@ -63,6 +64,7 @@ namespace IdleIdle.Data
             AttackGrowthPerStage = 1.1f,
             BaseGoldReward = 2d,
             GoldGrowthPerStage = 1.12d,
+            KindCount = 6,
         };
 
         [SerializeField]
@@ -71,7 +73,20 @@ namespace IdleIdle.Data
             KillsToAdvance = 10,
             MaxAliveEnemies = 5,
             SpawnIntervalSeconds = 1.5f,
-            SpawnDistance = 6f,
+            SpawnDistance = 8.5f,
+            SpawnSpread = 2f,
+            StagesPerBiome = 5,
+        };
+
+        [SerializeField]
+        private AttributeConfig _attributes = new AttributeConfig
+        {
+            PointsPerLevel = 3,
+            AttackPerStrength = 1.5f,
+            HealthPerVitality = 12f,
+            DefensePerPoint = 4f,
+            AttackSpeedPerPoint = 0.04f,
+            MaxAttacksPerSecond = 5f,
         };
 
         [SerializeField]
@@ -85,7 +100,7 @@ namespace IdleIdle.Data
         /// <summary>Converte o asset na configuração que o Core usa.</summary>
         public GameConfig ToConfig()
         {
-            return new GameConfig(_simulation, _hero, _enemy, _stage, _offline);
+            return new GameConfig(_simulation, _hero, _enemy, _stage, _offline, _attributes);
         }
 
         // Impede no Inspector valores que travariam a simulação (divisão por zero, buffer vazio).
@@ -95,6 +110,10 @@ namespace IdleIdle.Data
             _simulation.MaxTicksPerFrame = Mathf.Max(MinimumCount, _simulation.MaxTicksPerFrame);
             _stage.MaxAliveEnemies = Mathf.Max(MinimumCount, _stage.MaxAliveEnemies);
             _stage.KillsToAdvance = Mathf.Max(MinimumCount, _stage.KillsToAdvance);
+            _stage.StagesPerBiome = Mathf.Max(MinimumCount, _stage.StagesPerBiome);
+            _enemy.KindCount = Mathf.Max(MinimumCount, _enemy.KindCount);
+            _attributes.PointsPerLevel = Mathf.Max(0, _attributes.PointsPerLevel);
+            _hero.ProjectileSpeed = Mathf.Max(0f, _hero.ProjectileSpeed);
             _offline.Efficiency = Mathf.Clamp01(_offline.Efficiency);
             _offline.MinGapSeconds = Mathf.Max(MinimumCount, _offline.MinGapSeconds);
             _hero.BaseStats.CritChance = Mathf.Clamp01(_hero.BaseStats.CritChance);
