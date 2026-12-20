@@ -66,7 +66,7 @@ namespace IdleIdle.Data
             GoldGrowthPerStage = 1.12d,
             BaseExperienceReward = 2d,
             ExperienceGrowthPerStage = 1.1d,
-            KindCount = 6,
+            KindCount = 3,
         };
 
         [SerializeField]

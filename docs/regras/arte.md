@@ -6,10 +6,10 @@ Registrar de onde vem a arte, como ela é preparada para o Unity e como trocar p
 ## Descrição
 
 ### Origem
-Três imagens enviadas, guardadas intocadas em `Assets/_Project/Art/Source/`:
+Imagens enviadas, guardadas intocadas em `Assets/_Project/Art/Source/`:
 | Arquivo | Conteúdo |
 |---|---|
-| `Archer.png` | Herói arqueiro (render 3D, pose de tiro), fundo branco |
+| `Hero/Hero_{Idle,Run,Shoot,Hit,Down}.png` | Herói arqueiro em 5 poses (parado, correndo, atirando, levando golpe, caído), geradas por IA com fundo transparente ([pedido](arte-pedido-gpt.md)). As 4 primeiras vieram em `.webp` e foram convertidas para PNG sem perda |
 | `Landscapes.png` | Três paisagens empilhadas: campo, montanhas, deserto |
 | `Monsters.png` | Folha com 6 monstros (Freepik), fundo branco e crédito no rodapé |
 
@@ -20,24 +20,69 @@ Roda no Windows PowerShell, sem instalar nada:
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools/art/ProcessArt.ps1
 ```
-1. **Fundo branco → transparente**: inunda a partir das bordas tudo que é quase branco (os três canais ≥ 228). Áreas brancas grandes presas dentro do desenho (ex.: entre a corda e o arco) também saem; olhos e dentes, que são pequenos, ficam. As bordas claras viram semitransparentes, sem halo branco.
-2. **Monstros**: cada monstro é um conjunto de manchas ligadas; as 6 maiores são os corpos e os pedaços soltos vão para o mais próximo. O crédito do rodapé é descartado.
-3. **Paisagens**: separadas pelas faixas brancas e cortadas em **fundo** e **chão** (corte logo acima da faixa onde os bonecos pisam: 74%, 80% e 84% da altura).
+1. **Herói**: cada pose fica só com o boneco (a maior mancha e os pedaços cujo centro cai dentro dela; somem restos que tocam a borda e traços de efeito soltos). Corta justo e deixa o pivô no meio de baixo: nas poses em pé (parado, atirando) é o meio dos pés; nas outras (correndo, no ar, caído), o meio do desenho. Todas são reduzidas pela mesma escala, que deixa a pose parada com 512 px de altura, para o boneco não mudar de tamanho ao trocar de pose.
+2. **Fundo branco → transparente** (monstros e arte antiga): inunda a partir das bordas tudo que é quase branco (os três canais ≥ 228). Áreas brancas grandes presas dentro do desenho (ex.: entre a corda e o arco) também saem; olhos e dentes, que são pequenos, ficam. As bordas claras viram semitransparentes, sem halo branco.
+3. **Monstros**: cada monstro é um conjunto de manchas ligadas; as 6 maiores são os corpos e os pedaços soltos vão para o mais próximo. O crédito do rodapé é descartado.
+4. **Paisagens**: separadas pelas faixas brancas e cortadas em **fundo** e **chão** (corte logo acima da faixa onde os bonecos pisam: 74%, 80% e 84% da altura).
 
-Saída: `Art/Characters/Archer.png`, `Art/Monsters/Monster1..6.png`, `Art/Backgrounds/{Meadow,Mountains,Desert}{Far,Ground}.png`.
+Saída: `Art/Characters/Hero_{Idle,Run,Shoot,Hit,Down}.png`, `Art/Monsters/Monster1..6.png`, `Art/Backgrounds/{Meadow,Mountains,Desert}{Far,Ground}.png`.
+
+> Os monstros (`Monster1..6`) e as paisagens antigas continuam sendo gerados, mas a cena agora usa a arte de terceiros abaixo. As paisagens antigas só voltam se os cenários da CraftPix não estiverem na máquina.
+
+### Arte de terceiros (`tools/art/ProcessThirdPartyArt.ps1`)
+Pacotes baixados em `ThirdPartyArt/` (licenças em [arte-de-terceiros.md](arte-de-terceiros.md)):
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/art/ProcessThirdPartyArt.ps1
+```
+1. **Monstros** (Orc, Ogre, Goblin): de cada um entram 5 animações do pacote, **81 quadros** no total: andar (*Walking*, 24), parado (*Idle*, 18), golpe (*Slashing*, 12), dano (*Hurt*, 12) e morte (*Dying*, 15). O script mede a caixa que contém o boneco em **todos** os quadros e recorta todos nela, com os pés no meio. Assim o boneco não "pula" ao trocar de quadro. Depois reduz tudo pela escala que deixa o boneco parado com 240 px e cola numa folha só (~3300×2900, perto de quadrada). Grava ao lado um manifesto `.txt` com a célula, as colunas, o pivô dos pés e onde começa cada animação.
+2. **Cenários** (floresta, campo com castelo, deserto, floresta mágica): reduz cada camada para 75% (1440×810) e corta as faixas transparentes de cima e de baixo (altura em múltiplo de 4, exigido pela compressão). Grava um manifesto por cenário com:
+   - a ordem das camadas, a paralaxe e o topo de cada uma;
+   - a **linha dos pés**: a primeira linha da camada do chão com 90% dos pixels opacos, mais 1,2%;
+   - se precisa **espelhar**: só quando as bordas esquerda e direita diferem; nenhum dos 4 precisou.
+
+Saída: `Art/ThirdParty/OpenGameArt/Monsters/{Orc,Ogre,Goblin}.{png,txt}` (no Git) e `Art/ThirdParty/CraftPix/Backgrounds/` (fora do Git).
 
 ### Importação (`IdleIdle → Teste → 2. Criar cena do jogo`)
 O `TestSceneBuilder` configura cada imagem como sprite e monta prefabs e cena:
 | | Tamanho no mundo | Pivô |
 |---|---|---|
-| Arqueiro | 2,4 de altura | nos pés (33% da largura) |
-| Monstros | 125 px por unidade (mantém a proporção da folha) | base, no centro |
-| Paisagens | 26 px por unidade (~8,6 de altura) | centro |
+| Herói (5 poses) | pose parada com 2,4 de altura; as outras na mesma densidade | meio de baixo (0,5; 0) |
+| Monstros (folha fatiada em quadros pelo `ThirdPartyArtImporter`) | corpo parado com 1,7 (Orc), 1,9 (Ogre) e 1,5 (Goblin) | pés, do manifesto |
+| Cenários em camadas | imagem inteira com 9 de altura | meio de cima de cada camada |
+| Paisagens antigas | 26 px por unidade (~8,6 de altura) | meio de cima |
+
+A arte de terceiros é importada **comprimida**, com cerca de 1 byte por pixel: DXT5 no PC, ASTC ou ETC2 no Android. As folhas dos monstros aceitam até 4096 px. A arte antiga continua sem compressão.
 
 Também gera, em `Art/Generated/`: flecha, seta da aba, quadrados de cor (barra de vida, terra) e as texturas e materiais dos efeitos de combate (faísca, estrela).
 
 ### Animação com volume "3D"
-A arte atual é **uma imagem por personagem**, então as animações são feitas por código (`CharacterView` e filhas) e o volume vem de um shader próprio. Nenhum pacote extra.
+O herói tem **uma imagem por pose** e os monstros têm **animação quadro a quadro**. Os movimentos por código (`CharacterView` e filhas) somam-se ao desenho, e o volume vem de um shader próprio. Nenhum pacote extra.
+
+**Quadros dos monstros** (`EnemyView` + `FrameClip`):
+- **Prioridade**: golpe > dano > andar/parado. O dano chega a cada flecha; se ele mandasse, o golpe quase não apareceria.
+- **Velocidades**:
+  | Animação | Quadros por segundo | Duração | Repete |
+  |---|---|---|---|
+  | Andar | 30 | 0,8 s | sim |
+  | Parado | 20 | — | sim |
+  | Golpe | 24 | 0,5 s | não |
+  | Dano | 30 | 0,4 s | não |
+  | Morte | 20 | 0,75 s | não; fica no último quadro e some em 0,35 s |
+- **Movimento por código**: com quadros desenhados, fica só 25% dele (passos, respiração e bote), para não brigar com o desenho. A morte não gira nem pula. Entrada, flash e tremida do golpe ficam inteiros.
+- **Direção**: o desenho olha para a direita, então é espelhado com escala X negativa para encarar o herói. A inclinação e o empurrão do golpe trocam de sinal para continuar certos na tela.
+- **Custo**: todos os quadros têm o mesmo tamanho, então trocar de quadro é só trocar o sprite, sem recalcular sombra nem sombreado. O sombreado leva em conta que o quadro ocupa só um pedaço da folha.
+- **Sem quadros**: uma aparência sem quadros (`Idle` vazio) volta ao comportamento antigo, com imagem única e movimento todo por código.
+
+**Poses do herói** (`HeroView`): o desenho troca conforme a ação, com prioridade golpe > disparo > corrida > parado:
+| Pose | Quando aparece |
+|---|---|
+| Parado | Sem andar nem atirar |
+| Correndo | Enquanto anda (peso de movimento > 0,5) |
+| Atirando | 0,25 s depois de cada flecha |
+| Golpe | 0,3 s depois de levar dano |
+| Caído | Ao ser derrotado: fica 0,8 s no chão, some no último terço e então volta girando |
+
+O sprite só é trocado quando a pose muda (sombra e sombreado são recalculados para o novo desenho). Pose sem desenho usa a seguinte; sem nenhum, fica o desenho atual. Os tempos são campos do `HeroView`. A flecha sai da mão do arco medida no desenho de disparo (`HeroArrowLaunchFraction` no `TestSceneBuilder`).
 
 **Volume (shader `IdleIdle/Character3D`)**, aplicado a todos os bonecos:
 - **Luz de borda** no lado da luz (de cima e da esquerda) e sombra na borda oposta: compara o alfa do pixel com o vizinho na direção da luz.
@@ -51,11 +96,11 @@ A arte atual é **uma imagem por personagem**, então as animações são feitas
 | | Arqueiro | Monstros |
 |---|---|---|
 | Andar | Passada com pulinho, achata no apoio e estica no alto, corpo inclinado para frente | Passos com pulinho e gingado, achata no apoio, corpo inclinado rumo ao herói |
-| Parado | Respira, muda o peso de perna e gira um pouco em Y | Respira e gira em Y; o que voa (monstro 4) flutua, balança e gira mais |
+| Parado | Respira, muda o peso de perna e gira um pouco em Y | Quadros desenhados (parado), com um pouco de respiração por código |
 | Ataque | Tranco da corda: o corpo vai para trás e volta em mola | Bote esticado, inclinado à frente (começa já no avanço, porque o dano chega junto com o evento) |
 | Golpe | Flash branco, cor vermelha, tremida em mola empurrada para trás e achatamento | Igual, empurrado para a direita |
 | Entrada / volta | Depois de ser derrotado, reaparece girando em Y e "estoura" no tamanho | Aparece "estourando" do chão com um pulinho |
-| Morte | — | Pula, gira em Y mostrando o verso, tomba, encolhe e some |
+| Morte | — | Quadros desenhados da queda; fica no último e some (sem quadros: pula, gira em Y, encolhe e some) |
 
 - Cada monstro começa num ponto diferente do ciclo (fase pelo Id × razão áurea), para não andarem todos no mesmo passo.
 - As curvas (mola amortecida, entrada com sobra, pulo) ficam em `ProceduralMotion`, escritas por extenso.
@@ -63,6 +108,9 @@ A arte atual é **uma imagem por personagem**, então as animações são feitas
 - Custo: um material só para todos os bonecos (valores por boneco via `MaterialPropertyBlock`, enviados só quando mudam); a cor do sprite só é reescrita durante o golpe e a morte.
 
 Os efeitos do golpe (números de dano, faíscas, clarão, nuvem da morte, rastro da flecha e tremida da câmera) estão em [efeitos-de-combate.md](efeitos-de-combate.md).
+
+### Arte nova
+O pedido pronto para gerar a arte final numa IA de imagem (herói, monstros, paisagens e ícones, com tamanhos e nomes de arquivo) está em [arte-pedido-gpt.md](arte-pedido-gpt.md) (herói e ícones) e em [arte-pedido-monstros-cenario.md](arte-pedido-monstros-cenario.md) (monstros e cenário animados, em folhas de quadros).
 
 ### Trocar por boneco com ossos ou modelo 3D
 O caminho escolhido para o visual final é o **boneco 2D com ossos** (pacote 2D Animation; ver a [decisão](../decisoes/2026-12-19-animacao-2d-com-ossos.md)). O passo a passo está em [boneco-com-ossos.md](../fluxos/boneco-com-ossos.md). Em resumo, vale também para um modelo 3D (FBX):

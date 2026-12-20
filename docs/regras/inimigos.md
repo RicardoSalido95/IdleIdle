@@ -9,7 +9,7 @@ Definir como os inimigos nascem, quão fortes são em cada fase, quanto ouro e X
 - A cada `SpawnIntervalSeconds` nasce um inimigo, desde que haja menos de `MaxAliveEnemies` vivos.
 - Se estiver lotado, o próximo nasce assim que uma vaga abrir.
 - Posição: **à frente do herói** (à direita, fora da tela), na linha do chão: `x = xHerói + SpawnDistance + sorteio(0, SpawnSpread)`, `y = 0`. A variação evita monstros empilhados.
-- **Tipo**: cada inimigo recebe um tipo sorteado de 0 a `KindCount − 1` (`EnemyState.Kind`). Hoje o tipo só muda a aparência (6 monstros da arte); os atributos são os mesmos.
+- **Tipo**: cada inimigo recebe um tipo sorteado de 0 a `KindCount − 1` (`EnemyState.Kind`). Hoje o tipo só muda a aparência (3 monstros animados: Orc, Ogre e Goblin); os atributos são os mesmos.
 - Cada inimigo recebe um **Id único** (a Presentation usa o Id para achar o boneco certo).
 - O inimigo nasce com os atributos, o ouro e o XP **da fase atual** e com a recarga de ataque cheia.
 
@@ -37,7 +37,7 @@ Depois do combate, no mesmo tick, cada inimigo com vida ≤ 0:
 | Máximo de vivos | 5 |
 | Distância de nascimento (à frente) | 8,5 |
 | Variação da distância | 0 a 2 |
-| Tipos de monstro | 6 |
+| Tipos de monstro | 3 |
 | Crescimento da vida por fase | ×1,16 |
 | Crescimento do ataque por fase | ×1,10 |
 | Ouro na fase 1 | 1 |

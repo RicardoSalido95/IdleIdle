@@ -187,6 +187,28 @@ namespace IdleIdle.Presentation
             }
 
             _hitAge = 0f;
+            OnHit();
+        }
+
+        /// <summary>Chamado quando o personagem leva um golpe (depois da reação comum).</summary>
+        protected virtual void OnHit()
+        {
+        }
+
+        /// <summary>
+        /// Troca o desenho do personagem (pose diferente) e recalcula sombra e sombreado para ele.
+        /// Não faz nada se o sprite for o mesmo, então pode ser chamado todo frame.
+        /// </summary>
+        /// <param name="sprite">Novo desenho; nulo é ignorado.</param>
+        protected void SetSprite(Sprite sprite)
+        {
+            if (!_hasSprite || sprite == null || _spriteRenderer.sprite == sprite)
+            {
+                return;
+            }
+
+            _spriteRenderer.sprite = sprite;
+            RefreshShape();
         }
 
         /// <summary>Avisa o Animator (se houver) que o personagem morreu.</summary>

@@ -9,7 +9,8 @@
         "IdleIdle.Presentation",
         "IdleIdle.UI",
         "UnityEngine.UI",
-        "Unity.TextMeshPro"
+        "Unity.TextMeshPro",
+        "Unity.2D.Sprite.Editor"
     ],
     "includePlatforms": [
         "Editor"

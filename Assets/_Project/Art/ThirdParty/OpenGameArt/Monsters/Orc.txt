@@ -1,0 +1,9 @@
+# Folha de Orc gerada por tools/art/ProcessThirdPartyArt.ps1. Não editar à mão.
+cell 358 314 9
+pivot 0.5 0.1129
+idleHeight 240
+clip Walk 0 24
+clip Idle 24 18
+clip Attack 42 12
+clip Hurt 54 12
+clip Death 66 15

@@ -1,0 +1,2252 @@
+fileFormatVersion: 2
+guid: d6c8d859f38ea9342a9c59b6fd38e885
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8749302817991680212
+    second: Goblin_0
+  - first:
+      213: 4475375876111409798
+    second: Goblin_1
+  - first:
+      213: 3386398104049418772
+    second: Goblin_2
+  - first:
+      213: 1053128917049471962
+    second: Goblin_3
+  - first:
+      213: -6101537807208611024
+    second: Goblin_4
+  - first:
+      213: -5209251823262861144
+    second: Goblin_5
+  - first:
+      213: -5397750920153071603
+    second: Goblin_6
+  - first:
+      213: 4284684421114291845
+    second: Goblin_7
+  - first:
+      213: -882355604934026266
+    second: Goblin_8
+  - first:
+      213: -656960317098500660
+    second: Goblin_9
+  - first:
+      213: -7558616364029136357
+    second: Goblin_10
+  - first:
+      213: 5637013169233031891
+    second: Goblin_11
+  - first:
+      213: -2433050406715337987
+    second: Goblin_12
+  - first:
+      213: 7410269381052723652
+    second: Goblin_13
+  - first:
+      213: -8114753838996246378
+    second: Goblin_14
+  - first:
+      213: 1034063651283405445
+    second: Goblin_15
+  - first:
+      213: -9156974997270642521
+    second: Goblin_16
+  - first:
+      213: -7686792515550203226
+    second: Goblin_17
+  - first:
+      213: -1065477361527426700
+    second: Goblin_18
+  - first:
+      213: 4182151675806846688
+    second: Goblin_19
+  - first:
+      213: 2883100367355995488
+    second: Goblin_20
+  - first:
+      213: 1339987815390419552
+    second: Goblin_21
+  - first:
+      213: -6310918314452132059
+    second: Goblin_22
+  - first:
+      213: 1739241052919130783
+    second: Goblin_23
+  - first:
+      213: -8005479226253832512
+    second: Goblin_24
+  - first:
+      213: -5190977205365140737
+    second: Goblin_25
+  - first:
+      213: 2500060783119687262
+    second: Goblin_26
+  - first:
+      213: 1622535340681119640
+    second: Goblin_27
+  - first:
+      213: -8209790046853751512
+    second: Goblin_28
+  - first:
+      213: -8009617909464841280
+    second: Goblin_29
+  - first:
+      213: 6332497213704382148
+    second: Goblin_30
+  - first:
+      213: -5379714721272170154
+    second: Goblin_31
+  - first:
+      213: 4281332773599134743
+    second: Goblin_32
+  - first:
+      213: 9056943577523586822
+    second: Goblin_33
+  - first:
+      213: 2068521140319348279
+    second: Goblin_34
+  - first:
+      213: -5381767785105657707
+    second: Goblin_35
+  - first:
+      213: -8192899111340851506
+    second: Goblin_36
+  - first:
+      213: -3780074030495910383
+    second: Goblin_37
+  - first:
+      213: -5875507535758309397
+    second: Goblin_38
+  - first:
+      213: 1408599076990084472
+    second: Goblin_39
+  - first:
+      213: -8373848742844680498
+    second: Goblin_40
+  - first:
+      213: -3738408245580447762
+    second: Goblin_41
+  - first:
+      213: -9219448548696818258
+    second: Goblin_42
+  - first:
+      213: -1949724708454586231
+    second: Goblin_43
+  - first:
+      213: 1972958967194268141
+    second: Goblin_44
+  - first:
+      213: -322034068773617115
+    second: Goblin_45
+  - first:
+      213: -426320165081776816
+    second: Goblin_46
+  - first:
+      213: 9180859044465792907
+    second: Goblin_47
+  - first:
+      213: 5214246034733564736
+    second: Goblin_48
+  - first:
+      213: -6258872510836496282
+    second: Goblin_49
+  - first:
+      213: -1426683980087672
+    second: Goblin_50
+  - first:
+      213: 1163170154034632607
+    second: Goblin_51
+  - first:
+      213: -8548841453389217144
+    second: Goblin_52
+  - first:
+      213: -2885045436964105927
+    second: Goblin_53
+  - first:
+      213: 4050912823667823140
+    second: Goblin_54
+  - first:
+      213: -4714146753349427622
+    second: Goblin_55
+  - first:
+      213: -2417551796105787640
+    second: Goblin_56
+  - first:
+      213: 7941878417194324828
+    second: Goblin_57
+  - first:
+      213: -6717379769662154747
+    second: Goblin_58
+  - first:
+      213: -3959383320217457934
+    second: Goblin_59
+  - first:
+      213: 731768194823785519
+    second: Goblin_60
+  - first:
+      213: 1370904390658318611
+    second: Goblin_61
+  - first:
+      213: 2224300927675112321
+    second: Goblin_62
+  - first:
+      213: -3152556834889092544
+    second: Goblin_63
+  - first:
+      213: -5069209791034526323
+    second: Goblin_64
+  - first:
+      213: 1230184754037511766
+    second: Goblin_65
+  - first:
+      213: 1652735160725304206
+    second: Goblin_66
+  - first:
+      213: -7261395390739398712
+    second: Goblin_67
+  - first:
+      213: 5486679082850966946
+    second: Goblin_68
+  - first:
+      213: -3396288045309850867
+    second: Goblin_69
+  - first:
+      213: 2958974506784005653
+    second: Goblin_70
+  - first:
+      213: -4938214157893880491
+    second: Goblin_71
+  - first:
+      213: 5247220051351579186
+    second: Goblin_72
+  - first:
+      213: -8153115147036807950
+    second: Goblin_73
+  - first:
+      213: 2344876996396587654
+    second: Goblin_74
+  - first:
+      213: 7930027696965894321
+    second: Goblin_75
+  - first:
+      213: -1633633709326812191
+    second: Goblin_76
+  - first:
+      213: 8597153758104924671
+    second: Goblin_77
+  - first:
+      213: -5622533421398659896
+    second: Goblin_78
+  - first:
+      213: -2657517017785172087
+    second: Goblin_79
+  - first:
+      213: -47919328897456123
+    second: Goblin_80
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 160
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Goblin_000
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2592
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4795a098a28fa864ba2ca3fe4034530e
+      internalID: -440718147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_001
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 2592
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9fdcb6552adea144da865a6a73842e37
+      internalID: -142622647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_002
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 2592
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8380df8e7e94852469dc1f90e071d6ab
+      internalID: -349965969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_003
+      rect:
+        serializedVersion: 2
+        x: 1161
+        y: 2592
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e9eeeb49d2e4ec44ad142089412f20b
+      internalID: -1580989133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_004
+      rect:
+        serializedVersion: 2
+        x: 1548
+        y: 2592
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdd40bccade32f245befe843b33f55c2
+      internalID: -1420874373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_005
+      rect:
+        serializedVersion: 2
+        x: 1935
+        y: 2592
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2545a2996eba8d749bafaa9a65bb0c8b
+      internalID: 116945527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_006
+      rect:
+        serializedVersion: 2
+        x: 2322
+        y: 2592
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cff6790a4aa11047936ceaca0274db6
+      internalID: -411960307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_007
+      rect:
+        serializedVersion: 2
+        x: 2709
+        y: 2592
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fef9e1212e7dd1c43be56468a9ff769b
+      internalID: -663999236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_008
+      rect:
+        serializedVersion: 2
+        x: 3096
+        y: 2592
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09b7b0b87a31a5b4b9728e0005252f45
+      internalID: -252547072
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_009
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2268
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b833779e97e03e848a4ed4895864118b
+      internalID: 191166043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_010
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 2268
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a653c21bedc3d0409749a1c9e22f674
+      internalID: 93221123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_011
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 2268
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 735f75a4e0d26a7489660db26748d875
+      internalID: 2116648243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_012
+      rect:
+        serializedVersion: 2
+        x: 1161
+        y: 2268
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 70a89ce0569ad38408e9f208eb813e3c
+      internalID: -849451184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_013
+      rect:
+        serializedVersion: 2
+        x: 1548
+        y: 2268
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c95a1bcd1f5be494195a9958fe188c0d
+      internalID: -1585349977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_014
+      rect:
+        serializedVersion: 2
+        x: 1935
+        y: 2268
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7ddf0e9fa8e8bf43ba0f29e8f9bcc37
+      internalID: 802289899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_015
+      rect:
+        serializedVersion: 2
+        x: 2322
+        y: 2268
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62de51917d96ba348abac7c9c47b96fb
+      internalID: -232165979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_016
+      rect:
+        serializedVersion: 2
+        x: 2709
+        y: 2268
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 741bfdf59b1a0504d9db2f0e4bff84cb
+      internalID: 429391183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_017
+      rect:
+        serializedVersion: 2
+        x: 3096
+        y: 2268
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cfd024b648f93744c9074f58a01bc010
+      internalID: -1855651154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_018
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1944
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5037894a2be43f9479b000ae4c51f7ea
+      internalID: 1424263940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_019
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 1944
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f125a3241d6b6e49a3affa43580725d
+      internalID: 1472753185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_020
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 1944
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f88c2a1fecbe2c46975a9b813245417
+      internalID: -1670214713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_021
+      rect:
+        serializedVersion: 2
+        x: 1161
+        y: 1944
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9138c746a83fb324dbba3f5f3266ed70
+      internalID: 653887749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_022
+      rect:
+        serializedVersion: 2
+        x: 1548
+        y: 1944
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce5720d9d6c589446af0f177c19a7deb
+      internalID: -496466269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_023
+      rect:
+        serializedVersion: 2
+        x: 1935
+        y: 1944
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8c183b63c45c974cbacf89ef06cc725
+      internalID: -784073597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_024
+      rect:
+        serializedVersion: 2
+        x: 2322
+        y: 1944
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b88c3d23869ecc42b6bd240535e6d7c
+      internalID: 747191040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_025
+      rect:
+        serializedVersion: 2
+        x: 2709
+        y: 1944
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2cfba6ea43a4ec241880756cc63c6559
+      internalID: 1151512391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_026
+      rect:
+        serializedVersion: 2
+        x: 3096
+        y: 1944
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13a27ccead6036c4f82b14e26ab67505
+      internalID: 787600578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_027
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1620
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d32b3fcd9e9a8f4f9feb92b1d5d91c5
+      internalID: -854938698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_028
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 1620
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ac4db72af1db8f4282372b2b9b4ba84
+      internalID: -1986319167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_029
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 1620
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9940bcd7172348748ae79770c359d962
+      internalID: 1943626400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_030
+      rect:
+        serializedVersion: 2
+        x: 1161
+        y: 1620
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 268d6e6075290ad4d8bb1918be5ac00c
+      internalID: 1235841055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_031
+      rect:
+        serializedVersion: 2
+        x: 1548
+        y: 1620
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9aded5766a1eff64b8d95aed367d7c54
+      internalID: -1396163057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_032
+      rect:
+        serializedVersion: 2
+        x: 1935
+        y: 1620
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce810af8c2cd58448b8c84b3b65504e4
+      internalID: -1518832541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_033
+      rect:
+        serializedVersion: 2
+        x: 2322
+        y: 1620
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 392c46c520cc57244a53c3933e98b83a
+      internalID: 665363762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_034
+      rect:
+        serializedVersion: 2
+        x: 2709
+        y: 1620
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3795bb4915371a74ab96ab13631adcec
+      internalID: 440557394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_035
+      rect:
+        serializedVersion: 2
+        x: 3096
+        y: 1620
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7eb79efea4af55c4aa9aca476a92e4f8
+      internalID: -632311667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_036
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1296
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5541bfce78132ad42a84d5ffb2d8693e
+      internalID: 1833867495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_037
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 1296
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a46fd053baabfa43b3ea74ea2de736f
+      internalID: -1695044205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_038
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 1296
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3bb7f939ef70c284a8b370485d37fea0
+      internalID: 1307475590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_039
+      rect:
+        serializedVersion: 2
+        x: 1161
+        y: 1296
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0beb426b5203c4b4c8a93301f13a103e
+      internalID: 304894886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_040
+      rect:
+        serializedVersion: 2
+        x: 1548
+        y: 1296
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5237308a32d720344ac4ba7f46d1f491
+      internalID: 135286146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_041
+      rect:
+        serializedVersion: 2
+        x: 1935
+        y: 1296
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 164b19b4db66d3649a1d6f5a16ba9f68
+      internalID: 1970806788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_042
+      rect:
+        serializedVersion: 2
+        x: 2322
+        y: 1296
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1df9bfee66d6fd42af225e99fb3244c
+      internalID: -1417219281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_043
+      rect:
+        serializedVersion: 2
+        x: 2709
+        y: 1296
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72d2362dc88a95743b0f089729013782
+      internalID: -1983388214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_044
+      rect:
+        serializedVersion: 2
+        x: 3096
+        y: 1296
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42adca0e6f08b4747b3aeeb6e198ab4c
+      internalID: 954883895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_045
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 972
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 798c4dbc613801449ba0c273afa8df7a
+      internalID: -1318738854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_046
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 972
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6aa7b4a787f71749bc12fd0dd0cc966
+      internalID: -134094263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_047
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 972
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62a5a9c40695eb04caf0d026a574c567
+      internalID: 2084188040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_048
+      rect:
+        serializedVersion: 2
+        x: 1161
+        y: 972
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 217d2549bf2b3d340946d3a3a372040e
+      internalID: -707237677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_049
+      rect:
+        serializedVersion: 2
+        x: 1548
+        y: 972
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72bfe856cbbe7ba42a8aa900dfa30f85
+      internalID: 1996664472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_050
+      rect:
+        serializedVersion: 2
+        x: 1935
+        y: 972
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80cf363fcf75e5f418719a500b829950
+      internalID: 1957499505
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_051
+      rect:
+        serializedVersion: 2
+        x: 2322
+        y: 972
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 721255afd62f7b340bdc94b09a53279e
+      internalID: -1298211713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_052
+      rect:
+        serializedVersion: 2
+        x: 2709
+        y: 972
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdb24ad03247fb0489e1c29aa4e7754f
+      internalID: 1132344514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_053
+      rect:
+        serializedVersion: 2
+        x: 3096
+        y: 972
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d31d0f21100bdcc41b3675e419faa7df
+      internalID: -1012843164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_054
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 648
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e1a832a8ecba634ebf52aad04359e67
+      internalID: 2102439091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_055
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 648
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c27f2c3a5f2e274e8f18bb5b832bd81
+      internalID: 83632672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_056
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 648
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5aef51b38bceae746ab7eada88703b05
+      internalID: -2112145585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_057
+      rect:
+        serializedVersion: 2
+        x: 1161
+        y: 648
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 328524f50e51ff14589c9251890b5688
+      internalID: 33709054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_058
+      rect:
+        serializedVersion: 2
+        x: 1548
+        y: 648
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2fcc0a484582a049bf11927244bfd42
+      internalID: -1681679656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_059
+      rect:
+        serializedVersion: 2
+        x: 1935
+        y: 648
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d7eae7216134f64cb5cc0fca76cea93
+      internalID: -686355126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_060
+      rect:
+        serializedVersion: 2
+        x: 2322
+        y: 648
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 66719718e60e2904e885d44e616fb979
+      internalID: -1662965408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_061
+      rect:
+        serializedVersion: 2
+        x: 2709
+        y: 648
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02cb6c6c63c1ad0468d1bcabba9ea35a
+      internalID: 808969363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_062
+      rect:
+        serializedVersion: 2
+        x: 3096
+        y: 648
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82a6cc0f074536748b1bb4a4a7a8a7f2
+      internalID: 1379914074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_063
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 324
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec89c871a3a9ca64abe78f38273667f1
+      internalID: -1430782628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_064
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 324
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36f9c5f98b4e20f47974c32f69025e29
+      internalID: -1963487934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_065
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 324
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 049cdfcbd841ad345a2129ffef49dfe1
+      internalID: 546754594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_066
+      rect:
+        serializedVersion: 2
+        x: 1161
+        y: 324
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b856784abee5a7c4ea8231ebe3b2310a
+      internalID: 1947985484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_067
+      rect:
+        serializedVersion: 2
+        x: 1548
+        y: 324
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9352c1a914b6d7e479943457d9fc8881
+      internalID: 920789114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_068
+      rect:
+        serializedVersion: 2
+        x: 1935
+        y: 324
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22a1ea7107bba4c4caa5f24b4dedacae
+      internalID: -463829054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_069
+      rect:
+        serializedVersion: 2
+        x: 2322
+        y: 324
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 668634ba84cd0614a93114a75a6d259b
+      internalID: 520218753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_070
+      rect:
+        serializedVersion: 2
+        x: 2709
+        y: 324
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad11b16416bca2344b13cb89ddc68538
+      internalID: 502466522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_071
+      rect:
+        serializedVersion: 2
+        x: 3096
+        y: 324
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a37739d6287d7c4db62bca6322ebfe6
+      internalID: -538753151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_072
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7616c9763d7041f44a2081674af9a63a
+      internalID: -2122061736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_073
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 0
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ba6c851f062f1f488266a8e41050133
+      internalID: 1668835138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_074
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 0
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdbd1990c8362884cab2462652881a45
+      internalID: 1694013526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_075
+      rect:
+        serializedVersion: 2
+        x: 1161
+        y: 0
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58b7d12081f707646a9fe8c61d4d0147
+      internalID: -692907754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_076
+      rect:
+        serializedVersion: 2
+        x: 1548
+        y: 0
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9e6012cd81121f489e0a8281e9f0b56
+      internalID: -592024787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_077
+      rect:
+        serializedVersion: 2
+        x: 1935
+        y: 0
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3dc3801689c8f42499aaf0813e4b1f84
+      internalID: 1321246545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_078
+      rect:
+        serializedVersion: 2
+        x: 2322
+        y: 0
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30d54f4a04ae963488e4bb49064aa963
+      internalID: -2133259017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_079
+      rect:
+        serializedVersion: 2
+        x: 2709
+        y: 0
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de6790a5c455b964e8bcc090d3dab6d4
+      internalID: 1964334206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_080
+      rect:
+        serializedVersion: 2
+        x: 3096
+        y: 0
+        width: 387
+        height: 324
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81f55687056304c46990d28a31b89487
+      internalID: -1812998827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: acc20c19bef2d854484b4c4a19c4a16d
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Goblin_000: -440718147
+      Goblin_001: -142622647
+      Goblin_002: -349965969
+      Goblin_003: -1580989133
+      Goblin_004: -1420874373
+      Goblin_005: 116945527
+      Goblin_006: -411960307
+      Goblin_007: -663999236
+      Goblin_008: -252547072
+      Goblin_009: 191166043
+      Goblin_010: 93221123
+      Goblin_011: 2116648243
+      Goblin_012: -849451184
+      Goblin_013: -1585349977
+      Goblin_014: 802289899
+      Goblin_015: -232165979
+      Goblin_016: 429391183
+      Goblin_017: -1855651154
+      Goblin_018: 1424263940
+      Goblin_019: 1472753185
+      Goblin_020: -1670214713
+      Goblin_021: 653887749
+      Goblin_022: -496466269
+      Goblin_023: -784073597
+      Goblin_024: 747191040
+      Goblin_025: 1151512391
+      Goblin_026: 787600578
+      Goblin_027: -854938698
+      Goblin_028: -1986319167
+      Goblin_029: 1943626400
+      Goblin_030: 1235841055
+      Goblin_031: -1396163057
+      Goblin_032: -1518832541
+      Goblin_033: 665363762
+      Goblin_034: 440557394
+      Goblin_035: -632311667
+      Goblin_036: 1833867495
+      Goblin_037: -1695044205
+      Goblin_038: 1307475590
+      Goblin_039: 304894886
+      Goblin_040: 135286146
+      Goblin_041: 1970806788
+      Goblin_042: -1417219281
+      Goblin_043: -1983388214
+      Goblin_044: 954883895
+      Goblin_045: -1318738854
+      Goblin_046: -134094263
+      Goblin_047: 2084188040
+      Goblin_048: -707237677
+      Goblin_049: 1996664472
+      Goblin_050: 1957499505
+      Goblin_051: -1298211713
+      Goblin_052: 1132344514
+      Goblin_053: -1012843164
+      Goblin_054: 2102439091
+      Goblin_055: 83632672
+      Goblin_056: -2112145585
+      Goblin_057: 33709054
+      Goblin_058: -1681679656
+      Goblin_059: -686355126
+      Goblin_060: -1662965408
+      Goblin_061: 808969363
+      Goblin_062: 1379914074
+      Goblin_063: -1430782628
+      Goblin_064: -1963487934
+      Goblin_065: 546754594
+      Goblin_066: 1947985484
+      Goblin_067: 920789114
+      Goblin_068: -463829054
+      Goblin_069: 520218753
+      Goblin_070: 502466522
+      Goblin_071: -538753151
+      Goblin_072: -2122061736
+      Goblin_073: 1668835138
+      Goblin_074: 1694013526
+      Goblin_075: -692907754
+      Goblin_076: -592024787
+      Goblin_077: 1321246545
+      Goblin_078: -2133259017
+      Goblin_079: 1964334206
+      Goblin_080: -1812998827
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

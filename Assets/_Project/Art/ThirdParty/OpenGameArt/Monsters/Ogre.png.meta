@@ -1,0 +1,2252 @@
+fileFormatVersion: 2
+guid: 227b9d01650d47c42b340c9277a44954
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2063777203212614812
+    second: Ogre_0
+  - first:
+      213: -2430310237430961680
+    second: Ogre_1
+  - first:
+      213: -4131807888556131283
+    second: Ogre_2
+  - first:
+      213: -7309169594432983604
+    second: Ogre_3
+  - first:
+      213: -8730674230366055748
+    second: Ogre_4
+  - first:
+      213: -2954814174934864707
+    second: Ogre_5
+  - first:
+      213: -754777123836521649
+    second: Ogre_6
+  - first:
+      213: -2831881569429371564
+    second: Ogre_7
+  - first:
+      213: -9052904014459046893
+    second: Ogre_8
+  - first:
+      213: -726634292765489925
+    second: Ogre_9
+  - first:
+      213: 251987133614055564
+    second: Ogre_10
+  - first:
+      213: 7209628147367737023
+    second: Ogre_11
+  - first:
+      213: 3966056598969477522
+    second: Ogre_12
+  - first:
+      213: 6363447515598099143
+    second: Ogre_13
+  - first:
+      213: -6285972059019997060
+    second: Ogre_14
+  - first:
+      213: 3382246341798674175
+    second: Ogre_15
+  - first:
+      213: 6595678811532957237
+    second: Ogre_16
+  - first:
+      213: 8932430731312830890
+    second: Ogre_17
+  - first:
+      213: -1066573952649008638
+    second: Ogre_18
+  - first:
+      213: 7190339226417371264
+    second: Ogre_19
+  - first:
+      213: -1644947539467524027
+    second: Ogre_20
+  - first:
+      213: 687425833008528411
+    second: Ogre_21
+  - first:
+      213: -1734032226162642314
+    second: Ogre_22
+  - first:
+      213: -2456020259341744386
+    second: Ogre_23
+  - first:
+      213: 5745301174396111285
+    second: Ogre_24
+  - first:
+      213: 5505533137490629192
+    second: Ogre_25
+  - first:
+      213: -2659691687596638182
+    second: Ogre_26
+  - first:
+      213: 2456482443685657501
+    second: Ogre_27
+  - first:
+      213: 7736058273749550567
+    second: Ogre_28
+  - first:
+      213: 8088297407531052250
+    second: Ogre_29
+  - first:
+      213: 5716500116767937491
+    second: Ogre_30
+  - first:
+      213: -135888892477809818
+    second: Ogre_31
+  - first:
+      213: 7756867850845855559
+    second: Ogre_32
+  - first:
+      213: 6922684978030928416
+    second: Ogre_33
+  - first:
+      213: 7645116134730174544
+    second: Ogre_34
+  - first:
+      213: 7103841691274855812
+    second: Ogre_35
+  - first:
+      213: 8026454275425007778
+    second: Ogre_36
+  - first:
+      213: -7461904711193473281
+    second: Ogre_37
+  - first:
+      213: -1273487261753231883
+    second: Ogre_38
+  - first:
+      213: 5086740249862303684
+    second: Ogre_39
+  - first:
+      213: 3487818544796167580
+    second: Ogre_40
+  - first:
+      213: 4667366171842744207
+    second: Ogre_41
+  - first:
+      213: -6723638630346620478
+    second: Ogre_42
+  - first:
+      213: -5937699718108339288
+    second: Ogre_43
+  - first:
+      213: 8724124567703066441
+    second: Ogre_44
+  - first:
+      213: -981883091855083932
+    second: Ogre_45
+  - first:
+      213: 3986732498026769925
+    second: Ogre_46
+  - first:
+      213: 1590637334496213595
+    second: Ogre_47
+  - first:
+      213: 240193209733051422
+    second: Ogre_48
+  - first:
+      213: 8930239484299044666
+    second: Ogre_49
+  - first:
+      213: 5818595101849673196
+    second: Ogre_50
+  - first:
+      213: 6851587588983786657
+    second: Ogre_51
+  - first:
+      213: -7013114065919510328
+    second: Ogre_52
+  - first:
+      213: 5109942940814026556
+    second: Ogre_53
+  - first:
+      213: 1212018255246902274
+    second: Ogre_54
+  - first:
+      213: -3336425339693227394
+    second: Ogre_55
+  - first:
+      213: 6098514867818175393
+    second: Ogre_56
+  - first:
+      213: -3557221291776180284
+    second: Ogre_57
+  - first:
+      213: 8547339170918068422
+    second: Ogre_58
+  - first:
+      213: 5002357414411476891
+    second: Ogre_59
+  - first:
+      213: -7185702578925287780
+    second: Ogre_60
+  - first:
+      213: 3332883389074997227
+    second: Ogre_61
+  - first:
+      213: -8677214780860365942
+    second: Ogre_62
+  - first:
+      213: -68389680776326089
+    second: Ogre_63
+  - first:
+      213: -7011200938924374822
+    second: Ogre_64
+  - first:
+      213: -6558584329637843822
+    second: Ogre_65
+  - first:
+      213: 1858623413507860541
+    second: Ogre_66
+  - first:
+      213: -1791281876616035791
+    second: Ogre_67
+  - first:
+      213: 5993544917384878156
+    second: Ogre_68
+  - first:
+      213: -6832615759628143165
+    second: Ogre_69
+  - first:
+      213: -367272162849891209
+    second: Ogre_70
+  - first:
+      213: -4507297418479512069
+    second: Ogre_71
+  - first:
+      213: -8941552356952614764
+    second: Ogre_72
+  - first:
+      213: -2695007592537777803
+    second: Ogre_73
+  - first:
+      213: -5285198041918028430
+    second: Ogre_74
+  - first:
+      213: -3418285230139541013
+    second: Ogre_75
+  - first:
+      213: 6712146071867405348
+    second: Ogre_76
+  - first:
+      213: 1619819736935256968
+    second: Ogre_77
+  - first:
+      213: 2384891831387567356
+    second: Ogre_78
+  - first:
+      213: -6975268542870093135
+    second: Ogre_79
+  - first:
+      213: -4787415528127182355
+    second: Ogre_80
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 126.31579
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Ogre_000
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2514
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf292e443f735b3498ed81f40d0ebd58
+      internalID: -88617855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_001
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 2514
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8027c0e9199bdc4468e1614ac5bd2c67
+      internalID: -1709432677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_002
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 2514
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11c330e72c3b7df4792b718a66f4ab86
+      internalID: 1497036882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_003
+      rect:
+        serializedVersion: 2
+        x: 1107
+        y: 2514
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1dff21d4aee3864abb51bdcf368d210
+      internalID: -876827585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_004
+      rect:
+        serializedVersion: 2
+        x: 1476
+        y: 2514
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d9eb64f96e1a3642bd60979007d0398
+      internalID: 1038342737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_005
+      rect:
+        serializedVersion: 2
+        x: 1845
+        y: 2514
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91e1d70f282a2e64aa4d9b566a184a53
+      internalID: 1645200347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_006
+      rect:
+        serializedVersion: 2
+        x: 2214
+        y: 2514
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f077aabd3dc091b4187aac36f8c0805c
+      internalID: -103275886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_007
+      rect:
+        serializedVersion: 2
+        x: 2583
+        y: 2514
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab00150205ee4ed4c90e4d6e2b0ca0a1
+      internalID: 307838044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_008
+      rect:
+        serializedVersion: 2
+        x: 2952
+        y: 2514
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc60dc283b7ee394bbcd37ecf3ce3322
+      internalID: 2085669895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_009
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2200
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 134c7e15685819343ba1f60afb54489b
+      internalID: 1867084067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_010
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 2200
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 685d30b3db7c54b45b5d7fa64598892a
+      internalID: 1476312878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_011
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 2200
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6fdb18350a2044428b8d205f5083a54
+      internalID: -988115142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_012
+      rect:
+        serializedVersion: 2
+        x: 1107
+        y: 2200
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd6b82c956901c646ae5d2e9dea643cf
+      internalID: -221693099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_013
+      rect:
+        serializedVersion: 2
+        x: 1476
+        y: 2200
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 257725d5bc2a41440997fb1ef06bdd5d
+      internalID: -1937077034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_014
+      rect:
+        serializedVersion: 2
+        x: 1845
+        y: 2200
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd52fa624f327914295f677a3056a4da
+      internalID: 180766682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_015
+      rect:
+        serializedVersion: 2
+        x: 2214
+        y: 2200
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8d71c5746c992f45817c10e51df5c78
+      internalID: -2113574541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_016
+      rect:
+        serializedVersion: 2
+        x: 2583
+        y: 2200
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb6273698f036fe4cbb08de2ae0e7cac
+      internalID: -781238959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_017
+      rect:
+        serializedVersion: 2
+        x: 2952
+        y: 2200
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55e5411db4f07104c91fdaf80cc9b463
+      internalID: -1693598410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_018
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1886
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e8973714b5419f4fbca95a6a571c7b6
+      internalID: 1226668617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_019
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 1886
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 010745194b35dd844b6f20ede08cc032
+      internalID: -1100653522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_020
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 1886
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a16c411b7b87db46a5aa1a25c338687
+      internalID: -1430954208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_021
+      rect:
+        serializedVersion: 2
+        x: 1107
+        y: 1886
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25e9035e6611e5647b07640e58020865
+      internalID: 1829714538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_022
+      rect:
+        serializedVersion: 2
+        x: 1476
+        y: 1886
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 069f595bc57a7494680cee74eddbf367
+      internalID: -1230743204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_023
+      rect:
+        serializedVersion: 2
+        x: 1845
+        y: 1886
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c29aced0ead376044823eff49bc4de94
+      internalID: 166078895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_024
+      rect:
+        serializedVersion: 2
+        x: 2214
+        y: 1886
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81aaff8699fc0264e878ccbe66c41ff9
+      internalID: -1746229215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_025
+      rect:
+        serializedVersion: 2
+        x: 2583
+        y: 1886
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 026514afc77c6404f976c7c10c7a76d1
+      internalID: 909131863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_026
+      rect:
+        serializedVersion: 2
+        x: 2952
+        y: 1886
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b0c3c0d52c7a924d94ca0b50e71c764
+      internalID: 834693157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_027
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1572
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81f0e7200c2344644aab4da8a4845a5d
+      internalID: 22523206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_028
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 1572
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cca9d40986cf4a43ba07235d5e69c88
+      internalID: -1887072875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_029
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 1572
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07ac57c32270011409ad049d2c25ab00
+      internalID: -868523664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_030
+      rect:
+        serializedVersion: 2
+        x: 1107
+        y: 1572
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cfd5d2c593fa6a7488b632542d5ea675
+      internalID: -1395016073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_031
+      rect:
+        serializedVersion: 2
+        x: 1476
+        y: 1572
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52664e6c6529daa44b4249f24d749178
+      internalID: -152976729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_032
+      rect:
+        serializedVersion: 2
+        x: 1845
+        y: 1572
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfd5eba8933ca964188ef6a576cc58af
+      internalID: 70520676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_033
+      rect:
+        serializedVersion: 2
+        x: 2214
+        y: 1572
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a614e08c2051f6d46b44412deb79a761
+      internalID: 975640288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_034
+      rect:
+        serializedVersion: 2
+        x: 2583
+        y: 1572
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19c98ab58cf92b54f9c37efa63e0d4d5
+      internalID: 1252166272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_035
+      rect:
+        serializedVersion: 2
+        x: 2952
+        y: 1572
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69259c1b415817d499809c09f0bf2acc
+      internalID: -1643241904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_036
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1258
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 641e4d9484fdc8b4cb42e0a8881cdfb9
+      internalID: 96711810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_037
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 1258
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10f6d1e9005a0d4479695ae68ac99167
+      internalID: -1551761010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_038
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 1258
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 872b20aab802be04793ee236217d0ca1
+      internalID: 2131742706
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_039
+      rect:
+        serializedVersion: 2
+        x: 1107
+        y: 1258
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f0b6fb38e1fe714db133ad6f6de0d3e
+      internalID: 417563255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_040
+      rect:
+        serializedVersion: 2
+        x: 1476
+        y: 1258
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00b54e04429a35342bc6eecc87db9aa7
+      internalID: 1124130390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_041
+      rect:
+        serializedVersion: 2
+        x: 1845
+        y: 1258
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3df7d549581d94428a26a5be065c551
+      internalID: 1493140850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_042
+      rect:
+        serializedVersion: 2
+        x: 2214
+        y: 1258
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7766d130f67f9374898da97d2b521cc7
+      internalID: -1588828882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_043
+      rect:
+        serializedVersion: 2
+        x: 2583
+        y: 1258
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 826933a2b15f6ba4fb78e3f10828d191
+      internalID: 252241320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_044
+      rect:
+        serializedVersion: 2
+        x: 2952
+        y: 1258
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e95f680592b22f4198098a770e2a0d2
+      internalID: -1494717514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_045
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 944
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50ffd1bfe0b888848bef9c33ce6bc292
+      internalID: -930310381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_046
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 944
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c77a8b1f53fa4474f8ce3d560fc012ef
+      internalID: -62065454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_047
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 944
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8648f40279399d8418a9a2960b6d1d60
+      internalID: -344060262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_048
+      rect:
+        serializedVersion: 2
+        x: 1107
+        y: 944
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 849bc5017b3c54144b1dbb0bc221633f
+      internalID: -620751145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_049
+      rect:
+        serializedVersion: 2
+        x: 1476
+        y: 944
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b392d2b8c83b75d47943eeaa5d2616bb
+      internalID: -676253547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_050
+      rect:
+        serializedVersion: 2
+        x: 1845
+        y: 944
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 856f82164bee58447b2b8dc3a9cb4f68
+      internalID: 129439477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_051
+      rect:
+        serializedVersion: 2
+        x: 2214
+        y: 944
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64b2de49059daf6458d84fb72839a098
+      internalID: 90960613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_052
+      rect:
+        serializedVersion: 2
+        x: 2583
+        y: 944
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4caec1963d0654347990b0b218b3dfa5
+      internalID: -1928649091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_053
+      rect:
+        serializedVersion: 2
+        x: 2952
+        y: 944
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c608ae471039bad4d8e4dd12db941832
+      internalID: 25491705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_054
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 630
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e39c060155b91ba498d36f2cef8bedf2
+      internalID: -1544023624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_055
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 630
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5ce619513c94d24f9fdd71bd6bc8585
+      internalID: -935114775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_056
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 630
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7189f8ef1e4cec348987b3b14b0c6a06
+      internalID: -745462746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_057
+      rect:
+        serializedVersion: 2
+        x: 1107
+        y: 630
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da24d52dda8652541ae6fad2f11a60e3
+      internalID: 1170232878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_058
+      rect:
+        serializedVersion: 2
+        x: 1476
+        y: 630
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e158d21d7cff08c449f1a4590cbdb0c5
+      internalID: -926784827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_059
+      rect:
+        serializedVersion: 2
+        x: 1845
+        y: 630
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3f94ae7b513e194d9a69668c4510164
+      internalID: -843173064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_060
+      rect:
+        serializedVersion: 2
+        x: 2214
+        y: 630
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 830ce1dd20ce84542bd7d0a2ebb076b0
+      internalID: 233543326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_061
+      rect:
+        serializedVersion: 2
+        x: 2583
+        y: 630
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d15110799927a34f952e2e08073a6c3
+      internalID: 1662680898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_062
+      rect:
+        serializedVersion: 2
+        x: 2952
+        y: 630
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a850f470211fd3849a9479501648f1a1
+      internalID: -2005304636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_063
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 316
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1da1f955fc01363458f5747202098134
+      internalID: -1234848573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_064
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 316
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a31ea7a1cf2ee9e449ceadf43b0f66c0
+      internalID: -1833073399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_065
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 316
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad1058ec21c0cf24f894442454f4efad
+      internalID: 1259605126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_066
+      rect:
+        serializedVersion: 2
+        x: 1107
+        y: 316
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 044cab3de80516a4b93aefe48a685a49
+      internalID: -1385377247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_067
+      rect:
+        serializedVersion: 2
+        x: 1476
+        y: 316
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f805163d11ba55a45b78c80880fc2b23
+      internalID: -1455310053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_068
+      rect:
+        serializedVersion: 2
+        x: 1845
+        y: 316
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 70794503f2c106e428bfa026e9b8e9bd
+      internalID: 1267352368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_069
+      rect:
+        serializedVersion: 2
+        x: 2214
+        y: 316
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0058f7aefff119a4786e2fbf1d00e12b
+      internalID: -693877323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_070
+      rect:
+        serializedVersion: 2
+        x: 2583
+        y: 316
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46a42cb2240f9b84987ce356169189a9
+      internalID: -778216694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_071
+      rect:
+        serializedVersion: 2
+        x: 2952
+        y: 316
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d8451e30a37e4740965be8cb2ff3003
+      internalID: -1703902058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_072
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1aaf1f32e911f6947b605dacd2b6f561
+      internalID: 1420032013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_073
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 2
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b67c30ab7fbcca4e853e92b2bb5d86d
+      internalID: -1253297913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_074
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 2
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 385f0e91b45cae643a3274d6dbb4b20e
+      internalID: -1184024722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_075
+      rect:
+        serializedVersion: 2
+        x: 1107
+        y: 2
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0d472f813ff30742aa2150e1a695e1f
+      internalID: 1597272720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_076
+      rect:
+        serializedVersion: 2
+        x: 1476
+        y: 2
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4326c231c37136840933698aadcb45ab
+      internalID: -500083246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_077
+      rect:
+        serializedVersion: 2
+        x: 1845
+        y: 2
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92aad306d491cc649b8c6febc6a8859e
+      internalID: 17707169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_078
+      rect:
+        serializedVersion: 2
+        x: 2214
+        y: 2
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32bc997ae232b7f439ddaa8a69d18f19
+      internalID: -201340904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_079
+      rect:
+        serializedVersion: 2
+        x: 2583
+        y: 2
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2e69cd803443ee499aaf2703dcf9a8c
+      internalID: 916802385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ogre_080
+      rect:
+        serializedVersion: 2
+        x: 2952
+        y: 2
+        width: 369
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e99982acb37f434daa84b5bc05f585d
+      internalID: 68629997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 95fd3b6507f951e4d9b2545f8e02a827
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Ogre_000: -88617855
+      Ogre_001: -1709432677
+      Ogre_002: 1497036882
+      Ogre_003: -876827585
+      Ogre_004: 1038342737
+      Ogre_005: 1645200347
+      Ogre_006: -103275886
+      Ogre_007: 307838044
+      Ogre_008: 2085669895
+      Ogre_009: 1867084067
+      Ogre_010: 1476312878
+      Ogre_011: -988115142
+      Ogre_012: -221693099
+      Ogre_013: -1937077034
+      Ogre_014: 180766682
+      Ogre_015: -2113574541
+      Ogre_016: -781238959
+      Ogre_017: -1693598410
+      Ogre_018: 1226668617
+      Ogre_019: -1100653522
+      Ogre_020: -1430954208
+      Ogre_021: 1829714538
+      Ogre_022: -1230743204
+      Ogre_023: 166078895
+      Ogre_024: -1746229215
+      Ogre_025: 909131863
+      Ogre_026: 834693157
+      Ogre_027: 22523206
+      Ogre_028: -1887072875
+      Ogre_029: -868523664
+      Ogre_030: -1395016073
+      Ogre_031: -152976729
+      Ogre_032: 70520676
+      Ogre_033: 975640288
+      Ogre_034: 1252166272
+      Ogre_035: -1643241904
+      Ogre_036: 96711810
+      Ogre_037: -1551761010
+      Ogre_038: 2131742706
+      Ogre_039: 417563255
+      Ogre_040: 1124130390
+      Ogre_041: 1493140850
+      Ogre_042: -1588828882
+      Ogre_043: 252241320
+      Ogre_044: -1494717514
+      Ogre_045: -930310381
+      Ogre_046: -62065454
+      Ogre_047: -344060262
+      Ogre_048: -620751145
+      Ogre_049: -676253547
+      Ogre_050: 129439477
+      Ogre_051: 90960613
+      Ogre_052: -1928649091
+      Ogre_053: 25491705
+      Ogre_054: -1544023624
+      Ogre_055: -935114775
+      Ogre_056: -745462746
+      Ogre_057: 1170232878
+      Ogre_058: -926784827
+      Ogre_059: -843173064
+      Ogre_060: 233543326
+      Ogre_061: 1662680898
+      Ogre_062: -2005304636
+      Ogre_063: -1234848573
+      Ogre_064: -1833073399
+      Ogre_065: 1259605126
+      Ogre_066: -1385377247
+      Ogre_067: -1455310053
+      Ogre_068: 1267352368
+      Ogre_069: -693877323
+      Ogre_070: -778216694
+      Ogre_071: -1703902058
+      Ogre_072: 1420032013
+      Ogre_073: -1253297913
+      Ogre_074: -1184024722
+      Ogre_075: 1597272720
+      Ogre_076: -500083246
+      Ogre_077: 17707169
+      Ogre_078: -201340904
+      Ogre_079: 916802385
+      Ogre_080: 68629997
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

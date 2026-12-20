@@ -58,11 +58,16 @@ namespace IdleIdle.Presentation
             Bounds bounds = _renderer.sprite.bounds;
             _shapeRect = new Vector4(bounds.min.x, bounds.min.y, bounds.size.x, bounds.size.y);
 
-            // Borda em UV = largura no mundo ÷ escala ÷ tamanho do desenho (em unidades locais).
+            // Borda em UV = largura no mundo ÷ escala ÷ tamanho do desenho (em unidades locais) × parte da
+            // textura que o desenho ocupa (1 numa imagem própria; menos numa folha com vários quadros).
+            Sprite sprite = _renderer.sprite;
+            Texture texture = sprite.texture;
+            float uvSpanX = texture != null ? sprite.rect.width / texture.width : 1f;
+            float uvSpanY = texture != null ? sprite.rect.height / texture.height : 1f;
             float localWidth = edgeWorldWidth / Mathf.Max(MinSize, worldScale);
             _edgeUv = new Vector4(
-                localWidth / Mathf.Max(MinSize, bounds.size.x),
-                localWidth / Mathf.Max(MinSize, bounds.size.y),
+                localWidth / Mathf.Max(MinSize, bounds.size.x) * uvSpanX,
+                localWidth / Mathf.Max(MinSize, bounds.size.y) * uvSpanY,
                 0f,
                 0f);
             _dirty = true;

@@ -1,0 +1,2252 @@
+fileFormatVersion: 2
+guid: 5c1176c230e448d41812a81b18899868
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3799508404887519019
+    second: Orc_0
+  - first:
+      213: -9003958548615516068
+    second: Orc_1
+  - first:
+      213: -4848521796537363852
+    second: Orc_2
+  - first:
+      213: -4561745191760880128
+    second: Orc_3
+  - first:
+      213: 2090174075836721236
+    second: Orc_4
+  - first:
+      213: -104981853600970874
+    second: Orc_5
+  - first:
+      213: 2897101806617490989
+    second: Orc_6
+  - first:
+      213: -5387681273772109387
+    second: Orc_7
+  - first:
+      213: -4487082467582646406
+    second: Orc_8
+  - first:
+      213: -4492628054501975806
+    second: Orc_9
+  - first:
+      213: -5255064192898293917
+    second: Orc_10
+  - first:
+      213: 1775836896072057239
+    second: Orc_11
+  - first:
+      213: 8509750463533020753
+    second: Orc_12
+  - first:
+      213: 3726779511297121340
+    second: Orc_13
+  - first:
+      213: 1292906774393753324
+    second: Orc_14
+  - first:
+      213: 2508835607153844694
+    second: Orc_15
+  - first:
+      213: 160163770084513234
+    second: Orc_16
+  - first:
+      213: -255199864349076070
+    second: Orc_17
+  - first:
+      213: -3969097664858752442
+    second: Orc_18
+  - first:
+      213: 6223794719511703634
+    second: Orc_19
+  - first:
+      213: -8189613066579858216
+    second: Orc_20
+  - first:
+      213: -6231698651707420963
+    second: Orc_21
+  - first:
+      213: -7930362091750605017
+    second: Orc_22
+  - first:
+      213: 7151978387250360421
+    second: Orc_23
+  - first:
+      213: 3241123462135466627
+    second: Orc_24
+  - first:
+      213: -4833688072403574906
+    second: Orc_25
+  - first:
+      213: -337217167416535715
+    second: Orc_26
+  - first:
+      213: -1420869352781472879
+    second: Orc_27
+  - first:
+      213: -8537654572011523767
+    second: Orc_28
+  - first:
+      213: 4201440855533994549
+    second: Orc_29
+  - first:
+      213: -229307623453473662
+    second: Orc_30
+  - first:
+      213: 6038443146981578319
+    second: Orc_31
+  - first:
+      213: -6751517663992241325
+    second: Orc_32
+  - first:
+      213: 1925807571168068822
+    second: Orc_33
+  - first:
+      213: 3343983511578409606
+    second: Orc_34
+  - first:
+      213: -2407993781451882246
+    second: Orc_35
+  - first:
+      213: -2756539751217007632
+    second: Orc_36
+  - first:
+      213: -4835319851792544490
+    second: Orc_37
+  - first:
+      213: 4344556644071756498
+    second: Orc_38
+  - first:
+      213: -4748664095898092938
+    second: Orc_39
+  - first:
+      213: 2629661569665017952
+    second: Orc_40
+  - first:
+      213: -473375036174625017
+    second: Orc_41
+  - first:
+      213: 1988184356301247176
+    second: Orc_42
+  - first:
+      213: 7230922602475245357
+    second: Orc_43
+  - first:
+      213: -459802918707933465
+    second: Orc_44
+  - first:
+      213: -2574066762320288928
+    second: Orc_45
+  - first:
+      213: -8430435378341177633
+    second: Orc_46
+  - first:
+      213: -301199928501826778
+    second: Orc_47
+  - first:
+      213: 6159100209973812010
+    second: Orc_48
+  - first:
+      213: -5099070631045730180
+    second: Orc_49
+  - first:
+      213: 7492802899906430064
+    second: Orc_50
+  - first:
+      213: -7516648423439808013
+    second: Orc_51
+  - first:
+      213: -6151043462364211637
+    second: Orc_52
+  - first:
+      213: 2527110457666144630
+    second: Orc_53
+  - first:
+      213: 7257619082315452799
+    second: Orc_54
+  - first:
+      213: 6476031251710137525
+    second: Orc_55
+  - first:
+      213: -4646585047292747072
+    second: Orc_56
+  - first:
+      213: -7178165370670696616
+    second: Orc_57
+  - first:
+      213: -9048015912705407720
+    second: Orc_58
+  - first:
+      213: -5142127801662039279
+    second: Orc_59
+  - first:
+      213: 7015954528777537001
+    second: Orc_60
+  - first:
+      213: 9176315174636396262
+    second: Orc_61
+  - first:
+      213: 5609553413122280741
+    second: Orc_62
+  - first:
+      213: 8905764882999696767
+    second: Orc_63
+  - first:
+      213: -337521654542079762
+    second: Orc_64
+  - first:
+      213: -4532885710699819588
+    second: Orc_65
+  - first:
+      213: 4505091822302851083
+    second: Orc_66
+  - first:
+      213: -6975547490683191323
+    second: Orc_67
+  - first:
+      213: -113193192044731473
+    second: Orc_68
+  - first:
+      213: -1489096299477076654
+    second: Orc_69
+  - first:
+      213: 2363742126767731044
+    second: Orc_70
+  - first:
+      213: 4903276772685869376
+    second: Orc_71
+  - first:
+      213: -3950737519259386699
+    second: Orc_72
+  - first:
+      213: 3368881479155446083
+    second: Orc_73
+  - first:
+      213: -3574626232638386362
+    second: Orc_74
+  - first:
+      213: 2682289865698633440
+    second: Orc_75
+  - first:
+      213: 7458861674274809346
+    second: Orc_76
+  - first:
+      213: -1336872735192218439
+    second: Orc_77
+  - first:
+      213: 7780785566715477869
+    second: Orc_78
+  - first:
+      213: -2606107605355671409
+    second: Orc_79
+  - first:
+      213: 2271911458877712775
+    second: Orc_80
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 141.17647
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Orc_000
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2514
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 096d9ab17fdf5ee49826e45389c92466
+      internalID: 64146514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_001
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 2514
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b445b9de4574593419fdc9da968a7faf
+      internalID: 29947807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_002
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 2514
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67d3ae4db70d1a143b884eb57fa9066d
+      internalID: -94284099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_003
+      rect:
+        serializedVersion: 2
+        x: 1074
+        y: 2514
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d8b8c0cb9adf1b34da29026cc0007900
+      internalID: 606480965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_004
+      rect:
+        serializedVersion: 2
+        x: 1432
+        y: 2514
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b188a6adbf59b34448d8897fc4c3446f
+      internalID: -1934322084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_005
+      rect:
+        serializedVersion: 2
+        x: 1790
+        y: 2514
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3bcd8292001f75940a4820ee7b8f7a95
+      internalID: 1835099448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_006
+      rect:
+        serializedVersion: 2
+        x: 2148
+        y: 2514
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: deed6b48cc8de3a45b5cbebbd945f98d
+      internalID: -2005155655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_007
+      rect:
+        serializedVersion: 2
+        x: 2506
+        y: 2514
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9fc02a772b4bfeb478f75815eb7fa56e
+      internalID: -1280109054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_008
+      rect:
+        serializedVersion: 2
+        x: 2864
+        y: 2514
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d1f921742b4ead4fab835fbb90e7c84
+      internalID: -162858654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_009
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2200
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76f6664c3ded24244834a4375ac9ec3b
+      internalID: -979456263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_010
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 2200
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a74bfd89824f3049928993e26419ce9
+      internalID: 1918474709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_011
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 2200
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 598c9c1c3d72d3c45b63b28da81ca48b
+      internalID: 1573128105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_012
+      rect:
+        serializedVersion: 2
+        x: 1074
+        y: 2200
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9989e3a04e3d0ba488b28a1a45e891eb
+      internalID: -1237062859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_013
+      rect:
+        serializedVersion: 2
+        x: 1432
+        y: 2200
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 325d232f6c6e3f4449b6951400244656
+      internalID: 428208453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_014
+      rect:
+        serializedVersion: 2
+        x: 1790
+        y: 2200
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8d97ea67e695a4448888f05a90146dc
+      internalID: 1419825019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_015
+      rect:
+        serializedVersion: 2
+        x: 2148
+        y: 2200
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2dcab65b82dfa842ba4192c86d975e5
+      internalID: -245539949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_016
+      rect:
+        serializedVersion: 2
+        x: 2506
+        y: 2200
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48493fd8c800b33469f06c2e73694546
+      internalID: -924066879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_017
+      rect:
+        serializedVersion: 2
+        x: 2864
+        y: 2200
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4bbc5c0ca85a2b488b52cde2d8acbe7
+      internalID: -1610225068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_018
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1886
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 666faa95c71efa8448d81404ed4cc562
+      internalID: -10872312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_019
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 1886
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54557ccd40f014e4ba3dfc30c64ed9ec
+      internalID: -1613928178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_020
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 1886
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00afe335a0ad1684491f79a1e6c807de
+      internalID: -742974352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_021
+      rect:
+        serializedVersion: 2
+        x: 1074
+        y: 1886
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad96112339707f6458b7c6963cf2ced0
+      internalID: -744069589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_022
+      rect:
+        serializedVersion: 2
+        x: 1432
+        y: 1886
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 094f9bb1f8d9f09468946062b7588f23
+      internalID: -1786321750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_023
+      rect:
+        serializedVersion: 2
+        x: 1790
+        y: 1886
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08d8a5c0ec6ca3645ab297f536f9eaa7
+      internalID: 1464299988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_024
+      rect:
+        serializedVersion: 2
+        x: 2148
+        y: 1886
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae436a127d788634a96f60f1ab8a1f90
+      internalID: -517034347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_025
+      rect:
+        serializedVersion: 2
+        x: 2506
+        y: 1886
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03bbe62145dffbd4bb926c7e7a0067cc
+      internalID: 690189956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_026
+      rect:
+        serializedVersion: 2
+        x: 2864
+        y: 1886
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32dbda394239bee48817a5fc59a2149d
+      internalID: -634252842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_027
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1572
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a668b5547c09bc24ba03b52ff8580e2a
+      internalID: -27712947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_028
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 1572
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23d67f367d2d2864eb5781ac27a0f8a8
+      internalID: 550290473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_029
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 1572
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11c71bf197418e4488132c31d3ee89fe
+      internalID: 1737625745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_030
+      rect:
+        serializedVersion: 2
+        x: 1074
+        y: 1572
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9be924e0a66410241b0ab3bba7476d4c
+      internalID: -1128706128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_031
+      rect:
+        serializedVersion: 2
+        x: 1432
+        y: 1572
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef4b15e97785621409489f5414731979
+      internalID: -1978171608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_032
+      rect:
+        serializedVersion: 2
+        x: 1790
+        y: 1572
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40dd710ae6a3e0e4fa089885ef747ac7
+      internalID: -1551270553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_033
+      rect:
+        serializedVersion: 2
+        x: 2148
+        y: 1572
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa7c7280294b20640971fe9d9c255dcc
+      internalID: -973595479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_034
+      rect:
+        serializedVersion: 2
+        x: 2506
+        y: 1572
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb2a4e1a770422443a00dda02bc1befe
+      internalID: -796070403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_035
+      rect:
+        serializedVersion: 2
+        x: 2864
+        y: 1572
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e92c44510909b3459e94c86164cc505
+      internalID: -1553963266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_036
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1258
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6f52dca343b11944a143cc55285f746
+      internalID: -957556144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_037
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 1258
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1a56abb08e8cc5448c45eaa020791e6
+      internalID: -169107358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_038
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 1258
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4262ff48511063e42ab4122ccfc0e678
+      internalID: -1604609441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_039
+      rect:
+        serializedVersion: 2
+        x: 1074
+        y: 1258
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5058fd2fe3ac3ea4693bb103e2c45c2d
+      internalID: 416632079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_040
+      rect:
+        serializedVersion: 2
+        x: 1432
+        y: 1258
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff36e07221bb29a43b4ac8b2fb95c56b
+      internalID: -933641479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_041
+      rect:
+        serializedVersion: 2
+        x: 1790
+        y: 1258
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29316f3dcc025b742bfae62aa04b099b
+      internalID: -1420624346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_042
+      rect:
+        serializedVersion: 2
+        x: 2148
+        y: 1258
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20e6134d48774d34cb6e67cfd483ebe8
+      internalID: 1226674495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_043
+      rect:
+        serializedVersion: 2
+        x: 2506
+        y: 1258
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ceefd4c7b0505547bbed0f02a1e0c4f
+      internalID: -1256464636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_044
+      rect:
+        serializedVersion: 2
+        x: 2864
+        y: 1258
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdbe816d309b7bb4fa09ab8874a6ab3c
+      internalID: 227186843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_045
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 944
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d352bb243bdb39f45b4caf6eec415d15
+      internalID: 348809701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_046
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 944
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 285b57bddc7cb124b8b06552560600ca
+      internalID: -1490388859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_047
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 944
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 628645f1ea68a6e4685315deec2f3b41
+      internalID: -586702912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_048
+      rect:
+        serializedVersion: 2
+        x: 1074
+        y: 944
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ea6fd7b05b18734a906fddc1b4e976e
+      internalID: 904889939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_049
+      rect:
+        serializedVersion: 2
+        x: 1432
+        y: 944
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57ae88ae377e35f4a8baae91b6a762bb
+      internalID: -1050186437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_050
+      rect:
+        serializedVersion: 2
+        x: 1790
+        y: 944
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eab73bd014967b443be8e237b8babcc2
+      internalID: 2098808627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_051
+      rect:
+        serializedVersion: 2
+        x: 2148
+        y: 944
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e2c3d2e1dc446e45a54f653a79c21ce
+      internalID: -1011383701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_052
+      rect:
+        serializedVersion: 2
+        x: 2506
+        y: 944
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e128c9a3dcd72694486e439e0cec54b7
+      internalID: 56258319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_053
+      rect:
+        serializedVersion: 2
+        x: 2864
+        y: 944
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5a68a8c178d6034295e5696b7268081
+      internalID: -1483953814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_054
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 630
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2edd2f8619a20844bd7c627e4380a5c
+      internalID: 658471247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_055
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 630
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34c6d0c6ee3771e4f9720a9e0fab10d5
+      internalID: -506565486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_056
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 630
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e4dacfafb7ceec94ebc8c0126b160434
+      internalID: 1003579165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_057
+      rect:
+        serializedVersion: 2
+        x: 1074
+        y: 630
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f1c0bfcd659c8540ba5d5d36e8961bb
+      internalID: 853743164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_058
+      rect:
+        serializedVersion: 2
+        x: 1432
+        y: 630
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4b6dfe33764ccf4e8e570281e3b08f8
+      internalID: -1580754309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_059
+      rect:
+        serializedVersion: 2
+        x: 1790
+        y: 630
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5cca536f015027a4dbc64ccb2e6fe907
+      internalID: -509837822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_060
+      rect:
+        serializedVersion: 2
+        x: 2148
+        y: 630
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a221d604ccda8b740aabce5301673804
+      internalID: 901655854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_061
+      rect:
+        serializedVersion: 2
+        x: 2506
+        y: 630
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d83998dc5b9eba945bc248f4524630f3
+      internalID: 497571744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_062
+      rect:
+        serializedVersion: 2
+        x: 2864
+        y: 630
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78eaf614207d38345b2e010945b1d5d1
+      internalID: 1199903652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_063
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 316
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0b110b59fe5db54691f4fc6b6b3c958
+      internalID: -1153262941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_064
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 316
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2e7d4fd352fd4745af71519eb64cc2a
+      internalID: 1912806251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_065
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 316
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2d862cfe6e585e4ba731d9f44557864
+      internalID: -1620392941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_066
+      rect:
+        serializedVersion: 2
+        x: 1074
+        y: 316
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2639a4396c815a64fb87c0dc18d96d91
+      internalID: -31088362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_067
+      rect:
+        serializedVersion: 2
+        x: 1432
+        y: 316
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa3c49c7e4b705444a1d00f1755fdba2
+      internalID: -759551650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_068
+      rect:
+        serializedVersion: 2
+        x: 1790
+        y: 316
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81856d01cffb68145989c89d683af7f7
+      internalID: -284462869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_069
+      rect:
+        serializedVersion: 2
+        x: 2148
+        y: 316
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4cd252994a697cc40969b9c94a1369ef
+      internalID: -1106556124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_070
+      rect:
+        serializedVersion: 2
+        x: 2506
+        y: 316
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e52bb13c29b2464fae54e116d246c3c
+      internalID: -360752727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_071
+      rect:
+        serializedVersion: 2
+        x: 2864
+        y: 316
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ffe4bbea7231c540bc21185a743f87e
+      internalID: 2114855113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_072
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc3ec73d62a3d0d4a8763e0369bee9aa
+      internalID: 203765198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_073
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 2
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de157140e0ea9b24fbc5a11bc6b0c246
+      internalID: -1594800136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_074
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 2
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ee85e7f90a94904ca19bc1f1927cb17
+      internalID: 1121681856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_075
+      rect:
+        serializedVersion: 2
+        x: 1074
+        y: 2
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5bdf9a323e61c0f4988126aa8fb6dec4
+      internalID: -7283393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_076
+      rect:
+        serializedVersion: 2
+        x: 1432
+        y: 2
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f78884b986dcbff4c8ce264c2ccb518d
+      internalID: 93419765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_077
+      rect:
+        serializedVersion: 2
+        x: 1790
+        y: 2
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71e3fa10b14a7994a9a8a2b58983f8e9
+      internalID: 648750074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_078
+      rect:
+        serializedVersion: 2
+        x: 2148
+        y: 2
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a47419fdd2edd440a2da73bfc4584b0
+      internalID: 661846567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_079
+      rect:
+        serializedVersion: 2
+        x: 2506
+        y: 2
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02ea959d68b896b4a97043d5e4ce7af0
+      internalID: -308888406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Orc_080
+      rect:
+        serializedVersion: 2
+        x: 2864
+        y: 2
+        width: 358
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06dcfd87870688548959eabc38c64fee
+      internalID: -617676253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: dd5b957aad6663b469710108d7b0b98d
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Orc_000: 64146514
+      Orc_001: 29947807
+      Orc_002: -94284099
+      Orc_003: 606480965
+      Orc_004: -1934322084
+      Orc_005: 1835099448
+      Orc_006: -2005155655
+      Orc_007: -1280109054
+      Orc_008: -162858654
+      Orc_009: -979456263
+      Orc_010: 1918474709
+      Orc_011: 1573128105
+      Orc_012: -1237062859
+      Orc_013: 428208453
+      Orc_014: 1419825019
+      Orc_015: -245539949
+      Orc_016: -924066879
+      Orc_017: -1610225068
+      Orc_018: -10872312
+      Orc_019: -1613928178
+      Orc_020: -742974352
+      Orc_021: -744069589
+      Orc_022: -1786321750
+      Orc_023: 1464299988
+      Orc_024: -517034347
+      Orc_025: 690189956
+      Orc_026: -634252842
+      Orc_027: -27712947
+      Orc_028: 550290473
+      Orc_029: 1737625745
+      Orc_030: -1128706128
+      Orc_031: -1978171608
+      Orc_032: -1551270553
+      Orc_033: -973595479
+      Orc_034: -796070403
+      Orc_035: -1553963266
+      Orc_036: -957556144
+      Orc_037: -169107358
+      Orc_038: -1604609441
+      Orc_039: 416632079
+      Orc_040: -933641479
+      Orc_041: -1420624346
+      Orc_042: 1226674495
+      Orc_043: -1256464636
+      Orc_044: 227186843
+      Orc_045: 348809701
+      Orc_046: -1490388859
+      Orc_047: -586702912
+      Orc_048: 904889939
+      Orc_049: -1050186437
+      Orc_050: 2098808627
+      Orc_051: -1011383701
+      Orc_052: 56258319
+      Orc_053: -1483953814
+      Orc_054: 658471247
+      Orc_055: -506565486
+      Orc_056: 1003579165
+      Orc_057: 853743164
+      Orc_058: -1580754309
+      Orc_059: -509837822
+      Orc_060: 901655854
+      Orc_061: 497571744
+      Orc_062: 1199903652
+      Orc_063: -1153262941
+      Orc_064: 1912806251
+      Orc_065: -1620392941
+      Orc_066: -31088362
+      Orc_067: -759551650
+      Orc_068: -284462869
+      Orc_069: -1106556124
+      Orc_070: -360752727
+      Orc_071: 2114855113
+      Orc_072: 203765198
+      Orc_073: -1594800136
+      Orc_074: 1121681856
+      Orc_075: -7283393
+      Orc_076: 93419765
+      Orc_077: 648750074
+      Orc_078: 661846567
+      Orc_079: -308888406
+      Orc_080: -617676253
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

@@ -92,7 +92,7 @@ Como o Core conversa com o resto:
 | Como a flecha voa | `Core/Combat/ProjectileSystem` (desenho da trajetória: `Presentation/WorldPresenter`) |
 | O que cada ponto de atributo dá | `Core/Formulas/AttributeFormula` + asset `GameBalance` |
 | Câmera, cenário, paralaxe, biomas | `Presentation/SideScrollCamera`, `Presentation/ParallaxBackground`, `Core/Formulas/BiomeFormula` |
-| Arte (recorte, importação, trocar por 3D, boneco com ossos) | `tools/art/` + `EditorTools/TestSceneBuilder` + `EditorTools/CharacterAnimatorBuilder` + [docs/regras/arte.md](docs/regras/arte.md) e [docs/fluxos/boneco-com-ossos.md](docs/fluxos/boneco-com-ossos.md) |
+| Arte (recorte, importação, trocar por 3D, boneco com ossos) | `tools/art/` + `EditorTools/TestSceneBuilder` + `EditorTools/CharacterAnimatorBuilder` + [docs/regras/arte.md](docs/regras/arte.md), [docs/fluxos/boneco-com-ossos.md](docs/fluxos/boneco-com-ossos.md) e o pedido para IA [docs/regras/arte-pedido-gpt.md](docs/regras/arte-pedido-gpt.md) |
 | O que acontece quando alguém morre | `Core/Combat/DeathSystem` |
 | Como os inimigos nascem | `Core/Enemies/EnemySpawnSystem` |
 | A ordem das coisas em cada tick | `Core/Simulation/GameSimulation.Tick` |
@@ -119,7 +119,8 @@ Como o Core conversa com o resto:
 Assets/_Project/
   Art/            imagens e sprites (Git LFS): Source/ (originais), Characters/, Monsters/,
                   Backgrounds/ (preparadas por tools/art), Generated/ (geradas pela cena),
-                  Animation/ (Animator padrão dos bonecos com ossos)
+                  Animation/ (Animator padrão dos bonecos com ossos),
+                  ThirdParty/ (pacotes baixados: OpenGameArt/ no Git, CraftPix/ fora dele)
   Audio/          sons e músicas (Git LFS)
   Data/           GameBalance.asset e PlatformSettings.asset
   Prefabs/        Enemy.prefab e Arrow.prefab (herói, cenário e HUD ficam na cena)
@@ -150,7 +151,7 @@ A cena `Game.unity` é jogável com a arte enviada: o **arqueiro** corre para a 
 
 **Testar do zero:** no editor, o Play começa sempre de um jogo novo, sem o último save (o menu *IdleIdle → Teste → Começar do zero ao dar Play* liga e desliga). No executável, abra com `IdleIdle.exe -fresh`. Ver [inicialização e save](docs/fluxos/inicializacao-e-save.md).
 
-A arte é preparada uma vez por `tools/art/ProcessArt.ps1` (recorta o fundo branco, separa os monstros e as paisagens; ver [arte](docs/regras/arte.md)). A cena e o build são gerados pelo `EditorTools/TestSceneBuilder.cs`, no menu **IdleIdle → Teste**:
+A arte é preparada uma vez por `tools/art/ProcessArt.ps1` (herói, arte antiga) e `tools/art/ProcessThirdPartyArt.ps1` (folhas dos monstros animados e cenários em camadas, a partir dos pacotes em `ThirdPartyArt/`; ver [arte](docs/regras/arte.md) e [arte de terceiros](docs/regras/arte-de-terceiros.md)). A cena e o build são gerados pelo `EditorTools/TestSceneBuilder.cs`, no menu **IdleIdle → Teste**:
 
 1. **Importar fontes do TextMeshPro** — uma vez por projeto (cria `Assets/TextMesh Pro/`).
 2. **Criar cena do jogo** — configura a importação dos sprites, gera `Art/Generated`, os prefabs `Enemy` e `Arrow`, a cena `Scenes/Game.unity` e, se não existirem, `Data/GameBalance` e `Data/PlatformSettings` (um balanceamento já ajustado é mantido).
@@ -201,7 +202,7 @@ docs/
 | [Atributos](docs/regras/atributos.md) | | [Saturar números grandes](docs/decisoes/2026-12-19-saturar-numeros-grandes.md) | |
 | | | [Pontos multiplicam](docs/decisoes/2026-12-19-pontos-multiplicam.md) | |
 | [Cenário](docs/regras/cenario.md) | | | |
-| [Arte](docs/regras/arte.md) | | | |
+| [Arte](docs/regras/arte.md), [Pedido de arte para IA](docs/regras/arte-pedido-gpt.md), [Monstros e cenário animados](docs/regras/arte-pedido-monstros-cenario.md), [Arte de terceiros](docs/regras/arte-de-terceiros.md) | | | |
 | [Efeitos de combate](docs/regras/efeitos-de-combate.md) | | | |
 | [Números grandes e estresse](docs/regras/numeros-grandes.md) | | | |
 | [Tela "Como jogar"](docs/regras/tela-de-regras.md) | | | |

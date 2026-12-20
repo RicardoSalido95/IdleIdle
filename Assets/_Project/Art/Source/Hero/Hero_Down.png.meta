@@ -1,0 +1,2122 @@
+fileFormatVersion: 2
+guid: c6b37717e79a45941b76f700078bbd68
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8535969353328151377
+    second: Hero_Down_0
+  - first:
+      213: -4726128272155688903
+    second: Hero_Down_1
+  - first:
+      213: 8805700462088610151
+    second: Hero_Down_2
+  - first:
+      213: 5297125365207811463
+    second: Hero_Down_3
+  - first:
+      213: -9024519550692754235
+    second: Hero_Down_4
+  - first:
+      213: 6825680404339734767
+    second: Hero_Down_5
+  - first:
+      213: -6603891223022708998
+    second: Hero_Down_6
+  - first:
+      213: -5097238408644189313
+    second: Hero_Down_7
+  - first:
+      213: -1347191747304105195
+    second: Hero_Down_8
+  - first:
+      213: -7131580837864230820
+    second: Hero_Down_9
+  - first:
+      213: -5389022947400609870
+    second: Hero_Down_10
+  - first:
+      213: 1773579219844632422
+    second: Hero_Down_11
+  - first:
+      213: 3100619199945969465
+    second: Hero_Down_12
+  - first:
+      213: -9029890131854443207
+    second: Hero_Down_13
+  - first:
+      213: 5346781918660971741
+    second: Hero_Down_14
+  - first:
+      213: -2652382695921228740
+    second: Hero_Down_15
+  - first:
+      213: -3884726401775476156
+    second: Hero_Down_16
+  - first:
+      213: -3546899508222811801
+    second: Hero_Down_17
+  - first:
+      213: 1699996636850064401
+    second: Hero_Down_18
+  - first:
+      213: -1753617339625380107
+    second: Hero_Down_19
+  - first:
+      213: 3723162831205398082
+    second: Hero_Down_20
+  - first:
+      213: 7865729268298503200
+    second: Hero_Down_21
+  - first:
+      213: -866065166881129576
+    second: Hero_Down_22
+  - first:
+      213: -1086423359856883897
+    second: Hero_Down_23
+  - first:
+      213: 4556989805338721892
+    second: Hero_Down_24
+  - first:
+      213: 7563599416468559111
+    second: Hero_Down_25
+  - first:
+      213: 5697354757199644852
+    second: Hero_Down_26
+  - first:
+      213: 5743110950976186049
+    second: Hero_Down_27
+  - first:
+      213: 2723602374283324979
+    second: Hero_Down_28
+  - first:
+      213: 8890607060489472533
+    second: Hero_Down_29
+  - first:
+      213: 5492873427721719277
+    second: Hero_Down_30
+  - first:
+      213: 3292526518757475017
+    second: Hero_Down_31
+  - first:
+      213: 2757290104819907517
+    second: Hero_Down_32
+  - first:
+      213: 5192591867569579098
+    second: Hero_Down_33
+  - first:
+      213: -3380588873032154728
+    second: Hero_Down_34
+  - first:
+      213: 8433654775586582542
+    second: Hero_Down_35
+  - first:
+      213: 8776631142343840739
+    second: Hero_Down_36
+  - first:
+      213: 897618768291198375
+    second: Hero_Down_37
+  - first:
+      213: 1500643640908463875
+    second: Hero_Down_38
+  - first:
+      213: -2204028349931059847
+    second: Hero_Down_39
+  - first:
+      213: -8732969571881762844
+    second: Hero_Down_40
+  - first:
+      213: -1431012001711908477
+    second: Hero_Down_41
+  - first:
+      213: -8387881233907909417
+    second: Hero_Down_42
+  - first:
+      213: 8186729943755274895
+    second: Hero_Down_43
+  - first:
+      213: -8366369849275836468
+    second: Hero_Down_44
+  - first:
+      213: -3311229649672880005
+    second: Hero_Down_45
+  - first:
+      213: 7111637879681667044
+    second: Hero_Down_46
+  - first:
+      213: -7514693558698921663
+    second: Hero_Down_47
+  - first:
+      213: -8477178656820162001
+    second: Hero_Down_48
+  - first:
+      213: 3458567400696471355
+    second: Hero_Down_49
+  - first:
+      213: 5436825117116499001
+    second: Hero_Down_50
+  - first:
+      213: -77886623294573154
+    second: Hero_Down_51
+  - first:
+      213: -2119495074458092341
+    second: Hero_Down_52
+  - first:
+      213: 4355750303198387458
+    second: Hero_Down_53
+  - first:
+      213: -8188315999744093221
+    second: Hero_Down_54
+  - first:
+      213: 3103195155527764644
+    second: Hero_Down_55
+  - first:
+      213: 792204589494627935
+    second: Hero_Down_56
+  - first:
+      213: -4399500043476158069
+    second: Hero_Down_57
+  - first:
+      213: 959212225173308027
+    second: Hero_Down_58
+  - first:
+      213: 3696818887470102566
+    second: Hero_Down_59
+  - first:
+      213: -2514899365691527785
+    second: Hero_Down_60
+  - first:
+      213: 3147450288014500919
+    second: Hero_Down_61
+  - first:
+      213: 4731711276986236207
+    second: Hero_Down_62
+  - first:
+      213: -3670612282789282178
+    second: Hero_Down_63
+  - first:
+      213: -7983251613771996687
+    second: Hero_Down_64
+  - first:
+      213: -446570182343025686
+    second: Hero_Down_65
+  - first:
+      213: -7181661424426139194
+    second: Hero_Down_66
+  - first:
+      213: 2612031252324420720
+    second: Hero_Down_67
+  - first:
+      213: 3841900494623131993
+    second: Hero_Down_68
+  - first:
+      213: -5110843989545389835
+    second: Hero_Down_69
+  - first:
+      213: 6839421180171161179
+    second: Hero_Down_70
+  - first:
+      213: 6646702959625005146
+    second: Hero_Down_71
+  - first:
+      213: -5861394378366964675
+    second: Hero_Down_72
+  - first:
+      213: 4787828159385071876
+    second: Hero_Down_73
+  - first:
+      213: 8962995660293329609
+    second: Hero_Down_74
+  - first:
+      213: -334784275639735445
+    second: Hero_Down_75
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Hero_Down_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 564
+        width: 201
+        height: 237
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa4314149152a8980800000000000000
+      internalID: -8535969353328151377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_1
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 780
+        width: 35
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 930ca37606b696eb0800000000000000
+      internalID: -4726128272155688903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_2
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 794
+        width: 19
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 761e8496ae1243a70800000000000000
+      internalID: 8805700462088610151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_3
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 737
+        width: 59
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7854ceb447b238940800000000000000
+      internalID: 5297125365207811463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_4
+      rect:
+        serializedVersion: 2
+        x: 481
+        y: 748
+        width: 132
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ccf368584772c280800000000000000
+      internalID: -9024519550692754235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_5
+      rect:
+        serializedVersion: 2
+        x: 610
+        y: 751
+        width: 72
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe8b30be920b9be50800000000000000
+      internalID: 6825680404339734767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_6
+      rect:
+        serializedVersion: 2
+        x: 664
+        y: 665
+        width: 87
+        height: 137
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af6596cebe34a54a0800000000000000
+      internalID: -6603891223022708998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_7
+      rect:
+        serializedVersion: 2
+        x: 767
+        y: 745
+        width: 49
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7329457ca8f249b0800000000000000
+      internalID: -5097238408644189313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_8
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 554
+        width: 140
+        height: 248
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51bd9995e30dd4de0800000000000000
+      internalID: -1347191747304105195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_9
+      rect:
+        serializedVersion: 2
+        x: 249
+        y: 765
+        width: 18
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c50be104309870d90800000000000000
+      internalID: -7131580837864230820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_10
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 760
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2bf02cd7e285635b0800000000000000
+      internalID: -5389022947400609870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_11
+      rect:
+        serializedVersion: 2
+        x: 813
+        y: 757
+        width: 18
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66f8ad357e40d9810800000000000000
+      internalID: 1773579219844632422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_12
+      rect:
+        serializedVersion: 2
+        x: 827
+        y: 768
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93f098c0cbc970b20800000000000000
+      internalID: 3100619199945969465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_13
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 757
+        width: 12
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93db20a74c26fa280800000000000000
+      internalID: -9029890131854443207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_14
+      rect:
+        serializedVersion: 2
+        x: 535
+        y: 748
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddcc44993d5933a40800000000000000
+      internalID: 5346781918660971741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_15
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 714
+        width: 35
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c34e831bdf7d03bd0800000000000000
+      internalID: -2652382695921228740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_16
+      rect:
+        serializedVersion: 2
+        x: 807
+        y: 688
+        width: 41
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44267947beda61ac0800000000000000
+      internalID: -3884726401775476156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_17
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 691
+        width: 58
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7612f5680b1e6cec0800000000000000
+      internalID: -3546899508222811801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_18
+      rect:
+        serializedVersion: 2
+        x: 332
+        y: 640
+        width: 138
+        height: 98
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11c8eca2fe9979710800000000000000
+      internalID: 1699996636850064401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_19
+      rect:
+        serializedVersion: 2
+        x: 527
+        y: 708
+        width: 9
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f6e9a71256e9a7e0800000000000000
+      internalID: -1753617339625380107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_20
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 688
+        width: 44
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2467fea6ed45ba330800000000000000
+      internalID: 3723162831205398082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_21
+      rect:
+        serializedVersion: 2
+        x: 707
+        y: 716
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0245358581fa82d60800000000000000
+      internalID: 7865729268298503200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_22
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 726
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89bf5bfb15e1bf3f0800000000000000
+      internalID: -866065166881129576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_23
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 728
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7474b08d5bf3ce0f0800000000000000
+      internalID: -1086423359856883897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_24
+      rect:
+        serializedVersion: 2
+        x: 747
+        y: 651
+        width: 35
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46e7a40851ead3f30800000000000000
+      internalID: 4556989805338721892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_25
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 703
+        width: 29
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 705d5f9789d47f860800000000000000
+      internalID: 7563599416468559111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_26
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 717
+        width: 10
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b8444e37f1111f40800000000000000
+      internalID: 5697354757199644852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_27
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 610
+        width: 86
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c6679a4bf0a3bf40800000000000000
+      internalID: 5743110950976186049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_28
+      rect:
+        serializedVersion: 2
+        x: 237
+        y: 708
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33e619cdded2cc520800000000000000
+      internalID: 2723602374283324979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_29
+      rect:
+        serializedVersion: 2
+        x: 498
+        y: 697
+        width: 29
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51a0e0e5408c16b70800000000000000
+      internalID: 8890607060489472533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_30
+      rect:
+        serializedVersion: 2
+        x: 521
+        y: 703
+        width: 12
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ded098fa74b9a3c40800000000000000
+      internalID: 5492873427721719277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_31
+      rect:
+        serializedVersion: 2
+        x: 535
+        y: 711
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c2c71c9c6761bd20800000000000000
+      internalID: 3292526518757475017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_32
+      rect:
+        serializedVersion: 2
+        x: 707
+        y: 706
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbb7d78ddbcd34620800000000000000
+      internalID: 2757290104819907517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_33
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 700
+        width: 18
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a542112cacacf0840800000000000000
+      internalID: 5192591867569579098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_34
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 680
+        width: 21
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 891c743c45cb511d0800000000000000
+      internalID: -3380588873032154728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_35
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 682
+        width: 29
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e007d11c55c5a0570800000000000000
+      internalID: 8433654775586582542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_36
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 677
+        width: 21
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e3190cf58bdcc970800000000000000
+      internalID: 8776631142343840739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_37
+      rect:
+        serializedVersion: 2
+        x: 518
+        y: 683
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a578b3938bf47c00800000000000000
+      internalID: 897618768291198375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_38
+      rect:
+        serializedVersion: 2
+        x: 527
+        y: 691
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30f3ccec07b53d410800000000000000
+      internalID: 1500643640908463875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_39
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 683
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9750877a4e7b961e0800000000000000
+      internalID: -2204028349931059847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_40
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 680
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ef31b191724ec680800000000000000
+      internalID: -8732969571881762844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_41
+      rect:
+        serializedVersion: 2
+        x: 630
+        y: 640
+        width: 35
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38914a09a26042ce0800000000000000
+      internalID: -1431012001711908477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_42
+      rect:
+        serializedVersion: 2
+        x: 841
+        y: 682
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7dcf0ca6572489b80800000000000000
+      internalID: -8387881233907909417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_43
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 680
+        width: 10
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8a3699328b1d9170800000000000000
+      internalID: 8186729943755274895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_44
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 651
+        width: 16
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc71062f2fea4eb80800000000000000
+      internalID: -8366369849275836468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_45
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 660
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b70c1816d262c02d0800000000000000
+      internalID: -3311229649672880005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_46
+      rect:
+        serializedVersion: 2
+        x: 415
+        y: 658
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ef43a5f8fc91b260800000000000000
+      internalID: 7111637879681667044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_47
+      rect:
+        serializedVersion: 2
+        x: 495
+        y: 654
+        width: 15
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 141b5ddd50276b790800000000000000
+      internalID: -7514693558698921663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_48
+      rect:
+        serializedVersion: 2
+        x: 509
+        y: 660
+        width: 16
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2216b6fce20b5a80800000000000000
+      internalID: -8477178656820162001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_49
+      rect:
+        serializedVersion: 2
+        x: 538
+        y: 634
+        width: 38
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3f52460abc4fff20800000000000000
+      internalID: 3458567400696471355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_50
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 625
+        width: 52
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93486a373ab737b40800000000000000
+      internalID: 5436825117116499001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_51
+      rect:
+        serializedVersion: 2
+        x: 793
+        y: 663
+        width: 18
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e95b5cd578a4beef0800000000000000
+      internalID: -77886623294573154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_52
+      rect:
+        serializedVersion: 2
+        x: 858
+        y: 654
+        width: 21
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcc3cb7957a0692e0800000000000000
+      internalID: -2119495074458092341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_53
+      rect:
+        serializedVersion: 2
+        x: 884
+        y: 634
+        width: 35
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20d9070b2dbb27c30800000000000000
+      internalID: 4355750303198387458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_54
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 651
+        width: 13
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd31b965bf14d5e80800000000000000
+      internalID: -8188315999744093221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_55
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 642
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4aa02f17d83c01b20800000000000000
+      internalID: 3103195155527764644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_56
+      rect:
+        serializedVersion: 2
+        x: 953
+        y: 643
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5ee24a70e97efa00800000000000000
+      internalID: 792204589494627935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_57
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 634
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b89b94f1506d1f2c0800000000000000
+      internalID: -4399500043476158069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_58
+      rect:
+        serializedVersion: 2
+        x: 876
+        y: 637
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b72caa9cf6ecf4d00800000000000000
+      internalID: 959212225173308027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_59
+      rect:
+        serializedVersion: 2
+        x: 956
+        y: 634
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6283c9a013dbd4330800000000000000
+      internalID: 3696818887470102566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_60
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 222
+        width: 882
+        height: 400
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79de916f958491dd0800000000000000
+      internalID: -2514899365691527785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_61
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 604
+        width: 6
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7342e4d6c5dfdab20800000000000000
+      internalID: 3147450288014500919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_62
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 597
+        width: 6
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2d7974365a6aa140800000000000000
+      internalID: 4731711276986236207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_63
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 605
+        width: 18
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7eb828939d5f0dc0800000000000000
+      internalID: -3670612282789282178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_64
+      rect:
+        serializedVersion: 2
+        x: 795
+        y: 591
+        width: 21
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f16e8054fac53190800000000000000
+      internalID: -7983251613771996687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_65
+      rect:
+        serializedVersion: 2
+        x: 815
+        y: 594
+        width: 7
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aeb992209c67dc9f0800000000000000
+      internalID: -446570182343025686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_66
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 585
+        width: 18
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c144fb0cfc955c90800000000000000
+      internalID: -7181661424426139194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_67
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 564
+        width: 7
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07c0409b59ccf3420800000000000000
+      internalID: 2612031252324420720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_68
+      rect:
+        serializedVersion: 2
+        x: 953
+        y: 560
+        width: 9
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 959c864052c215530800000000000000
+      internalID: 3841900494623131993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_69
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 554
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f0f4bc4872a219b0800000000000000
+      internalID: -5110843989545389835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_70
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 497
+        width: 32
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5e826993518aee50800000000000000
+      internalID: 6839421180171161179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_71
+      rect:
+        serializedVersion: 2
+        x: 907
+        y: 431
+        width: 90
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a586cf34025dd3c50800000000000000
+      internalID: 6646702959625005146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_72
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 519
+        width: 32
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3c27fc2ed428aea0800000000000000
+      internalID: -5861394378366964675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_73
+      rect:
+        serializedVersion: 2
+        x: 956
+        y: 495
+        width: 23
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40172cd0858c17240800000000000000
+      internalID: 4787828159385071876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_74
+      rect:
+        serializedVersion: 2
+        x: 970
+        y: 520
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c2d627a015f26c70800000000000000
+      internalID: 8962995660293329609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hero_Down_75
+      rect:
+        serializedVersion: 2
+        x: 970
+        y: 431
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6b6b1e997b9a5bf0800000000000000
+      internalID: -334784275639735445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Hero_Down_0: -8535969353328151377
+      Hero_Down_1: -4726128272155688903
+      Hero_Down_10: -5389022947400609870
+      Hero_Down_11: 1773579219844632422
+      Hero_Down_12: 3100619199945969465
+      Hero_Down_13: -9029890131854443207
+      Hero_Down_14: 5346781918660971741
+      Hero_Down_15: -2652382695921228740
+      Hero_Down_16: -3884726401775476156
+      Hero_Down_17: -3546899508222811801
+      Hero_Down_18: 1699996636850064401
+      Hero_Down_19: -1753617339625380107
+      Hero_Down_2: 8805700462088610151
+      Hero_Down_20: 3723162831205398082
+      Hero_Down_21: 7865729268298503200
+      Hero_Down_22: -866065166881129576
+      Hero_Down_23: -1086423359856883897
+      Hero_Down_24: 4556989805338721892
+      Hero_Down_25: 7563599416468559111
+      Hero_Down_26: 5697354757199644852
+      Hero_Down_27: 5743110950976186049
+      Hero_Down_28: 2723602374283324979
+      Hero_Down_29: 8890607060489472533
+      Hero_Down_3: 5297125365207811463
+      Hero_Down_30: 5492873427721719277
+      Hero_Down_31: 3292526518757475017
+      Hero_Down_32: 2757290104819907517
+      Hero_Down_33: 5192591867569579098
+      Hero_Down_34: -3380588873032154728
+      Hero_Down_35: 8433654775586582542
+      Hero_Down_36: 8776631142343840739
+      Hero_Down_37: 897618768291198375
+      Hero_Down_38: 1500643640908463875
+      Hero_Down_39: -2204028349931059847
+      Hero_Down_4: -9024519550692754235
+      Hero_Down_40: -8732969571881762844
+      Hero_Down_41: -1431012001711908477
+      Hero_Down_42: -8387881233907909417
+      Hero_Down_43: 8186729943755274895
+      Hero_Down_44: -8366369849275836468
+      Hero_Down_45: -3311229649672880005
+      Hero_Down_46: 7111637879681667044
+      Hero_Down_47: -7514693558698921663
+      Hero_Down_48: -8477178656820162001
+      Hero_Down_49: 3458567400696471355
+      Hero_Down_5: 6825680404339734767
+      Hero_Down_50: 5436825117116499001
+      Hero_Down_51: -77886623294573154
+      Hero_Down_52: -2119495074458092341
+      Hero_Down_53: 4355750303198387458
+      Hero_Down_54: -8188315999744093221
+      Hero_Down_55: 3103195155527764644
+      Hero_Down_56: 792204589494627935
+      Hero_Down_57: -4399500043476158069
+      Hero_Down_58: 959212225173308027
+      Hero_Down_59: 3696818887470102566
+      Hero_Down_6: -6603891223022708998
+      Hero_Down_60: -2514899365691527785
+      Hero_Down_61: 3147450288014500919
+      Hero_Down_62: 4731711276986236207
+      Hero_Down_63: -3670612282789282178
+      Hero_Down_64: -7983251613771996687
+      Hero_Down_65: -446570182343025686
+      Hero_Down_66: -7181661424426139194
+      Hero_Down_67: 2612031252324420720
+      Hero_Down_68: 3841900494623131993
+      Hero_Down_69: -5110843989545389835
+      Hero_Down_7: -5097238408644189313
+      Hero_Down_70: 6839421180171161179
+      Hero_Down_71: 6646702959625005146
+      Hero_Down_72: -5861394378366964675
+      Hero_Down_73: 4787828159385071876
+      Hero_Down_74: 8962995660293329609
+      Hero_Down_75: -334784275639735445
+      Hero_Down_8: -1347191747304105195
+      Hero_Down_9: -7131580837864230820
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

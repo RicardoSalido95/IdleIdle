@@ -3,17 +3,46 @@ using UnityEngine;
 namespace IdleIdle.Presentation
 {
     /// <summary>
-    /// Boneco do herói arqueiro. Animações procedurais sobre a imagem única, com volume "3D":
+    /// Boneco do herói arqueiro. Troca de desenho conforme a ação (parado, correndo, atirando, levando
+    /// golpe, caído) e soma animações procedurais por cima, com volume "3D":
     /// <list type="bullet">
     /// <item>corrida: passada com pulinho, achata no apoio e estica no alto, corpo inclinado para frente;</item>
     /// <item>parado: respira, balança de leve e gira um pouco em Y, mostrando o volume da luz;</item>
     /// <item>disparo: tranco da corda que joga o corpo para trás e volta em mola;</item>
-    /// <item>volta após derrota: entra girando em Y e "estoura" no tamanho certo.</item>
+    /// <item>derrota: fica caído um instante, some e volta girando em Y, "estourando" no tamanho certo.</item>
     /// </list>
     /// </summary>
     public sealed class HeroView : CharacterView
     {
         private const float FullTurn = 2f * Mathf.PI;
+
+        // Acima deste peso de movimento (0 parado, 1 andando) o desenho de corrida entra.
+        private const float RunPoseThreshold = 0.5f;
+
+        [Header("Poses (opcionais; sem elas fica o desenho atual)")]
+        [SerializeField]
+        private Sprite _idleSprite;
+
+        [SerializeField]
+        private Sprite _runSprite;
+
+        [SerializeField, Tooltip("Desenho logo após soltar a flecha.")]
+        private Sprite _shootSprite;
+
+        [SerializeField, Tooltip("Desenho ao levar golpe.")]
+        private Sprite _hitSprite;
+
+        [SerializeField, Tooltip("Desenho caído, ao ser derrotado.")]
+        private Sprite _downSprite;
+
+        [SerializeField, Min(0f), Tooltip("Quanto tempo o desenho de disparo fica depois de cada flecha.")]
+        private float _shootPoseSeconds = 0.25f;
+
+        [SerializeField, Min(0f), Tooltip("Quanto tempo o desenho de golpe fica.")]
+        private float _hitPoseSeconds = 0.3f;
+
+        [SerializeField, Min(0f), Tooltip("Quanto tempo fica caído antes de voltar (0 = volta direto).")]
+        private float _downSeconds = 0.8f;
 
         [Header("Corrida")]
         [SerializeField, Min(0f), Tooltip("Altura do pulinho de cada passo (unidades do mundo).")]
@@ -23,10 +52,10 @@ namespace IdleIdle.Presentation
         private float _runStepsPerSecond = 2.6f;
 
         [SerializeField, Tooltip("Inclinação para frente ao correr (graus).")]
-        private float _runLeanDegrees = 4f;
+        private float _runLeanDegrees = 1.5f;
 
         [SerializeField, Min(0f), Tooltip("Inclinação do corpo para frente ao correr (desvio por altura).")]
-        private float _runBend = 0.08f;
+        private float _runBend = 0.03f;
 
         [SerializeField, Min(0f), Tooltip("Achatar/esticar a cada passo (0,05 = 5%).")]
         private float _runSquash = 0.05f;
@@ -77,6 +106,12 @@ namespace IdleIdle.Presentation
         private float _breathPhase;
         private float _recoilAge = float.MaxValue;
         private float _respawnAge = float.MaxValue;
+        private float _downAge = float.MaxValue;
+        private float _shootPoseAge = float.MaxValue;
+        private float _hitPoseAge = float.MaxValue;
+
+        // Desenho que está na tela: comparado aqui para só trocar o sprite quando a pose muda.
+        private Sprite _currentSprite;
 
         /// <summary>Ponto de saída da flecha em relação aos pés, em unidades do mundo.</summary>
         public Vector2 ArrowLaunchOffset => _arrowLaunchOffset;
@@ -85,12 +120,22 @@ namespace IdleIdle.Presentation
         // Monstros vêm da direita: o golpe empurra o topo do corpo para a esquerda.
         protected override float HitPushDirection => -1f;
 
-        /// <summary>Toca a volta do herói depois de ser derrotado (gira e reaparece).</summary>
+        /// <summary>
+        /// Toca a derrota e a volta do herói: fica caído por <c>_downSeconds</c> (se houver desenho caído),
+        /// some e reaparece girando.
+        /// </summary>
         public void PlayRespawn()
         {
-            _respawnAge = 0f;
             _recoilAge = float.MaxValue;
-            TriggerRespawnAnimation();
+            _shootPoseAge = float.MaxValue;
+            _hitPoseAge = float.MaxValue;
+            bool showDown = _downSprite != null && _downSeconds > 0f;
+            _downAge = showDown ? 0f : float.MaxValue;
+            _respawnAge = showDown ? float.MaxValue : 0f;
+            if (!showDown)
+            {
+                TriggerRespawnAnimation();
+            }
         }
 
         /// <inheritdoc/>
@@ -98,13 +143,30 @@ namespace IdleIdle.Presentation
         {
             _recoilAge = float.MaxValue;
             _respawnAge = float.MaxValue;
+            _downAge = float.MaxValue;
+            _shootPoseAge = float.MaxValue;
+            _hitPoseAge = float.MaxValue;
             base.ResetVisuals();
+        }
+
+        /// <inheritdoc/>
+        protected override void Awake()
+        {
+            base.Awake();
+            _currentSprite = SpriteRenderer != null ? SpriteRenderer.sprite : null;
         }
 
         /// <inheritdoc/>
         protected override void OnAttack()
         {
             _recoilAge = 0f;
+            _shootPoseAge = 0f;
+        }
+
+        /// <inheritdoc/>
+        protected override void OnHit()
+        {
+            _hitPoseAge = 0f;
         }
 
         /// <inheritdoc/>
@@ -115,10 +177,73 @@ namespace IdleIdle.Presentation
             _runPhase = Mathf.Repeat(_runPhase + deltaTime * _runStepsPerSecond * Mathf.PI, FullTurn);
             _breathPhase = Mathf.Repeat(_breathPhase + deltaTime * _breathsPerSecond * FullTurn, FullTurn);
 
+            _shootPoseAge += deltaTime;
+            _hitPoseAge += deltaTime;
+            if (AddDown(deltaTime, ref pose))
+            {
+                return;
+            }
+
             AddRun(run, ref pose);
             AddIdle(idle, ref pose);
             AddRecoil(deltaTime, ref pose);
             AddRespawn(deltaTime, ref pose);
+            ShowSprite(ChoosePoseSprite(run));
+        }
+
+        // Prioridade: golpe > disparo > corrida > parado. Pose sem desenho cai para a seguinte.
+        private Sprite ChoosePoseSprite(float run)
+        {
+            if (_hitPoseAge < _hitPoseSeconds && _hitSprite != null)
+            {
+                return _hitSprite;
+            }
+
+            if (_shootPoseAge < _shootPoseSeconds && _shootSprite != null)
+            {
+                return _shootSprite;
+            }
+
+            if (run > RunPoseThreshold && _runSprite != null)
+            {
+                return _runSprite;
+            }
+
+            return _idleSprite;
+        }
+
+        private void ShowSprite(Sprite sprite)
+        {
+            if (sprite == null || ReferenceEquals(sprite, _currentSprite))
+            {
+                return;
+            }
+
+            _currentSprite = sprite;
+            SetSprite(sprite);
+        }
+
+        // Caído: desenho parado no chão, que some no último terço; ao fim começa a volta.
+        // Devolve true enquanto está caído (as outras animações ficam de fora).
+        private bool AddDown(float deltaTime, ref Pose pose)
+        {
+            if (_downAge >= _downSeconds)
+            {
+                return false;
+            }
+
+            _downAge += deltaTime;
+            ShowSprite(_downSprite);
+            float t = Mathf.Clamp01(_downAge / _downSeconds);
+            pose.Alpha *= Mathf.Clamp01((1f - t) * 3f);
+            if (_downAge >= _downSeconds)
+            {
+                _respawnAge = 0f;
+                ShowSprite(_idleSprite);
+                TriggerRespawnAnimation();
+            }
+
+            return true;
         }
 
         private void AddRun(float run, ref Pose pose)

@@ -48,3 +48,10 @@ sysinfo.txt
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Arte de terceiros baixada (zips e arquivos extraídos). A licença da CraftPix proíbe
+# redistribuir os arquivos de arte, e o repositório é público: ficam só na máquina.
+# Ver docs/regras/arte-de-terceiros.md.
+/ThirdPartyArt/
+/Assets/_Project/Art/ThirdParty/CraftPix/
+/Assets/_Project/Art/ThirdParty/CraftPix.meta

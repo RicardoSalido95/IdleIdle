@@ -40,26 +40,47 @@ namespace IdleIdle.EditorTools
         private const string TmpDefaultFontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
 
         // ---------- Arte ----------
-        // Arqueiro: 2,4 unidades de altura; pivô nos pés (entre as botas, 33% da largura da imagem).
-        private const string ArcherPath = ArtFolder + "/Characters/Archer.png";
+        // Herói: uma imagem por pose (tools/art/ProcessArt.ps1). A pose parada tem 2,4 unidades de altura
+        // e todas usam a mesma densidade, então o boneco não muda de tamanho ao trocar de pose. O script
+        // já deixa o pivô no meio de baixo de cada imagem (meio dos pés nas poses em pé).
+        private const string HeroPoseFolder = ArtFolder + "/Characters/";
         private const float HeroHeight = 2.4f;
-        private static readonly Vector2 ArcherPivot = new Vector2(0.33f, 0.01f);
+        private static readonly Vector2 HeroPivot = new Vector2(0.5f, 0f);
 
-        // Monstros: mesma densidade para todos, então os tamanhos relativos da folha original se mantêm.
-        private const int MonsterCount = 6;
-        private const float MonsterPixelsPerUnit = 125f;
-        private static readonly Vector2 FeetPivot = new Vector2(0.5f, 0f);
+        // Ponta da flecha no desenho de disparo, em fração da imagem (medido na arte: mão do arco).
+        private static readonly Vector2 HeroArrowLaunchFraction = new Vector2(0.79f, 0.52f);
 
-        // Monstro 4 (o de asas) voa; o 5 (o mais alto) é reduzido para não passar o herói.
-        private static readonly float[] MonsterScales = { 1f, 1.1f, 1f, 1f, 0.85f, 1f };
-        private static readonly float[] MonsterHover = { 0f, 0f, 0f, 0.7f, 0f, 0f };
+        // Monstros animados (pacote Orc/Ogre/Goblin, OGA-BY): uma folha por monstro com manifesto
+        // (tools/art/ProcessThirdPartyArt.ps1). Altura do corpo parado no mundo (o herói tem 2,4).
+        private const string MonsterSheetFolder = ArtFolder + "/ThirdParty/OpenGameArt/Monsters/";
+        private static readonly string[] MonsterNames = { "Orc", "Ogre", "Goblin" };
+        private static readonly float[] MonsterHeights = { 1.7f, 1.9f, 1.5f };
 
-        // Cenário: 225 px de altura viram 8,6 unidades (o fundo + chão ocupam ~metade da tela).
-        private const float BackgroundPixelsPerUnit = 26f;
+        // Velocidade de cada animação da folha, em quadros por segundo (andar: 24 quadros em 0,8 s).
+        private static readonly string[] MonsterClipNames = { "Walk", "Idle", "Attack", "Hurt", "Death" };
+        private static readonly float[] MonsterClipFps = { 30f, 20f, 24f, 30f, 20f };
+
+        // Folhas grandes (até ~3500 px): o padrão de 2048 do Unity reduziria a imagem.
+        private const int SheetMaxTextureSize = 4096;
+
+        // Cenários em camadas da CraftPix (fora do Git; ver docs/regras/arte-de-terceiros.md). Sem eles,
+        // usa os cenários antigos (fundo + chão) de Art/Backgrounds.
+        private const string LayeredBiomeFolder = ArtFolder + "/ThirdParty/CraftPix/Backgrounds/";
+        private const string LayeredBiomeIndex = LayeredBiomeFolder + "Biomes.txt";
+
+        // Altura da imagem inteira do cenário no mundo: com 8 unidades de largura visível, a imagem
+        // (16:9) fica com o dobro da largura da tela e o chão para cima ocupa ~metade da tela.
+        private const float LayeredBiomeHeight = 9f;
         private const int BackgroundTiles = 4;
-        private static readonly string[] BiomeNames = { "Meadow", "Mountains", "Desert" };
+        private const int MaxBackgroundLayers = 7;
+        private static readonly Vector2 TopCenterPivot = new Vector2(0.5f, 1f);
 
-        // Linha dos pés em cada chão, em fração da altura da imagem do chão (de cima), medida olhando a arte.
+        // Cenários antigos: 225 px de altura viram 8,6 unidades.
+        private const float BackgroundPixelsPerUnit = 26f;
+        private static readonly string[] BiomeNames = { "Meadow", "Mountains", "Desert" };
+        private const float LegacyFarParallax = 0.35f;
+
+        // Linha dos pés em cada chão antigo, em fração da altura da imagem do chão (de cima), medida olhando a arte.
         private static readonly float[] BiomeFeetLine = { 0.5f, 0.25f, 0.18f };
 
         // Sprites gerados por código (cores sólidas, barra de vida, flecha, seta da aba).
@@ -80,7 +101,7 @@ namespace IdleIdle.EditorTools
         private const string CharacterMaterialName = "Character3D.mat";
 
         // O desenho do arqueiro inclui o arco esticado à frente: a sombra usa só parte da largura.
-        private const float HeroShadowWidthFactor = 0.42f;
+        private const float HeroShadowWidthFactor = 0.6f;
 
         // Efeitos de combate (ver docs/regras/efeitos-de-combate.md).
         private const int SparkTextureSize = 32;
@@ -101,8 +122,7 @@ namespace IdleIdle.EditorTools
         private const float CameraDepth = -10f;
         private const float CanvasPlaneDistance = 5f;
         private const int DirtSortingOrder = -40;
-        private const int FarSortingOrder = -30;
-        private const int GroundSortingOrder = -20;
+        private const int FirstBackgroundSortingOrder = -35; // camadas do cenário: −35 a −29
         private const int ShadowSortingOrder = -5;
         private const int EnemySortingOrder = 0;
         private const int HeroSortingOrder = 5;
@@ -287,8 +307,12 @@ namespace IdleIdle.EditorTools
         private sealed class ArtSet
         {
             public TMP_FontAsset Font;
-            public Sprite Archer;
-            public Sprite[] Monsters;
+            public Sprite HeroIdle;
+            public Sprite HeroRun;
+            public Sprite HeroShoot;
+            public Sprite HeroHit;
+            public Sprite HeroDown;
+            public EnemyView.EnemyLook[] MonsterLooks;
             public ParallaxBackground.BiomeLook[] Biomes;
             public Sprite Solid;
             public Sprite BarFill;
@@ -305,32 +329,25 @@ namespace IdleIdle.EditorTools
 
         private static void ImportArt(ArtSet art)
         {
-            Texture2D archerTexture = ReadPng(ArcherPath);
-            float archerPixelsHeight = archerTexture.height;
-            Object.DestroyImmediate(archerTexture);
-            art.Archer = ImportSprite(ArcherPath, archerPixelsHeight / HeroHeight, ArcherPivot, TextureWrapMode.Clamp);
+            Texture2D idleTexture = ReadPng(HeroPoseFolder + "Hero_Idle.png");
+            float heroPixelsPerUnit = idleTexture.height / HeroHeight;
+            Object.DestroyImmediate(idleTexture);
+            art.HeroIdle = ImportHeroPose("Idle", heroPixelsPerUnit);
+            art.HeroRun = ImportHeroPose("Run", heroPixelsPerUnit);
+            art.HeroShoot = ImportHeroPose("Shoot", heroPixelsPerUnit);
+            art.HeroHit = ImportHeroPose("Hit", heroPixelsPerUnit);
+            art.HeroDown = ImportHeroPose("Down", heroPixelsPerUnit);
 
-            art.Monsters = new Sprite[MonsterCount];
-            for (int i = 0; i < MonsterCount; i++)
+            art.MonsterLooks = new EnemyView.EnemyLook[MonsterNames.Length];
+            for (int i = 0; i < MonsterNames.Length; i++)
             {
-                art.Monsters[i] = ImportSprite(ArtFolder + "/Monsters/Monster" + (i + 1) + ".png", MonsterPixelsPerUnit, FeetPivot, TextureWrapMode.Clamp);
+                art.MonsterLooks[i] = ThirdPartyArtImporter.ImportMonster(
+                    MonsterSheetFolder + MonsterNames[i], MonsterHeights[i], MonsterClipNames, MonsterClipFps, SheetMaxTextureSize);
             }
 
-            art.Biomes = new ParallaxBackground.BiomeLook[BiomeNames.Length];
-            for (int i = 0; i < BiomeNames.Length; i++)
-            {
-                string farPath = ArtFolder + "/Backgrounds/" + BiomeNames[i] + "Far.png";
-                string groundPath = ArtFolder + "/Backgrounds/" + BiomeNames[i] + "Ground.png";
-                var center = new Vector2(0.5f, 0.5f);
-                art.Biomes[i] = new ParallaxBackground.BiomeLook
-                {
-                    Far = ImportSprite(farPath, BackgroundPixelsPerUnit, center, TextureWrapMode.Clamp),
-                    Ground = ImportSprite(groundPath, BackgroundPixelsPerUnit, center, TextureWrapMode.Clamp),
-                    Sky = AverageRowColor(farPath, top: true),
-                    Dirt = AverageRowColor(groundPath, top: false),
-                    FeetLine = BiomeFeetLine[i],
-                };
-            }
+            art.Biomes = File.Exists(LayeredBiomeIndex)
+                ? ThirdPartyArtImporter.ImportLayeredBiomes(LayeredBiomeFolder, LayeredBiomeIndex, LayeredBiomeHeight)
+                : ImportLegacyBiomes();
 
             art.Solid = CreateGeneratedSprite("Solid", SolidTextureSize, SolidTextureSize, SolidTextureSize, new Vector2(0.5f, 0.5f), (x, y) => Color.white);
             art.BarFill = CreateGeneratedSprite("BarFill", SolidTextureSize, SolidTextureSize, SolidTextureSize, new Vector2(0f, 0.5f), (x, y) => Color.white);
@@ -515,6 +532,42 @@ namespace IdleIdle.EditorTools
             return average;
         }
 
+        // Cenários antigos (fundo distante + chão) no formato de camadas: o fundo encosta em cima do chão.
+        private static ParallaxBackground.BiomeLook[] ImportLegacyBiomes()
+        {
+            var biomes = new ParallaxBackground.BiomeLook[BiomeNames.Length];
+            for (int i = 0; i < BiomeNames.Length; i++)
+            {
+                string farPath = ArtFolder + "/Backgrounds/" + BiomeNames[i] + "Far.png";
+                string groundPath = ArtFolder + "/Backgrounds/" + BiomeNames[i] + "Ground.png";
+                Sprite far = ImportSprite(farPath, BackgroundPixelsPerUnit, TopCenterPivot, TextureWrapMode.Clamp);
+                Sprite ground = ImportSprite(groundPath, BackgroundPixelsPerUnit, TopCenterPivot, TextureWrapMode.Clamp);
+                float farHeight = far.bounds.size.y;
+                float groundHeight = ground.bounds.size.y;
+                float height = farHeight + groundHeight;
+                biomes[i] = new ParallaxBackground.BiomeLook
+                {
+                    Layers = new[]
+                    {
+                        new ParallaxBackground.BackgroundLayer { Sprite = far, Parallax = LegacyFarParallax, Top = 0f },
+                        new ParallaxBackground.BackgroundLayer { Sprite = ground, Parallax = 1f, Top = farHeight / height },
+                    },
+                    Height = height,
+                    FeetLine = (farHeight + BiomeFeetLine[i] * groundHeight) / height,
+                    Mirror = true,
+                    Sky = AverageRowColor(farPath, top: true),
+                    Dirt = AverageRowColor(groundPath, top: false),
+                };
+            }
+
+            return biomes;
+        }
+
+        private static Sprite ImportHeroPose(string pose, float pixelsPerUnit)
+        {
+            return ImportSprite(HeroPoseFolder + "Hero_" + pose + ".png", pixelsPerUnit, HeroPivot, TextureWrapMode.Clamp);
+        }
+
         private static Sprite ImportSprite(string path, float pixelsPerUnit, Vector2 pivot, TextureWrapMode wrap)
         {
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
@@ -576,7 +629,7 @@ namespace IdleIdle.EditorTools
         {
             var enemy = new GameObject("Enemy");
             Transform visual = CreateChild("Visual", enemy.transform);
-            SpriteRenderer renderer = AddCharacterSprite(enemy, visual, art, art.Monsters[0], EnemySortingOrder, out SpriteRenderer shadow);
+            SpriteRenderer renderer = AddCharacterSprite(enemy, visual, art, art.MonsterLooks[0].Idle.Frames[0], EnemySortingOrder, out SpriteRenderer shadow);
 
             Transform bar = CreateChild("Health Bar", enemy.transform);
             Transform back = CreateChild("Back", bar);
@@ -599,18 +652,9 @@ namespace IdleIdle.EditorTools
             SetReference(view, "_healthBar", bar);
             SetReference(view, "_healthFill", fillPivot);
 
-            var serialized = new SerializedObject(view);
-            SerializedProperty looks = serialized.FindProperty("_looks");
-            looks.arraySize = MonsterCount;
-            for (int i = 0; i < MonsterCount; i++)
-            {
-                SerializedProperty look = looks.GetArrayElementAtIndex(i);
-                look.FindPropertyRelative("Sprite").objectReferenceValue = art.Monsters[i];
-                look.FindPropertyRelative("Scale").floatValue = MonsterScales[i];
-                look.FindPropertyRelative("HoverHeight").floatValue = MonsterHover[i];
-            }
-
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            // As aparências têm listas de quadros dentro de structs: mais simples gravar o campo direto
+            // (o objeto ainda não é prefab, então o SaveAsPrefabAsset serializa o valor atual).
+            SetPrivateField(view, "_looks", art.MonsterLooks);
 
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(enemy, PrefabFolder + "/Enemy.prefab");
             Object.DestroyImmediate(enemy);
@@ -833,41 +877,31 @@ namespace IdleIdle.EditorTools
             return camera;
         }
 
+        // Cenário: até MaxBackgroundLayers camadas × BackgroundTiles cópias, em sequência no array.
+        // Cada camada tem a sua ordem de desenho, do fundo (céu) para a frente (chão); todas atrás dos bonecos.
         private static ParallaxBackground CreateBackground(ArtSet art, Camera camera)
         {
             var root = new GameObject("Background");
             var background = root.AddComponent<ParallaxBackground>();
 
-            var far = new SpriteRenderer[BackgroundTiles];
-            var ground = new SpriteRenderer[BackgroundTiles];
-            for (int i = 0; i < BackgroundTiles; i++)
+            var tiles = new SpriteRenderer[MaxBackgroundLayers * BackgroundTiles];
+            for (int layer = 0; layer < MaxBackgroundLayers; layer++)
             {
-                far[i] = AddSprite(CreateChild("Far " + i, root.transform).gameObject, art.Biomes[0].Far, FarSortingOrder);
-                ground[i] = AddSprite(CreateChild("Ground " + i, root.transform).gameObject, art.Biomes[0].Ground, GroundSortingOrder);
+                for (int i = 0; i < BackgroundTiles; i++)
+                {
+                    GameObject tile = CreateChild("Layer " + layer + " Tile " + i, root.transform).gameObject;
+                    tiles[layer * BackgroundTiles + i] = AddSprite(tile, null, FirstBackgroundSortingOrder + layer);
+                }
             }
 
             SpriteRenderer dirt = AddSprite(CreateChild("Dirt", root.transform).gameObject, art.Solid, DirtSortingOrder);
             dirt.sprite = art.Solid;
 
-            SetReferenceArray(background, "_farTiles", far);
-            SetReferenceArray(background, "_groundTiles", ground);
+            SetReferenceArray(background, "_tiles", tiles);
+            SetInt(background, "_tilesPerLayer", BackgroundTiles);
             SetReference(background, "_dirtFill", dirt);
             SetReference(background, "_camera", camera);
-
-            var serialized = new SerializedObject(background);
-            SerializedProperty biomes = serialized.FindProperty("_biomes");
-            biomes.arraySize = art.Biomes.Length;
-            for (int i = 0; i < art.Biomes.Length; i++)
-            {
-                SerializedProperty biome = biomes.GetArrayElementAtIndex(i);
-                biome.FindPropertyRelative("Far").objectReferenceValue = art.Biomes[i].Far;
-                biome.FindPropertyRelative("Ground").objectReferenceValue = art.Biomes[i].Ground;
-                biome.FindPropertyRelative("Sky").colorValue = art.Biomes[i].Sky;
-                biome.FindPropertyRelative("Dirt").colorValue = art.Biomes[i].Dirt;
-                biome.FindPropertyRelative("FeetLine").floatValue = art.Biomes[i].FeetLine;
-            }
-
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            SetPrivateField(background, "_biomes", art.Biomes);
             return background;
         }
 
@@ -875,17 +909,24 @@ namespace IdleIdle.EditorTools
         {
             var hero = new GameObject("Hero");
             Transform visual = CreateChild("Visual", hero.transform);
-            SpriteRenderer renderer = AddCharacterSprite(hero, visual, art, art.Archer, HeroSortingOrder, out SpriteRenderer shadow);
+            SpriteRenderer renderer = AddCharacterSprite(hero, visual, art, art.HeroIdle, HeroSortingOrder, out SpriteRenderer shadow);
             var view = hero.AddComponent<HeroView>();
             SetReference(view, "_visual", visual);
             SetReference(view, "_spriteRenderer", renderer);
             SetReference(view, "_shadow", shadow);
 
-            // Ponta da flecha no desenho, em relação aos pés: (97% da largura, 55% da altura) da imagem.
-            Bounds bounds = art.Archer.bounds;
-            var launch = new Vector2(bounds.min.x + bounds.size.x * 0.97f, bounds.min.y + bounds.size.y * 0.55f);
+            // Ponta da flecha em relação aos pés, medida no desenho de disparo.
+            Bounds bounds = art.HeroShoot.bounds;
+            var launch = new Vector2(
+                bounds.min.x + bounds.size.x * HeroArrowLaunchFraction.x,
+                bounds.min.y + bounds.size.y * HeroArrowLaunchFraction.y);
             var serialized = new SerializedObject(view);
             serialized.FindProperty("_arrowLaunchOffset").vector2Value = launch;
+            serialized.FindProperty("_idleSprite").objectReferenceValue = art.HeroIdle;
+            serialized.FindProperty("_runSprite").objectReferenceValue = art.HeroRun;
+            serialized.FindProperty("_shootSprite").objectReferenceValue = art.HeroShoot;
+            serialized.FindProperty("_hitSprite").objectReferenceValue = art.HeroHit;
+            serialized.FindProperty("_downSprite").objectReferenceValue = art.HeroDown;
             serialized.FindProperty("_shadowWidthFactor").floatValue = HeroShadowWidthFactor;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return view;
@@ -1387,6 +1428,20 @@ namespace IdleIdle.EditorTools
             }
 
             serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // Grava um campo privado por reflexão (para structs com listas dentro, que o SerializedObject
+        // deixaria verboso). Só para objetos novos da cena, antes de salvar.
+        private static void SetPrivateField(Object component, string fieldName, object value)
+        {
+            System.Reflection.FieldInfo field = component.GetType().GetField(fieldName, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            if (field == null)
+            {
+                throw new InvalidOperationException(component.GetType().Name + " não tem o campo " + fieldName);
+            }
+
+            field.SetValue(component, value);
+            EditorUtility.SetDirty(component);
         }
 
         private static void SetInt(Object component, string fieldName, int value)

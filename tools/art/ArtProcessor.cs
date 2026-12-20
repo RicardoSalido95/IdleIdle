@@ -40,21 +40,143 @@ namespace IdleIdleArt
 
         public static void Run(string sourceFolder, string artFolder)
         {
-            ProcessArcher(Path.Combine(sourceFolder, "Archer.png"), Path.Combine(artFolder, "Characters"));
+            ProcessHero(Path.Combine(sourceFolder, "Hero"), Path.Combine(artFolder, "Characters"));
             ProcessMonsters(Path.Combine(sourceFolder, "Monsters.png"), Path.Combine(artFolder, "Monsters"));
             ProcessLandscapes(Path.Combine(sourceFolder, "Landscapes.png"), Path.Combine(artFolder, "Backgrounds"));
         }
 
-        // ---------- Arqueiro ----------
+        // ---------- Herói (poses) ----------
 
-        private static void ProcessArcher(string path, string outFolder)
+        // Uma imagem por pose, já com fundo transparente (geradas por IA, ver docs/regras/arte-pedido-gpt.md).
+        private static readonly string[] HeroPoses = { "Idle", "Run", "Shoot", "Hit", "Down" };
+
+        // Poses paradas em pé têm o pivô no meio dos pés (o boneco não "escorrega" ao trocar de pose); as
+        // outras (correndo com um pé no ar, no ar, caído) usam o meio do desenho.
+        private static readonly bool[] HeroPoseStanding = { true, false, true, false, false };
+
+        // Altura da pose parada na imagem final. O herói ocupa ~15% da altura da tela; num celular de
+        // 2400 px isso dá ~360 px, então 512 sobra nitidez sem gastar memória à toa.
+        private const int HeroIdleHeight = 512;
+
+        // Faixa de baixo do desenho (fração da altura) usada para achar o meio dos pés.
+        private const float FeetBandFraction = 0.06f;
+
+        // Só pixels mais opacos que isto formam manchas: a névoa quase invisível que a IA deixa em volta
+        // ligaria os traços de efeito ao boneco.
+        private const int FigureMinAlpha = 48;
+
+        // Todas as poses usam a mesma escala (a da pose parada), para o boneco não mudar de tamanho.
+        private static void ProcessHero(string folder, string outFolder)
         {
-            Image32 image = Image32.Load(path);
-            RemoveWhiteBackground(image);
-            Rectangle box = OpaqueBounds(image, new Rectangle(0, 0, image.Width, image.Height));
             Directory.CreateDirectory(outFolder);
-            image.Crop(Pad(box, image)).Save(Path.Combine(outFolder, "Archer.png"));
-            Console.WriteLine("Archer: " + box);
+            float scale = 0f;
+            for (int i = 0; i < HeroPoses.Length; i++)
+            {
+                Image32 image = Image32.Load(Path.Combine(folder, "Hero_" + HeroPoses[i] + ".png"));
+                KeepMainFigure(image);
+                Rectangle box = OpaqueBounds(image, new Rectangle(0, 0, image.Width, image.Height));
+                if (i == 0)
+                {
+                    scale = (float)HeroIdleHeight / box.Height;
+                }
+
+                int pivotX = HeroPoseStanding[i] ? FeetCenterX(image, box) : box.Left + box.Width / 2;
+
+                // Largura simétrica em volta do pivô: assim o pivô fica em (0,5; 0) da imagem final.
+                int half = Math.Max(pivotX - box.Left, box.Right - pivotX) + CropPadding;
+                var area = Rectangle.FromLTRB(pivotX - half, box.Top - CropPadding, pivotX + half, box.Bottom);
+                Image32 result = image.CropPadded(area).Scale(scale);
+                result.Save(Path.Combine(outFolder, "Hero_" + HeroPoses[i] + ".png"));
+                Console.WriteLine("Hero_" + HeroPoses[i] + ": caixa=" + box + " pivoX=" + pivotX + " saida=" + result.Width + "x" + result.Height);
+            }
+        }
+
+        // Fica só o boneco: a maior mancha e os pedaços cujo centro cai dentro dela (flechas da aljava,
+        // arco solto). Somem os pedaços que tocam a borda da imagem (restos cortados) e os de fora
+        // (traços de velocidade), que o jogo já faz com efeitos próprios.
+        private static void KeepMainFigure(Image32 image)
+        {
+            int[] labels;
+            List<Blob> blobs = LabelBlobs(image, FigureMinAlpha, out labels);
+            if (blobs.Count == 0)
+            {
+                throw new InvalidOperationException("Imagem sem desenho.");
+            }
+
+            Blob main = blobs[0];
+            foreach (Blob blob in blobs)
+            {
+                if (blob.Size > main.Size)
+                {
+                    main = blob;
+                }
+            }
+
+            var keep = new bool[blobs.Count + 1];
+            foreach (Blob blob in blobs)
+            {
+                Rectangle b = blob.Bounds;
+                bool touchesBorder = b.Left == 0 || b.Top == 0 || b.Right == image.Width || b.Bottom == image.Height;
+                keep[blob.Label] = blob == main || (!touchesBorder && main.Bounds.Contains(Center(b)));
+            }
+
+            // Pixels quase transparentes ficaram sem mancha (label 0): fica só a borda suave colada no
+            // boneco, o resto (névoa dos traços removidos) some.
+            int w = image.Width;
+            int h = image.Height;
+            var cleared = new int[labels.Length];
+            for (int p = 0; p < labels.Length; p++)
+            {
+                bool kept = labels[p] != 0 ? keep[labels[p]] : TouchesKept(labels, keep, p, w, h);
+                cleared[p] = kept ? image.Pixels[p] : 0;
+            }
+
+            image.Pixels = cleared;
+        }
+
+        private static bool TouchesKept(int[] labels, bool[] keep, int p, int w, int h)
+        {
+            int x = p % w;
+            int y = p / w;
+            for (int dy = -1; dy <= 1; dy++)
+            {
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    int nx = x + dx;
+                    int ny = y + dy;
+                    if (nx >= 0 && ny >= 0 && nx < w && ny < h)
+                    {
+                        int label = labels[ny * w + nx];
+                        if (label != 0 && keep[label])
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        // Média do X dos pixels opacos na faixa de baixo do desenho (as botas).
+        private static int FeetCenterX(Image32 image, Rectangle box)
+        {
+            int top = box.Bottom - Math.Max(1, (int)(box.Height * FeetBandFraction));
+            long sum = 0;
+            int count = 0;
+            for (int y = top; y < box.Bottom; y++)
+            {
+                for (int x = box.Left; x < box.Right; x++)
+                {
+                    if (Alpha(image.Pixels[y * image.Width + x]) > 128)
+                    {
+                        sum += x;
+                        count++;
+                    }
+                }
+            }
+
+            return count > 0 ? (int)(sum / count) : box.Left + box.Width / 2;
         }
 
         // ---------- Monstros ----------
@@ -75,7 +197,7 @@ namespace IdleIdleArt
             }
 
             int[] labels;
-            List<Blob> blobs = LabelBlobs(image, out labels);
+            List<Blob> blobs = LabelBlobs(image, 1, out labels);
             blobs.Sort((a, b) => b.Size.CompareTo(a.Size));
             int bodyCount = MonsterColumns * MonsterRows;
             if (blobs.Count < bodyCount)
@@ -127,7 +249,7 @@ namespace IdleIdleArt
         }
 
         // Manchas ligadas (8 vizinhos) de pixels visíveis. labels[p] = número da mancha (0 = vazio).
-        private static List<Blob> LabelBlobs(Image32 image, out int[] labels)
+        private static List<Blob> LabelBlobs(Image32 image, int minAlpha, out int[] labels)
         {
             int w = image.Width;
             int h = image.Height;
@@ -136,7 +258,7 @@ namespace IdleIdleArt
             var stack = new Stack<int>();
             for (int start = 0; start < labels.Length; start++)
             {
-                if (labels[start] != 0 || Alpha(image.Pixels[start]) == 0)
+                if (labels[start] != 0 || Alpha(image.Pixels[start]) < minAlpha)
                 {
                     continue;
                 }
@@ -165,7 +287,7 @@ namespace IdleIdleArt
                             }
 
                             int n = ny * w + nx;
-                            if (labels[n] == 0 && Alpha(image.Pixels[n]) > 0)
+                            if (labels[n] == 0 && Alpha(image.Pixels[n]) >= minAlpha)
                             {
                                 labels[n] = blob.Label;
                                 stack.Push(n);
@@ -525,6 +647,80 @@ namespace IdleIdleArt
             }
 
             return result;
+        }
+
+        // Como Crop, mas a área pode passar da imagem: o que fica fora vira transparente.
+        public Image32 CropPadded(Rectangle area)
+        {
+            var result = new Image32 { Width = area.Width, Height = area.Height, Pixels = new int[area.Width * area.Height] };
+            for (int y = 0; y < area.Height; y++)
+            {
+                int sy = area.Top + y;
+                if (sy < 0 || sy >= Height)
+                {
+                    continue;
+                }
+
+                for (int x = 0; x < area.Width; x++)
+                {
+                    int sx = area.Left + x;
+                    if (sx >= 0 && sx < Width)
+                    {
+                        result.Pixels[y * area.Width + x] = Pixels[sy * Width + sx];
+                    }
+                }
+            }
+
+            return result;
+        }
+
+        // Redimensiona com bicúbico de alta qualidade. TileFlipXY evita a borda escura que o GDI+
+        // puxa de fora da imagem ao interpolar os pixels da beirada.
+        public Image32 Scale(float factor)
+        {
+            int width = Math.Max(1, (int)Math.Round(Width * factor));
+            int height = Math.Max(1, (int)Math.Round(Height * factor));
+            using (Bitmap source = ToBitmap())
+            using (var target = new Bitmap(width, height, PixelFormat.Format32bppArgb))
+            {
+                using (Graphics g = Graphics.FromImage(target))
+                using (var attributes = new ImageAttributes())
+                {
+                    g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                    g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+                    g.CompositingMode = System.Drawing.Drawing2D.CompositingMode.SourceCopy;
+                    attributes.SetWrapMode(System.Drawing.Drawing2D.WrapMode.TileFlipXY);
+                    g.DrawImage(source, new Rectangle(0, 0, width, height), 0, 0, Width, Height, GraphicsUnit.Pixel, attributes);
+                }
+
+                return FromBitmap(target);
+            }
+        }
+
+        private Bitmap ToBitmap()
+        {
+            var bitmap = new Bitmap(Width, Height, PixelFormat.Format32bppArgb);
+            BitmapData data = bitmap.LockBits(new Rectangle(0, 0, Width, Height), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+            for (int y = 0; y < Height; y++)
+            {
+                Marshal.Copy(Pixels, y * Width, IntPtr.Add(data.Scan0, y * data.Stride), Width);
+            }
+
+            bitmap.UnlockBits(data);
+            return bitmap;
+        }
+
+        private static Image32 FromBitmap(Bitmap bitmap)
+        {
+            var image = new Image32 { Width = bitmap.Width, Height = bitmap.Height, Pixels = new int[bitmap.Width * bitmap.Height] };
+            BitmapData data = bitmap.LockBits(new Rectangle(0, 0, bitmap.Width, bitmap.Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+            for (int y = 0; y < image.Height; y++)
+            {
+                Marshal.Copy(IntPtr.Add(data.Scan0, y * data.Stride), image.Pixels, y * image.Width, image.Width);
+            }
+
+            bitmap.UnlockBits(data);
+            return image;
         }
 
         public void Save(string path)
