@@ -37,11 +37,24 @@ bioma = piso((fase − 1) / fasesPorBioma) mod quantidadeDeBiomas        fasesPo
 ```
 A troca é imediata ao mudar de fase.
 
+### Clima (partículas de ambiente)
+Partículas que flutuam no ar, na frente do cenário e atrás dos bonecos (ordem de desenho −20), com cor, vento e gravidade de cada bioma:
+
+| Bioma | Partícula | Cor | Vento | Gravidade |
+|---|---|---|---|---|
+| Floresta | vaga-lumes | verde-amarelo | 0,15 | sobe de leve |
+| Campo com castelo | brasas | laranja | 0,3 | sobe |
+| Deserto | areia ao vento | bege, fraca | −1,2 (para a esquerda) | cai de leve |
+| Floresta mágica | faíscas | lilás | 0,1 | sobe |
+
+Uma caixa de 10 × 15 unidades presa à câmera solta ~6 partículas por segundo, que vivem 7 s (no máximo 40 no ar), aparecem e somem devagar (alfa 0 → 1 → 0) e balançam com ruído. Elas ficam no mundo: quando o herói corre, ficam para trás, o que reforça a sensação de movimento. Na troca de bioma as que já estão no ar mudam de cor junto. Com os cenários antigos (3 biomas), usa os três primeiros climas.
+
 ## Onde está no código
 - `Core/Formulas/BiomeFormula.cs` — qual bioma em cada fase (`StageConfig.StagesPerBiome`).
 - `Presentation/SideScrollCamera.cs` — largura fixa, seguir o herói, área livre.
 - `Presentation/ParallaxBackground.cs` — camadas, espelhamento, céu e terra, troca de bioma.
 - `Presentation/WorldPresenter.cs` — troca o bioma quando a fase muda.
+- `Presentation/AmbientParticles.cs` — clima por bioma (um `ParticleSystem` preso à câmera); valores no `TestSceneBuilder` (`AmbientWeathers`).
 - `EditorTools/TestSceneBuilder.cs` — monta as 7 × 4 cópias e escolhe entre os cenários em camadas e os antigos.
 - `EditorTools/ThirdPartyArtImporter.cs` — lê os manifestos dos cenários (camadas, paralaxe, pés, espelhar) e calcula as cores de céu e terra.
 - `tools/art/ThirdPartyArtProcessor.cs` — reduz e corta as camadas e mede a linha dos pés e a emenda.
@@ -53,4 +66,6 @@ A troca é imediata ao mudar de fase.
 - **Tela muito alta** (celular 9:19,5): a largura continua 8; sobra mais céu e terra acima e abaixo.
 - **Janela larga no PC**: o `CameraAspectFitter` limita a área a 9:16 e põe faixas pretas nos lados.
 - **Imagem mais estreita que a tela**: as 4 cópias deixariam buraco; aumentar a quantidade de cópias no `TestSceneBuilder`.
+- **Clima e recentralização**: as partículas no ar andam junto com o mundo (`AmbientParticles.ShiftWorld`).
+- **Mais biomas que climas**: os climas repetem em ciclo.
 - **Bioma com mais de 7 camadas**: as que passarem não aparecem; aumentar `MaxBackgroundLayers`.

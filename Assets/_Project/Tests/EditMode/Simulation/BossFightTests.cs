@@ -49,6 +49,8 @@ namespace IdleIdle.Tests.Simulation
             GameSimulation simulation = Create(1000f, 100000f, TestConfigs.Boss());
             int bossesSpawned = 0;
             simulation.Events.EnemySpawned += data => bossesSpawned += data.IsBoss ? 1 : 0;
+            int bossDeaths = 0;
+            simulation.Events.EnemyDied += data => bossDeaths += data.IsBoss ? 1 : 0;
 
             Assert.That(RunUntil(simulation, () => simulation.World.Stage.IsBossFight), Is.True, "o chefe deveria aparecer");
             Assert.That(simulation.World.Stage.Number, Is.EqualTo(1));
@@ -56,6 +58,7 @@ namespace IdleIdle.Tests.Simulation
 
             Assert.That(RunUntil(simulation, () => simulation.World.Stage.Number == 2), Is.True, "derrotar o chefe avança a fase");
             Assert.That(simulation.World.Lifetime.BossesDefeated, Is.EqualTo(1));
+            Assert.That(bossDeaths, Is.EqualTo(1), "a morte do chefe vem marcada no evento");
         }
 
         [Test]

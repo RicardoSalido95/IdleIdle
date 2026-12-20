@@ -57,6 +57,9 @@ namespace IdleIdle.Presentation
         [SerializeField, Tooltip("Opcional. Explosões e brilhos das habilidades.")]
         private SkillEffectPlayer _skillEffects;
 
+        [SerializeField, Tooltip("Opcional. Partículas de clima por bioma (vaga-lumes, neve, areia).")]
+        private AmbientParticles _ambient;
+
         [SerializeField, Tooltip("Cor do monstro queimando (Flecha de fogo).")]
         private Color _burningTint = new Color(1f, 0.5f, 0.3f);
 
@@ -72,6 +75,7 @@ namespace IdleIdle.Presentation
         private readonly List<EnemyView> _dyingEnemies = new List<EnemyView>(InitialEnemyCapacity);
         private Action<EnemyView> _onEnemyDeathFinished;
         private GameSimulation _simulation;
+        private int _shownLevel;
 
         /// <summary>Liga o presenter a uma simulação e passa a escutar os eventos dela.</summary>
         public void Bind(GameSimulation simulation)
@@ -94,6 +98,8 @@ namespace IdleIdle.Presentation
             events.SkillCast += OnSkillCast;
             events.EnemyShotFired += OnEnemyShotFired;
             events.EnemyShotEnded += OnEnemyShotEnded;
+            events.HeroLevelChanged += OnHeroLevelChanged;
+            _shownLevel = simulation.World.Hero.Level;
 
             // Inimigos que já existiam antes do Bind também ganham boneco.
             EnemyBuffer enemies = simulation.World.Enemies;
@@ -128,6 +134,7 @@ namespace IdleIdle.Presentation
             events.HeroDefeated -= OnHeroDefeated;
             events.EnemyShotFired -= OnEnemyShotFired;
             events.EnemyShotEnded -= OnEnemyShotEnded;
+            events.HeroLevelChanged -= OnHeroLevelChanged;
 
             foreach (EnemyView view in _activeEnemies.Values)
             {
@@ -362,6 +369,19 @@ namespace IdleIdle.Presentation
 
         private void OnHeroDefeated() => _heroView.PlayRespawn();
 
+        // Subiu de nível: brilhos dourados no herói. Só níveis acima do último visto (Renascer volta ao 1
+        // e carregar o save não contam).
+        private void OnHeroLevelChanged(int level)
+        {
+            bool levelUp = level > _shownLevel;
+            _shownLevel = level;
+            if (levelUp && _effects != null)
+            {
+                Vector2 chest = _heroView.ArrowLaunchOffset;
+                _effects.PlayLevelUp(_heroView.Position, _heroView.Position + new Vector3(0f, chest.y, 0f));
+            }
+        }
+
         private void OnHeroHit(HeroHitEvent data)
         {
             _heroView.PlayHit();
@@ -465,6 +485,10 @@ namespace IdleIdle.Presentation
 
             int biome = BiomeFormula.BiomeForStage(stage, _simulation.Config.Stage.StagesPerBiome, _background.BiomeCount);
             _background.SetBiome(biome);
+            if (_ambient != null)
+            {
+                _ambient.SetBiome(biome);
+            }
         }
 
         // Os bonecos vivos e as flechas são reposicionados pelo Render a partir do Core; só a câmera,
@@ -496,6 +520,11 @@ namespace IdleIdle.Presentation
             if (_skillEffects != null)
             {
                 _skillEffects.ShiftWorld(offset);
+            }
+
+            if (_ambient != null)
+            {
+                _ambient.ShiftWorld(offset);
             }
 
             if (_camera != null)

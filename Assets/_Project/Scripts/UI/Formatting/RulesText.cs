@@ -188,7 +188,7 @@ namespace IdleIdle.UI.Formatting
 
         private static void MonsterLine(StringBuilder b, EnemyKind kind, in EnemyKindConfig config)
         {
-            b.Append("• <b>").Append(MonsterName(kind)).Append("</b>");
+            b.Append("• <b>").Append(MonsterNames.Of(kind)).Append("</b>");
             if (config.FirstStage > 1)
             {
                 b.Append(" (a partir da fase ").Append(config.FirstStage).Append(')');
@@ -212,18 +212,6 @@ namespace IdleIdle.UI.Formatting
             }
 
             b.Append(".\n");
-        }
-
-        private static string MonsterName(EnemyKind kind)
-        {
-            switch (kind)
-            {
-                case EnemyKind.Common: return "Orc";
-                case EnemyKind.Tank: return "Ogro (tanque)";
-                case EnemyKind.Fast: return "Goblin (rápido)";
-                case EnemyKind.Ranged: return "Orc lançador (atirador)";
-                default: return "Monstro";
-            }
         }
 
         // "vida ×2.5": só escreve quando o multiplicador muda alguma coisa (zero também vale 1 no Core).

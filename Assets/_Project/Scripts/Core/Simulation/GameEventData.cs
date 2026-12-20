@@ -196,8 +196,9 @@ namespace IdleIdle.Core.Simulation
     public readonly struct EnemyDiedEvent
     {
         /// <summary>Cria o evento.</summary>
-        public EnemyDiedEvent(int enemyId, double goldReward, double experienceReward, float x, float y)
+        public EnemyDiedEvent(int enemyId, double goldReward, double experienceReward, float x, float y, bool isBoss = false)
         {
+            IsBoss = isBoss;
             EnemyId = enemyId;
             GoldReward = goldReward;
             ExperienceReward = experienceReward;
@@ -219,6 +220,9 @@ namespace IdleIdle.Core.Simulation
 
         /// <summary>Posição Y do inimigo no mundo, na hora da morte (os pés).</summary>
         public float Y { get; }
+
+        /// <summary>Se era o chefe da fase (a tela solta mais moedas).</summary>
+        public bool IsBoss { get; }
     }
 
     /// <summary>O herói usou uma habilidade ativa.</summary>

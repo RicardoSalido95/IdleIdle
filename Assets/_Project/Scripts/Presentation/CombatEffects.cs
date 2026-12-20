@@ -5,7 +5,8 @@ namespace IdleIdle.Presentation
     /// <summary>
     /// Efeitos de partícula do combate: faíscas e um clarão em estrela quando a flecha acerta,
     /// clarão maior e dourado no crítico, faíscas vermelhas quando o herói apanha e uma nuvem com
-    /// brilhos dourados quando o monstro morre. Também pede tremidas à câmera.
+    /// brilhos dourados quando o monstro morre e brilhos dourados subindo do herói quando ele sobe de
+    /// nível. Também pede tremidas à câmera.
     /// O <see cref="WorldPresenter"/> chama os métodos a partir dos eventos do Core.
     /// </summary>
     /// <remarks>
@@ -26,6 +27,9 @@ namespace IdleIdle.Presentation
 
         [SerializeField, Tooltip("Nuvem macia da morte do monstro.")]
         private ParticleSystem _puff;
+
+        [SerializeField, Tooltip("Opcional. Brilhos dourados que sobem do herói ao subir de nível.")]
+        private ParticleSystem _rise;
 
         [SerializeField, Tooltip("Câmera que treme no crítico e quando o herói apanha.")]
         private SideScrollCamera _camera;
@@ -66,6 +70,16 @@ namespace IdleIdle.Presentation
         [SerializeField]
         private Color _deathSparkleColor = new Color(1f, 0.85f, 0.3f);
 
+        [Header("Subida de nível")]
+        [SerializeField, Min(0), Tooltip("Brilhos que sobem do herói.")]
+        private int _levelUpRiseCount = 28;
+
+        [SerializeField]
+        private Color _levelUpColor = new Color(1f, 0.85f, 0.35f);
+
+        [SerializeField, Min(0f), Tooltip("Tamanho do clarão no peito do herói, em unidades do mundo.")]
+        private float _levelUpFlashSize = 2.8f;
+
         [Header("Tremida da câmera (0 a 1)")]
         [SerializeField, Range(0f, 1f)]
         private float _criticalShake = 0.35f;
@@ -76,6 +90,7 @@ namespace IdleIdle.Presentation
         private Transform _sparksTransform;
         private Transform _flashTransform;
         private Transform _puffTransform;
+        private Transform _riseTransform;
         private ParticleSystem.Particle[] _shiftBuffer = System.Array.Empty<ParticleSystem.Particle>();
 
         /// <summary>A flecha (ou golpe) do herói acertou um monstro neste ponto.</summary>
@@ -109,6 +124,21 @@ namespace IdleIdle.Presentation
             Emit(_sparks, _sparksTransform, position, _deathSparkleCount, _deathSparkleColor);
         }
 
+        /// <summary>
+        /// O herói subiu de nível: brilhos dourados sobem dos pés dele e um clarão dourado acende no peito.
+        /// </summary>
+        /// <param name="feet">Pés do herói.</param>
+        /// <param name="chest">Peito do herói (onde fica o clarão).</param>
+        public void PlayLevelUp(Vector3 feet, Vector3 chest)
+        {
+            if (_rise != null)
+            {
+                Emit(_rise, _riseTransform, feet, _levelUpRiseCount, _levelUpColor);
+            }
+
+            EmitFlash(chest, _levelUpColor, _levelUpFlashSize);
+        }
+
         /// <summary>Acompanha a recentralização do mundo feita pelo Core: move emissores e partículas no ar.</summary>
         public void ShiftWorld(Vector3 offset)
         {
@@ -117,6 +147,7 @@ namespace IdleIdle.Presentation
             ShiftSystem(_sparks, _sparksTransform, offset);
             ShiftSystem(_flash, _flashTransform, offset);
             ShiftSystem(_puff, _puffTransform, offset);
+            ShiftSystem(_rise, _riseTransform, offset);
         }
 
         private void Awake()
@@ -124,9 +155,11 @@ namespace IdleIdle.Presentation
             _sparksTransform = _sparks != null ? _sparks.transform : transform;
             _flashTransform = _flash != null ? _flash.transform : transform;
             _puffTransform = _puff != null ? _puff.transform : transform;
+            _riseTransform = _rise != null ? _rise.transform : transform;
 
             // Buffer único, do tamanho do maior sistema, criado uma vez para a recentralização.
             int capacity = Mathf.Max(MaxParticles(_sparks), Mathf.Max(MaxParticles(_flash), MaxParticles(_puff)));
+            capacity = Mathf.Max(capacity, MaxParticles(_rise));
             _shiftBuffer = new ParticleSystem.Particle[capacity];
         }
 

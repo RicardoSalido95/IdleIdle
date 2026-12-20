@@ -149,6 +149,26 @@ namespace IdleIdle.EditorTools
         private const float DamageFontSize = 56f;
         private const float DamageOutlineWidth = 0.25f;
 
+        // Subida de nível: brilhos que sobem do herói (ver docs/regras/efeitos-de-combate.md).
+        private const int RiseMaxParticles = 60;
+
+        // Partículas de clima, presas à câmera (ver docs/regras/cenario.md).
+        private const int AmbientMaxParticles = 40;
+        private const float AmbientRate = 6f;
+        private const float AmbientLifetime = 7f;
+        private const int AmbientSortingOrder = -20; // na frente do cenário, atrás dos bonecos
+        private static readonly Vector3 AmbientBoxSize = new Vector3(10f, 15f, 0.1f);
+
+        // Um clima por cenário, na ordem de Biomes.txt: floresta (vaga-lumes), castelo (brasas),
+        // deserto (areia ao vento) e floresta mágica (faíscas lilás). Os cenários antigos usam os três primeiros.
+        private static readonly AmbientParticles.BiomeWeather[] AmbientWeathers =
+        {
+            new AmbientParticles.BiomeWeather { Color = new Color(0.8f, 1f, 0.45f, 0.7f), Gravity = -0.02f, Wind = 0.15f, Size = 0.13f },
+            new AmbientParticles.BiomeWeather { Color = new Color(1f, 0.55f, 0.2f, 0.75f), Gravity = -0.05f, Wind = 0.3f, Size = 0.1f },
+            new AmbientParticles.BiomeWeather { Color = new Color(1f, 0.85f, 0.55f, 0.45f), Gravity = 0.02f, Wind = -1.2f, Size = 0.08f },
+            new AmbientParticles.BiomeWeather { Color = new Color(0.85f, 0.5f, 1f, 0.75f), Gravity = -0.04f, Wind = 0.1f, Size = 0.12f },
+        };
+
         // ---------- Cena ----------
         private const float CameraDepth = -10f;
         private const float CanvasPlaneDistance = 5f;
@@ -208,6 +228,18 @@ namespace IdleIdle.EditorTools
         private static readonly Vector2 SpeedButtonSize = new Vector2(140f, 84f);
         private static readonly Color StripBackColor = new Color(0f, 0f, 0f, 0.5f);
         private static readonly Color ChallengeButtonColor = new Color(0.9f, 0.3f, 0.2f);
+
+        // Anúncio no meio do campo ("Fase 12", "CHEFE!"), acima da luta.
+        private const float BannerTitleFontSize = 110f;
+        private const float BannerSubtitleFontSize = 44f;
+        private const float BannerOutlineWidth = 0.25f;
+        private const float BannerHeight = 260f;
+        private const float BannerCenterY = 0.68f; // fração da altura da tela, de baixo
+        private static readonly Color BannerSubtitleColor = new Color(1f, 1f, 1f, 0.95f);
+
+        // Moedas que voam até o ouro.
+        private const int CoinTextureSize = 48;
+        private const float CoinSize = 44f;
 
         // Aviso de conquista, abaixo da faixa.
         private const float ToastHeight = 84f;
@@ -411,6 +443,7 @@ namespace IdleIdle.EditorTools
             public Material StarEffect;
             public Material PuffEffect;
             public Material TrailEffect;
+            public Sprite Coin;
             public FrameClip[] SkillEffects;
             public Sprite[] SkillIcons;
         }
@@ -461,6 +494,7 @@ namespace IdleIdle.EditorTools
             art.StarEffect = CreateEffectMaterial("StarEffect.mat", AdditiveParticleShader, star.texture);
             art.PuffEffect = CreateEffectMaterial("PuffEffect.mat", AlphaParticleShader, spark.texture);
             art.TrailEffect = CreateEffectMaterial("TrailEffect.mat", AdditiveParticleShader, art.Solid.texture);
+            art.Coin = CreateGeneratedSprite("Coin", CoinTextureSize, CoinTextureSize, CoinTextureSize, new Vector2(0.5f, 0.5f), CoinPixel);
             ImportSkillArt(art);
         }
 
@@ -485,6 +519,26 @@ namespace IdleIdle.EditorTools
             {
                 throw new InvalidOperationException("SkillIcons.png deveria ter um ícone por habilidade");
             }
+        }
+
+        // Moeda de ouro: disco com aro mais escuro, brilho no alto à esquerda e borda suave de 1 pixel.
+        private static Color CoinPixel(int x, int y)
+        {
+            float r = CenteredRadius(x, y, CoinTextureSize);
+            float edge = 1f / (CoinTextureSize * 0.5f);
+            float alpha = Mathf.Clamp01((1f - r) / edge);
+            Color rim = new Color(0.78f, 0.5f, 0.1f);
+            Color face = new Color(1f, 0.8f, 0.25f);
+            Color color = r > 0.78f ? rim : face;
+
+            // Brilho: mais claro perto de (−0,35; 0,35), em coordenadas de −1 a 1.
+            float half = CoinTextureSize * 0.5f;
+            float dx = (x + 0.5f - half) / half + 0.35f;
+            float dy = (y + 0.5f - half) / half - 0.35f;
+            float shine = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy) * 2.5f);
+            color = Color.Lerp(color, Color.white, shine * 0.7f);
+            color.a = alpha;
+            return color;
         }
 
         // Ponto de luz redondo e macio: alfa = (1 − r)², com r = distância ao centro (0 a 1).
@@ -834,6 +888,7 @@ namespace IdleIdle.EditorTools
             SetReference(effects, "_sparks", CreateSparks(root, art));
             SetReference(effects, "_flash", CreateFlash(root, art));
             SetReference(effects, "_puff", CreatePuff(root, art));
+            SetReference(effects, "_rise", CreateRise(root, art));
             SetReference(effects, "_camera", camera);
             return effects;
         }
@@ -923,6 +978,81 @@ namespace IdleIdle.EditorTools
             return system;
         }
 
+        // Brilhos da subida de nível: estrelinhas que nascem num anel em volta dos pés e sobem
+        // desacelerando, como uma coluna de luz dourada (a cor vem de quem emite).
+        private static ParticleSystem CreateRise(Transform parent, ArtSet art)
+        {
+            ParticleSystem system = CreateEffectSystem("Level Up Rise", parent, art.StarEffect, RiseMaxParticles);
+            ParticleSystem.MainModule main = system.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.7f, 1.1f);
+            main.startSpeed = 0f;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.18f, 0.32f);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            main.gravityModifier = -0.35f; // gravidade invertida: sobe cada vez mais rápido
+
+            ParticleSystem.ShapeModule shape = system.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(1.1f, 0.3f, 0.1f);
+
+            SetFadeAndShrink(system, 1f, 0.3f);
+            return system;
+        }
+
+        // Partículas de clima: caixa do tamanho da tela presa à câmera, emissão contínua e lenta,
+        // simuladas no mundo. Cor, vento e gravidade vêm do bioma (AmbientParticles.SetBiome).
+        private static AmbientParticles CreateAmbient(Camera camera, ArtSet art)
+        {
+            Transform child = CreateChild("Ambient Particles", camera.transform);
+            child.localPosition = new Vector3(0f, 0f, -CameraDepth); // no plano z = 0, com o mundo
+            var system = child.gameObject.AddComponent<ParticleSystem>();
+            system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            ParticleSystem.MainModule main = system.main;
+            main.loop = true;
+            main.playOnAwake = true;
+            main.prewarm = true; // já começa com o ar cheio, sem esperar as primeiras partículas
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = AmbientMaxParticles;
+            main.startLifetime = AmbientLifetime;
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0f, 0.25f);
+
+            ParticleSystem.EmissionModule emission = system.emission;
+            emission.rateOverTime = AmbientRate;
+
+            ParticleSystem.ShapeModule shape = system.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = AmbientBoxSize;
+
+            // Piscam devagar: aparecem, brilham e somem (alfa 0 → 1 → 0 na vida).
+            ParticleSystem.ColorOverLifetimeModule color = system.colorOverLifetime;
+            color.enabled = true;
+            var gradient = new Gradient();
+            gradient.SetKeys(
+                new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.25f), new GradientAlphaKey(1f, 0.7f), new GradientAlphaKey(0f, 1f) });
+            color.color = new ParticleSystem.MinMaxGradient(gradient);
+
+            // Balanço leve de um lado para o outro, como poeira no ar.
+            ParticleSystem.NoiseModule noise = system.noise;
+            noise.enabled = true;
+            noise.strength = 0.35f;
+            noise.frequency = 0.3f;
+            noise.scrollSpeed = 0.2f;
+
+            var renderer = child.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = art.SparkEffect;
+            renderer.sortingOrder = AmbientSortingOrder;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+
+            var ambient = child.gameObject.AddComponent<AmbientParticles>();
+            SetReference(ambient, "_system", system);
+            SetPrivateField(ambient, "_weathers", AmbientWeathers);
+            return ambient;
+        }
+
         // Alfa cai de 1 a 0 durante a vida; o tamanho vai de startScale a endScale.
         private static void SetFadeAndShrink(ParticleSystem system, float startScale, float endScale)
         {
@@ -994,6 +1124,8 @@ namespace IdleIdle.EditorTools
                 hud.OfflinePanel, // a janela dele não tem botão de abrir (abre sozinha): fica fora da checagem
                 hud.ExperienceBar,
                 hud.ExperienceFlyout,
+                hud.GoldFlyout,
+                hud.Announcements,
                 hud.TopProbe,
                 hud.BottomProbe,
                 sideScroll,
@@ -1125,6 +1257,7 @@ namespace IdleIdle.EditorTools
             SetReference(presenter, "_background", background);
             SetReference(presenter, "_effects", CreateCombatEffects(world.transform, art, camera));
             SetReference(presenter, "_skillEffects", CreateSkillEffects(world.transform, art));
+            SetReference(presenter, "_ambient", CreateAmbient(camera.GetComponent<Camera>(), art));
             return presenter;
         }
 
@@ -1148,6 +1281,8 @@ namespace IdleIdle.EditorTools
             public ViewportInsetProbe BottomProbe;
             public ExperienceBar ExperienceBar;
             public ExperienceFlyout ExperienceFlyout;
+            public GoldFlyout GoldFlyout;
+            public AnnouncementBanner Announcements;
             public DamageNumbers DamageNumbers;
             public RulesPanel RulesPanel;
             public StageStatusBar StatusBar;
@@ -1189,10 +1324,12 @@ namespace IdleIdle.EditorTools
             hud.AttributePanel = CreateAttributePanel(safeArea, camera, art, out hud.BottomProbe, out hud.SkillBar);
             hud.StatusBar = CreateStageStatusBar(safeArea, art, out Button achievementsButton, out Button rebirthButton, out hud.SpeedButton);
             hud.Toast = CreateAchievementToast(safeArea, art);
+            hud.Announcements = CreateAnnouncementBanner(safeArea, art);
 
             // Por último: os números de XP voam por cima da barra do topo e da aba.
             ExperienceFlyout flyout = CreateExperienceFlyout(safeArea, canvas, camera, art.Font, experienceBar);
             SetReference(experienceBar, "_flyout", flyout);
+            hud.GoldFlyout = CreateGoldFlyout(safeArea, canvas, camera, art, gold);
 
             // Por cima de tudo: as janelas ("Como jogar" pelo ⓘ, conquistas, Renascer, "Bem-vindo de volta").
             hud.RulesPanel = CreateRulesPanel(canvasObject.transform, camera, art, infoButton);
@@ -1208,6 +1345,9 @@ namespace IdleIdle.EditorTools
             SetReference(hud.Presenter, "_experienceBar", experienceBar);
             SetReference(hud.Presenter, "_experienceFlyout", flyout);
             SetReference(hud.Presenter, "_damageNumbers", hud.DamageNumbers);
+            SetReference(hud.Presenter, "_goldFlyout", hud.GoldFlyout);
+            SetReference(hud.Presenter, "_announcements", hud.Announcements);
+            SetReference(hud.Presenter, "_levelPunch", level.gameObject.AddComponent<UiPunch>());
             hud.ExperienceBar = experienceBar;
             hud.ExperienceFlyout = flyout;
             return hud;
@@ -1274,6 +1414,61 @@ namespace IdleIdle.EditorTools
             SetReference(flyout, "_bar", bar);
             SetReference(flyout, "_template", template);
             return flyout;
+        }
+
+        // Camada das moedas que voam do monstro ao ouro (não recebe toque). O texto do ouro ganha o pulo.
+        private static GoldFlyout CreateGoldFlyout(RectTransform safeArea, Canvas canvas, Camera camera, ArtSet art, TMP_Text gold)
+        {
+            RectTransform layer = CreateRect("Gold Flyout", safeArea, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            layer.gameObject.AddComponent<Canvas>(); // Canvas próprio: as moedas em voo não refazem a HUD toda
+            RectTransform coinRect = CreateRect("Coin", layer, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(CoinSize, CoinSize));
+            var coin = coinRect.gameObject.AddComponent<Image>();
+            coin.sprite = art.Coin;
+            coin.raycastTarget = false;
+
+            // O ouro fica alinhado à esquerda: o alvo é um ponto no começo do texto, não o centro da caixa.
+            RectTransform target = CreateRect("Coin Target", gold.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(LargeFontSize, 0f), new Vector2(LargeFontSize, LargeFontSize));
+
+            var flyout = layer.gameObject.AddComponent<GoldFlyout>();
+            SetReference(flyout, "_worldCamera", camera);
+            SetReference(flyout, "_canvas", canvas);
+            SetReference(flyout, "_target", target);
+            SetReference(flyout, "_targetPunch", gold.gameObject.AddComponent<UiPunch>());
+            SetReference(flyout, "_template", coin);
+            return flyout;
+        }
+
+        // Anúncio grande ("Fase 12" e o subtítulo) no meio do campo de batalha, sem fundo e com contorno
+        // preto para ler sobre qualquer cenário. Começa invisível; não recebe toque.
+        private static AnnouncementBanner CreateAnnouncementBanner(RectTransform safeArea, ArtSet art)
+        {
+            Vector2 anchor = new Vector2(0.5f, BannerCenterY);
+            RectTransform rect = CreateRect("Announcement", safeArea, new Vector2(0f, BannerCenterY), new Vector2(1f, BannerCenterY), anchor, Vector2.zero, new Vector2(0f, BannerHeight));
+            rect.gameObject.AddComponent<Canvas>(); // Canvas próprio: a animação não refaz a HUD toda
+            var group = rect.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0f;
+            group.blocksRaycasts = false;
+            group.interactable = false;
+
+            RectTransform content = CreateRect("Content", rect, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            TMP_Text title = CreateText("Title", content, art.Font, new Vector2(0.5f, 0.5f), new Vector2(0f, BannerSubtitleFontSize * 0.6f), BannerTitleFontSize, TextAlignmentOptions.Center);
+            title.rectTransform.sizeDelta = new Vector2(ReferenceResolution.x, BannerTitleFontSize * 1.4f);
+            title.outlineWidth = BannerOutlineWidth;
+            title.outlineColor = Color.black;
+            title.fontStyle = FontStyles.Bold;
+
+            TMP_Text subtitle = CreateText("Subtitle", content, art.Font, new Vector2(0.5f, 0.5f), new Vector2(0f, -BannerTitleFontSize * 0.55f), BannerSubtitleFontSize, TextAlignmentOptions.Center);
+            subtitle.rectTransform.sizeDelta = new Vector2(ReferenceResolution.x - HudMargin * 2f, BannerSubtitleFontSize * 1.5f);
+            subtitle.color = BannerSubtitleColor;
+            subtitle.outlineWidth = BannerOutlineWidth;
+            subtitle.outlineColor = Color.black;
+
+            var banner = rect.gameObject.AddComponent<AnnouncementBanner>();
+            SetReference(banner, "_group", group);
+            SetReference(banner, "_content", content);
+            SetReference(banner, "_title", title);
+            SetReference(banner, "_subtitle", subtitle);
+            return banner;
         }
 
         // Barra do topo, escura e translúcida, para o texto ler bem sobre o céu.

@@ -108,7 +108,7 @@ Como o Core conversa com o resto:
 | Força dos monstros nas primeiras fases | Asset `GameBalance` (`EarlyStagesEnd`, `EarlyStageWeakness`) + `Core/Formulas/EnemyScalingFormula.EarlyStageFactor` + [docs/regras/inimigos.md](docs/regras/inimigos.md) |
 | Tela Bem-vindo de volta | `UI/OfflinePanel` + `Core/Offline/OfflineReport` + [docs/regras/ganho-offline.md](docs/regras/ganho-offline.md) |
 | A ordem das coisas em cada tick | `Core/Simulation/GameSimulation.Tick` |
-| Aparência, animação, efeitos | `Presentation/` (prefabs em `Assets/_Project/Prefabs`, gerados pelo `TestSceneBuilder`); volume "3D" dos bonecos em `Shaders/Character3D.shader`; faíscas, clarões, rastro e tremida em `Presentation/CombatEffects` ([docs/regras/efeitos-de-combate.md](docs/regras/efeitos-de-combate.md)) |
+| Aparência, animação, efeitos | `Presentation/` (prefabs em `Assets/_Project/Prefabs`, gerados pelo `TestSceneBuilder`); volume "3D" dos bonecos em `Shaders/Character3D.shader`; faíscas, clarões, rastro, subida de nível e tremida em `Presentation/CombatEffects`; clima por bioma em `Presentation/AmbientParticles`; moedas, anúncios de fase/chefe e pulo dos números em `UI/GoldFlyout`, `UI/AnnouncementBanner` e `UI/UiPunch` ([docs/regras/efeitos-de-combate.md](docs/regras/efeitos-de-combate.md)) |
 | Tela "Como jogar" (ícone ⓘ) | `UI/RulesPanel` + `UI/Formatting/RulesText` (texto gerado do balanceamento) + [docs/regras/tela-de-regras.md](docs/regras/tela-de-regras.md) |
 | Textos, botões, telas, aba de atributos, barra de XP, números "+X XP" e números de dano | `UI/` |
 | O que vai no save | `Core/Simulation/GameSnapshot` + `Save/SaveData` + `Save/SaveMapper` |

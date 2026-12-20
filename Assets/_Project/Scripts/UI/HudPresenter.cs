@@ -43,11 +43,21 @@ namespace IdleIdle.UI
         [SerializeField, Tooltip("Opcional. Números de dano que saltam de quem apanhou.")]
         private DamageNumbers _damageNumbers;
 
+        [SerializeField, Tooltip("Opcional. Moedas que voam do monstro até o ouro.")]
+        private GoldFlyout _goldFlyout;
+
+        [SerializeField, Tooltip("Opcional. Anúncio de fase nova, monstro novo e chefe no meio da tela.")]
+        private AnnouncementBanner _announcements;
+
+        [SerializeField, Tooltip("Opcional. Pulo do texto do nível quando o herói sobe.")]
+        private UiPunch _levelPunch;
+
         // Um buffer reaproveitado para todos os textos: SetText(StringBuilder) copia o conteúdo.
         private readonly StringBuilder _textBuffer = new StringBuilder(TextBufferCapacity);
 
         // Vida mostrada agora (inteiro arredondado para cima), para a cura só reescrever quando muda.
         private long _shownHealth = -1;
+        private int _shownLevel;
         private GameSimulation _simulation;
 
         /// <summary>Liga a HUD a uma simulação e mostra os valores atuais.</summary>
@@ -75,6 +85,16 @@ namespace IdleIdle.UI
                 _damageNumbers.Bind(simulation);
             }
 
+            if (_goldFlyout != null)
+            {
+                _goldFlyout.Bind(simulation);
+            }
+
+            if (_announcements != null)
+            {
+                _announcements.Bind(simulation);
+            }
+
             if (_experienceBar != null)
             {
                 _experienceBar.Bind(simulation);
@@ -82,6 +102,7 @@ namespace IdleIdle.UI
 
             OnGoldChanged(simulation.World.Wallet.Gold);
             OnStageChanged(simulation.World.Stage.Number);
+            _shownLevel = simulation.World.Hero.Level; // o nível atual não pula, só os próximos
             OnHeroLevelChanged(simulation.World.Hero.Level);
         }
 
@@ -110,6 +131,16 @@ namespace IdleIdle.UI
             if (_damageNumbers != null)
             {
                 _damageNumbers.Unbind();
+            }
+
+            if (_goldFlyout != null)
+            {
+                _goldFlyout.Unbind();
+            }
+
+            if (_announcements != null)
+            {
+                _announcements.Unbind();
             }
 
             if (_experienceBar != null)
@@ -144,6 +175,12 @@ namespace IdleIdle.UI
             _textBuffer.Clear().Append(LevelPrefix);
             NumberFormatter.AppendInteger(_textBuffer, level);
             _heroLevelText.SetText(_textBuffer);
+            if (level > _shownLevel && _levelPunch != null)
+            {
+                _levelPunch.Punch();
+            }
+
+            _shownLevel = level;
             RefreshHeroHealth(); // subir de nível aumenta a vida máxima
         }
 

@@ -65,7 +65,7 @@ namespace IdleIdle.Core.Combat
 
                 _world.Wallet.Add(gold);
                 // Morte antes do XP: a tela solta o "+X XP" do monstro e depois a barra (e o nível) mudam.
-                _events.RaiseEnemyDied(new EnemyDiedEvent(enemyId, gold, experience, x, y));
+                _events.RaiseEnemyDied(new EnemyDiedEvent(enemyId, gold, experience, x, y, isBoss));
                 _progression.AddExperience(experience);
                 _world.Lifetime.AddMonsters(1d);
 
