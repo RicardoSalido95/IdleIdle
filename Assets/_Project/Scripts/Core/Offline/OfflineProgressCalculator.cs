@@ -1,3 +1,4 @@
+using IdleIdle.Core.Common;
 using IdleIdle.Core.Config;
 using IdleIdle.Core.Formulas;
 using IdleIdle.Core.Simulation;
@@ -44,10 +45,14 @@ namespace IdleIdle.Core.Offline
             CombatStats enemy = EnemyScalingFormula.StatsForStage(config.Enemy, stage);
             float heroDamagePerSecond = DamageFormula.ExpectedDamagePerSecond(world.Hero.Stats, enemy.Defense);
 
-            double kills = OfflineFormula.CalculateKills(elapsedSeconds, offline.MaxOfflineSeconds, heroDamagePerSecond, enemy.MaxHealth);
+            // Monstro "médio" da fase: a mistura de tipos liberados muda a vida e a recompensa médias.
+            EnemyKindFormula.AverageMultipliers(config.EnemyVariety.Kinds, stage, out double healthFactor, out double rewardFactor);
+            double averageHealth = enemy.MaxHealth * healthFactor;
+
+            double kills = OfflineFormula.CalculateKills(elapsedSeconds, offline.MaxOfflineSeconds, heroDamagePerSecond, averageHealth);
             double goldMultiplier = world.BonusMultiplier * AttributeFormula.GoldMultiplier(world.Hero.Attributes, config.Attributes);
-            double goldPerKill = BonusFormula.ApplyToGold(EnemyScalingFormula.GoldForStage(config.Enemy, stage), goldMultiplier);
-            double experiencePerKill = EnemyScalingFormula.ExperienceForStage(config.Enemy, stage);
+            double goldPerKill = SaturatingMath.Finite(BonusFormula.ApplyToGold(EnemyScalingFormula.GoldForStage(config.Enemy, stage), goldMultiplier) * rewardFactor);
+            double experiencePerKill = SaturatingMath.Finite(EnemyScalingFormula.ExperienceForStage(config.Enemy, stage) * rewardFactor);
 
             return new Estimate(
                 OfflineFormula.EffectiveSeconds(elapsedSeconds, offline.MaxOfflineSeconds),

@@ -70,11 +70,11 @@ Como o Core conversa com o resto:
 |---|---|
 | `Simulation/` | `GameSimulation` (ponto de entrada e ordem do tick), `GameWorld` (estado), `GameEvents`, `FixedTickRunner` (tick fixo), `GameSnapshot` (o que é salvo) |
 | `Movement/` | `MovementSystem`: herói corre para a direita até ter um monstro no alcance, inimigos andam até o herói; `WorldRecenterSystem`: traz o mundo de volta à origem em corridas longas |
-| `Combat/` | `CombatSystem` (recarga, alvo, alcance, disparo), `ProjectileSystem` + `ProjectileState` + `ProjectileBuffer` (flechas em voo), `DeathSystem` (recompensa, remoção, derrota do herói), `CombatRules` |
-| `Enemies/` | `EnemyState`, `EnemyBuffer` (array fixo), `EnemySpawnSystem` (nascimento à frente do herói, tipo sorteado), `EnemyQueries` (mais próximo, alvo válido, por id) |
+| `Combat/` | `CombatSystem` (recarga, alvo, alcance, disparo), `ProjectileSystem` + `ProjectileState` + `ProjectileBuffer` (flechas em voo), `EnemyShotSystem` + `EnemyShotState` (projéteis dos monstros atiradores), `DeathSystem` (recompensa, remoção, derrota do herói), `CombatRules` |
+| `Enemies/` | `EnemyState`, `EnemyBuffer` (array fixo), `EnemyKind` (comum, tanque, rápido, atirador), `EnemySpawnSystem` (nascimento à frente do herói, tipo sorteado pela fase), `EnemyQueries` (mais próximo, alvo válido, por id) |
 | `Hero/` | `HeroState`, `HeroProgression` (XP e nível, compra de pontos de atributo com ouro) |
 | `Attributes/` | `HeroAttribute` (Força, Vida, Defesa, Velocidade), `AttributePoints` (pontos comprados), `AttributeSpendAmounts` |
-| `Formulas/` | **Todos os cálculos**, como funções puras: dano, escala dos inimigos, XP e nível do herói, atributos e preço dos atributos, roubo de vida, ouro da Ganância, bioma por fase, ganho offline, chefe, Almas e bônus permanente, habilidades |
+| `Formulas/` | **Todos os cálculos**, como funções puras: dano, escala dos inimigos, XP e nível do herói, atributos e preço dos atributos, roubo de vida, ouro da Ganância, tipos de monstro, bioma por fase, ganho offline, chefe, Almas e bônus permanente, habilidades |
 | `Economy/` | `Wallet` (ouro) |
 | `Progression/` | `StageProgress` (fase atual, abates, chefe e modo treino), `BossSystem` (tempo do chefe) |
 | `Prestige/` | `PrestigeState` (Almas e quantas vezes renasceu) |
@@ -83,7 +83,7 @@ Como o Core conversa com o resto:
 | `Offline/` | `OfflineProgressCalculator` (junta o estado atual e aplica a fórmula offline), `OfflineReport` (o que a tela Bem-vindo de volta mostra), `RealTimeGapDetector` (detecta tempo parado: celular em segundo plano, PC suspenso) |
 | `Config/` | Structs de balanceamento que o Core recebe (preenchidos pelo `GameBalance`) |
 | `Stats/` | `CombatStats` (vida, ataque, velocidade, alcance, defesa, crítico) |
-| `Common/` | `DeterministicRandom` (sorteio reproduzível) |
+| `Common/` | `DeterministicRandom` (sorteio reproduzível), `SaturatingMath`, `FixedBuffer` (lista de tamanho fixo de structs) |
 
 ### Onde fica cada coisa
 
@@ -99,6 +99,7 @@ Como o Core conversa com o resto:
 | Arte (recorte, importação, trocar por 3D, boneco com ossos) | `tools/art/` + `EditorTools/TestSceneBuilder` + `EditorTools/CharacterAnimatorBuilder` + [docs/regras/arte.md](docs/regras/arte.md), [docs/fluxos/boneco-com-ossos.md](docs/fluxos/boneco-com-ossos.md) e o pedido para IA [docs/regras/arte-pedido-gpt.md](docs/regras/arte-pedido-gpt.md) |
 | O que acontece quando alguém morre | `Core/Combat/DeathSystem` |
 | Como os inimigos nascem | `Core/Enemies/EnemySpawnSystem` |
+| Tipos de monstro (tanque, rápido, atirador: força, fase em que aparecem, projétil) | Asset `GameBalance` (`_enemyVariety`) + `Core/Formulas/EnemyKindFormula` + `Core/Combat/EnemyShotSystem` + [docs/regras/inimigos.md](docs/regras/inimigos.md) |
 | Chefe da fase, tempo e modo treino | `Core/Progression/StageProgress` + `BossSystem` + `Core/Formulas/BossFormula` + [docs/regras/chefes.md](docs/regras/chefes.md) |
 | Renascer e Almas | `Core/Simulation/GameSimulation.TryRebirth` + `Core/Formulas/PrestigeFormula` + `UI/RebirthPanel` + [docs/regras/renascer.md](docs/regras/renascer.md) |
 | Conquistas (lista, metas, bônus) | Asset `GameBalance` + `Core/Achievements/` + `UI/AchievementsPanel` + [docs/regras/conquistas.md](docs/regras/conquistas.md) |
@@ -155,7 +156,7 @@ Assets/_Project/
 
 ## Rodar a cena
 
-A cena `Game.unity` é jogável com a arte enviada: o **arqueiro** corre para a direita, o cenário (campo, montanhas, deserto, trocando a cada 5 fases) rola com paralaxe, e 6 tipos de **monstro** aparecem aleatoriamente à frente. Os bonecos têm animação com volume "3D" feita por código (luz de borda, sombra no chão, giro em Y, achatar e esticar). O arqueiro para e atira flechas com o tranco da corda; os monstros dão o bote, piscam e tremem ao serem atingidos, mostram barra de vida, pulam girando ao morrer e dão ouro e XP; um número "+X XP" voa do monstro até a **barra de XP** no topo, que enche e sobe o nível sozinha; a fase avança a cada 10 abates. Embaixo, a aba **Atributos** (toque ou clique no título) abre até a metade da tela com oito atributos comprados com ouro (Força, Vida, Defesa, Velocidade de ataque, Precisão, Golpe fatal, Roubo de vida e Ganância), numa lista que rola, e a escolha de quantos pontos cada botão compra (+1, +10, +100 ou Máx). A câmera sobe quando a aba abre, para a batalha nunca ficar coberta.
+A cena `Game.unity` é jogável com a arte enviada: o **arqueiro** corre para a direita, o cenário (campo, montanhas, deserto, trocando a cada 5 fases) rola com paralaxe, e 4 tipos de **monstro** aparecem à frente (Orc comum, Ogro tanque, Goblin rápido e Orc lançador, que arremessa projéteis de longe), liberados conforme a fase avança. Os bonecos têm animação com volume "3D" feita por código (luz de borda, sombra no chão, giro em Y, achatar e esticar). O arqueiro para e atira flechas com o tranco da corda; os monstros dão o bote, piscam e tremem ao serem atingidos, mostram barra de vida, pulam girando ao morrer e dão ouro e XP; um número "+X XP" voa do monstro até a **barra de XP** no topo, que enche e sobe o nível sozinha; a fase avança a cada 10 abates. Embaixo, a aba **Atributos** (toque ou clique no título) abre até a metade da tela com oito atributos comprados com ouro (Força, Vida, Defesa, Velocidade de ataque, Precisão, Golpe fatal, Roubo de vida e Ganância), numa lista que rola, e a escolha de quantos pontos cada botão compra (+1, +10, +100 ou Máx). A câmera sobe quando a aba abre, para a batalha nunca ficar coberta.
 
 **No editor (Play):** abra `Assets/_Project/Scenes/Game.unity` e aperte **Play**. Para ver como no celular ou no PC, escolha no Game view uma resolução retrato (1080×2340 ou 540×960).
 
@@ -217,7 +218,7 @@ docs/
 | [Renascer](docs/regras/renascer.md) | | [Atributos de crítico, roubo e ganância](docs/decisoes/2026-12-20-atributos-de-critico-roubo-e-ganancia.md) | |
 | [Conquistas](docs/regras/conquistas.md) | | [Habilidades ativas](docs/decisoes/2026-12-20-habilidades-ativas.md) | |
 | [Habilidades](docs/regras/habilidades.md) | | [Velocidade e começo mais leve](docs/decisoes/2026-12-20-velocidade-e-comeco-mais-leve.md) | |
-| [Velocidade do jogo](docs/regras/velocidade-do-jogo.md) | | | |
+| [Velocidade do jogo](docs/regras/velocidade-do-jogo.md) | | [Monstros com comportamento](docs/decisoes/2026-12-20-monstros-com-comportamento.md) | |
 | [Arte](docs/regras/arte.md), [Pedido de arte para IA](docs/regras/arte-pedido-gpt.md), [Monstros e cenário animados](docs/regras/arte-pedido-monstros-cenario.md), [Arte de terceiros](docs/regras/arte-de-terceiros.md) | | | |
 | [Efeitos de combate](docs/regras/efeitos-de-combate.md) | | | |
 | [Números grandes e estresse](docs/regras/numeros-grandes.md) | | | |

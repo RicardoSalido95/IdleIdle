@@ -20,7 +20,8 @@ namespace IdleIdle.Core.Config
             BossConfig boss,
             PrestigeConfig prestige,
             AchievementConfig achievements,
-            SkillConfig skills = default)
+            SkillConfig skills = default,
+            EnemyVarietyConfig enemyVariety = default)
         {
             Simulation = simulation;
             Hero = hero;
@@ -32,6 +33,7 @@ namespace IdleIdle.Core.Config
             Prestige = prestige;
             Achievements = achievements;
             Skills = skills;
+            EnemyVariety = enemyVariety;
         }
 
         /// <summary>Chefes de fase.</summary>
@@ -60,6 +62,12 @@ namespace IdleIdle.Core.Config
 
         /// <summary>Pontos de atributo.</summary>
         public AttributeConfig Attributes { get; }
+
+        /// <summary>
+        /// Tipos de monstro com comportamento próprio (tanque, rápido, atirador). Padrão: nenhum, e o
+        /// tipo só muda a aparência.
+        /// </summary>
+        public EnemyVarietyConfig EnemyVariety { get; }
 
         /// <summary>Habilidades ativas (liberação, recarga e força). Padrão: todas desligadas.</summary>
         public SkillConfig Skills { get; }

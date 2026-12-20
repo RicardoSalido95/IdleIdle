@@ -1,5 +1,6 @@
 using IdleIdle.Core.Achievements;
 using IdleIdle.Core.Combat;
+using IdleIdle.Core.Common;
 using IdleIdle.Core.Config;
 using IdleIdle.Core.Economy;
 using IdleIdle.Core.Enemies;
@@ -24,12 +25,19 @@ namespace IdleIdle.Core.Simulation
         /// </summary>
         public const int ProjectileCapacity = 64;
 
+        /// <summary>
+        /// Máximo de projéteis de monstro no ar ao mesmo tempo. Não é balanceamento: só o tamanho fixo do
+        /// buffer. Se lotar, o golpe do atirador vira instantâneo.
+        /// </summary>
+        public const int EnemyShotCapacity = 32;
+
         /// <summary>Cria o mundo vazio, com os buffers já no tamanho máximo.</summary>
         public GameWorld(GameConfig config, GameEvents events)
         {
             Hero = new HeroState();
             Enemies = new EnemyBuffer(config.Stage.MaxAliveEnemies);
             Projectiles = new ProjectileBuffer(ProjectileCapacity);
+            EnemyShots = new FixedBuffer<EnemyShotState>(EnemyShotCapacity);
             Wallet = new Wallet(events);
             Stage = new StageProgress();
             Prestige = new PrestigeState();
@@ -46,6 +54,9 @@ namespace IdleIdle.Core.Simulation
 
         /// <summary>Flechas em voo.</summary>
         public ProjectileBuffer Projectiles { get; }
+
+        /// <summary>Projéteis arremessados pelos monstros atiradores, voando até o herói.</summary>
+        public FixedBuffer<EnemyShotState> EnemyShots { get; }
 
         /// <summary>Ouro do jogador.</summary>
         public Wallet Wallet { get; }

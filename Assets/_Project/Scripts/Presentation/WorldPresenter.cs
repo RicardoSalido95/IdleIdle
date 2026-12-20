@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using IdleIdle.Core.Combat;
+using IdleIdle.Core.Common;
 using IdleIdle.Core.Enemies;
 using IdleIdle.Core.Formulas;
 using IdleIdle.Core.Hero;
@@ -20,6 +21,7 @@ namespace IdleIdle.Presentation
         // Capacidades iniciais das coleções, para não crescerem (e alocarem) durante o jogo.
         private const int InitialEnemyCapacity = 32;
         private const int InitialArrowCapacity = 64;
+        private const int InitialShotCapacity = 32;
 
         // Arco da flecha: altura máxima = distância × fator. Desenho apenas; o Core voa em linha reta.
         private const float ParabolaPeak = 4f;
@@ -66,6 +68,7 @@ namespace IdleIdle.Presentation
 
         private readonly Dictionary<int, EnemyView> _activeEnemies = new Dictionary<int, EnemyView>(InitialEnemyCapacity);
         private readonly Dictionary<int, ArrowView> _activeArrows = new Dictionary<int, ArrowView>(InitialArrowCapacity);
+        private readonly Dictionary<int, ShotView> _activeShots = new Dictionary<int, ShotView>(InitialShotCapacity);
         private readonly List<EnemyView> _dyingEnemies = new List<EnemyView>(InitialEnemyCapacity);
         private Action<EnemyView> _onEnemyDeathFinished;
         private GameSimulation _simulation;
@@ -89,6 +92,8 @@ namespace IdleIdle.Presentation
             events.WorldRecentered += OnWorldRecentered;
             events.HeroDefeated += OnHeroDefeated;
             events.SkillCast += OnSkillCast;
+            events.EnemyShotFired += OnEnemyShotFired;
+            events.EnemyShotEnded += OnEnemyShotEnded;
 
             // Inimigos que já existiam antes do Bind também ganham boneco.
             EnemyBuffer enemies = simulation.World.Enemies;
@@ -121,6 +126,8 @@ namespace IdleIdle.Presentation
             events.WorldRecentered -= OnWorldRecentered;
             events.SkillCast -= OnSkillCast;
             events.HeroDefeated -= OnHeroDefeated;
+            events.EnemyShotFired -= OnEnemyShotFired;
+            events.EnemyShotEnded -= OnEnemyShotEnded;
 
             foreach (EnemyView view in _activeEnemies.Values)
             {
@@ -132,6 +139,11 @@ namespace IdleIdle.Presentation
                 _arrowPool.Release(arrow);
             }
 
+            foreach (ShotView shot in _activeShots.Values)
+            {
+                _arrowPool.Release(shot.Arrow);
+            }
+
             for (int i = 0; i < _dyingEnemies.Count; i++)
             {
                 _enemyPool.Release(_dyingEnemies[i]);
@@ -139,6 +151,7 @@ namespace IdleIdle.Presentation
 
             _activeEnemies.Clear();
             _activeArrows.Clear();
+            _activeShots.Clear();
             _dyingEnemies.Clear();
             _simulation = null;
         }
@@ -173,6 +186,7 @@ namespace IdleIdle.Presentation
             _heroView.SetStatusTint(world.Skills.IsFocusActive ? _focusTint : Color.white);
 
             RenderArrows(world.Projectiles, alpha);
+            RenderEnemyShots(world.EnemyShots, alpha);
         }
 
         private void Awake()
@@ -205,19 +219,89 @@ namespace IdleIdle.Presentation
                 Vector3 end = VectorConversions.ToWorld(projectile.TargetPosition) + new Vector3(0f, hitHeight, 0f);
                 Vector3 current = VectorConversions.Interpolate(projectile.PreviousPosition, projectile.Position, alpha);
 
-                float total = Vector2.Distance(ToVector2(projectile.StartPosition), ToVector2(projectile.TargetPosition));
-                float travelled = Vector2.Distance(ToVector2(projectile.StartPosition), new Vector2(current.x, current.y));
-                float t = total > 0f ? Mathf.Clamp01(travelled / total) : 1f;
-
-                Vector3 chord = end - start;
-                float arcHeight = chord.magnitude * _arrowArcFactor;
-                Vector3 position = start + chord * t + Vector3.up * (arcHeight * ParabolaPeak * t * (1f - t));
-
-                // Inclinação = derivada da trajetória: corda + cima × altura × 4 × (1 − 2t).
-                float slopeY = chord.y + arcHeight * ParabolaPeak * (1f - 2f * t);
-                float angle = Mathf.Atan2(slopeY, chord.x) * Mathf.Rad2Deg;
+                float t = FlightProgress(projectile.StartPosition, projectile.TargetPosition, current);
+                ArcPose(start, end, t, out Vector3 position, out float angle);
                 arrow.SetPose(position, angle);
             }
+        }
+
+        // Projéteis dos monstros atiradores: mesmo arco das flechas, da altura do corpo do monstro (guardada
+        // no arremesso) até o peito do herói.
+        private void RenderEnemyShots(FixedBuffer<EnemyShotState> shots, float alpha)
+        {
+            Vector2 chest = _heroView.ArrowLaunchOffset;
+            for (int i = 0; i < shots.Count; i++)
+            {
+                ref EnemyShotState shot = ref shots[i];
+                if (!_activeShots.TryGetValue(shot.Id, out ShotView view))
+                {
+                    continue;
+                }
+
+                Vector3 start = VectorConversions.ToWorld(shot.StartPosition) + new Vector3(0f, view.StartHeight, 0f);
+                Vector3 end = VectorConversions.ToWorld(shot.TargetPosition) + new Vector3(0f, chest.y, 0f);
+                Vector3 current = VectorConversions.Interpolate(shot.PreviousPosition, shot.Position, alpha);
+                float t = FlightProgress(shot.StartPosition, shot.TargetPosition, current);
+                ArcPose(start, end, t, out Vector3 position, out float angle);
+                view.Arrow.SetPose(position, angle);
+            }
+        }
+
+        // Progresso do voo (0 a 1) pela distância já percorrida no Core, que voa em linha reta.
+        private static float FlightProgress(System.Numerics.Vector2 startPosition, System.Numerics.Vector2 targetPosition, Vector3 current)
+        {
+            float total = Vector2.Distance(ToVector2(startPosition), ToVector2(targetPosition));
+            float travelled = Vector2.Distance(ToVector2(startPosition), new Vector2(current.x, current.y));
+            return total > 0f ? Mathf.Clamp01(travelled / total) : 1f;
+        }
+
+        // Ponto e inclinação do arco leve entre a saída e a chegada:
+        // posição = lerp(saída, chegada, t) + cima × altura × 4t(1 − t).
+        private void ArcPose(Vector3 start, Vector3 end, float t, out Vector3 position, out float angleDegrees)
+        {
+            Vector3 chord = end - start;
+            float arcHeight = chord.magnitude * _arrowArcFactor;
+            position = start + chord * t + Vector3.up * (arcHeight * ParabolaPeak * t * (1f - t));
+
+            // Inclinação = derivada da trajetória: corda + cima × altura × 4 × (1 − 2t).
+            float slopeY = chord.y + arcHeight * ParabolaPeak * (1f - 2f * t);
+            angleDegrees = Mathf.Atan2(slopeY, chord.x) * Mathf.Rad2Deg;
+        }
+
+        private void OnEnemyShotFired(EnemyShotFiredEvent data)
+        {
+            float startHeight = _heroView.ArrowLaunchOffset.y;
+            if (_activeEnemies.TryGetValue(data.EnemyId, out EnemyView enemy))
+            {
+                enemy.PlayAttack();
+                startHeight = enemy.HitHeight;
+            }
+
+            ArrowView arrow = _arrowPool.Get();
+            arrow.BindHostile(data.ShotId);
+            _activeShots[data.ShotId] = new ShotView(arrow, startHeight);
+        }
+
+        private void OnEnemyShotEnded(EnemyShotEndedEvent data)
+        {
+            if (_activeShots.Remove(data.ShotId, out ShotView view))
+            {
+                _arrowPool.Release(view.Arrow);
+            }
+        }
+
+        // Desenho de um projétil de monstro e a altura de onde ele saiu (o monstro pode morrer no meio do voo).
+        private readonly struct ShotView
+        {
+            public ShotView(ArrowView arrow, float startHeight)
+            {
+                Arrow = arrow;
+                StartHeight = startHeight;
+            }
+
+            public ArrowView Arrow { get; }
+
+            public float StartHeight { get; }
         }
 
         private static Vector2 ToVector2(System.Numerics.Vector2 value)
@@ -287,7 +371,8 @@ namespace IdleIdle.Presentation
                 _effects.PlayHeroHit(_heroView.Position + new Vector3(0f, chest.y, 0f));
             }
 
-            if (_activeEnemies.TryGetValue(data.AttackerId, out EnemyView view))
+            // Projétil que chegou: o golpe do atirador já tocou no arremesso.
+            if (!data.IsRanged && _activeEnemies.TryGetValue(data.AttackerId, out EnemyView view))
             {
                 view.PlayAttack();
             }
@@ -396,6 +481,11 @@ namespace IdleIdle.Presentation
             foreach (ArrowView arrow in _activeArrows.Values)
             {
                 arrow.RestartTrail();
+            }
+
+            foreach (ShotView shot in _activeShots.Values)
+            {
+                shot.Arrow.RestartTrail();
             }
 
             if (_effects != null)

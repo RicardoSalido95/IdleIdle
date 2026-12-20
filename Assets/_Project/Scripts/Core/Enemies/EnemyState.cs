@@ -27,8 +27,20 @@ namespace IdleIdle.Core.Enemies
         /// <summary>Segundos até o próximo ataque.</summary>
         public float AttackCooldown;
 
-        /// <summary>Tipo do monstro (0 a <c>EnemyConfig.KindCount</c> − 1). Só muda a aparência.</summary>
+        /// <summary>
+        /// Tipo do monstro (ver <see cref="EnemyKind"/>). Com a lista de tipos do balanceamento vazia,
+        /// vai de 0 a <c>EnemyConfig.KindCount</c> − 1 e só muda a aparência.
+        /// </summary>
         public int Kind;
+
+        /// <summary>
+        /// Velocidade do projétil que este monstro arremessa (copiada do tipo ao nascer). Zero = ataca
+        /// de perto, com dano na hora. Ver <c>Combat/EnemyShotSystem</c>.
+        /// </summary>
+        public float ProjectileSpeed;
+
+        /// <summary>Se ataca de longe, com projétil.</summary>
+        public bool IsRanged => ProjectileSpeed > 0f;
 
         /// <summary>
         /// Dano de flechas já disparadas que ainda estão no ar rumo a este inimigo. O herói não atira

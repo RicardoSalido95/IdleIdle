@@ -84,6 +84,16 @@ namespace IdleIdle.Core.Simulation
         /// <summary>Mudou a velocidade do jogo (1x, 2x, 3x). O App ajusta o relógio; a UI, o botão.</summary>
         public event Action<int> GameSpeedChanged;
 
+        /// <summary>Um monstro atirador arremessou um projétil no herói (a tela toca o golpe e desenha o projétil).</summary>
+        public event Action<EnemyShotFiredEvent> EnemyShotFired;
+
+        /// <summary>Um projétil de monstro chegou (acertou o herói ou não) e saiu do mundo.</summary>
+        public event Action<EnemyShotEndedEvent> EnemyShotEnded;
+
+        internal void RaiseEnemyShotFired(EnemyShotFiredEvent data) => EnemyShotFired?.Invoke(data);
+
+        internal void RaiseEnemyShotEnded(EnemyShotEndedEvent data) => EnemyShotEnded?.Invoke(data);
+
         internal void RaiseEnemySpawned(EnemySpawnedEvent data) => EnemySpawned?.Invoke(data);
 
         internal void RaiseEnemyHit(EnemyHitEvent data) => EnemyHit?.Invoke(data);

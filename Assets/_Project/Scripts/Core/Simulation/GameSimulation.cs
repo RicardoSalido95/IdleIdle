@@ -26,6 +26,7 @@ namespace IdleIdle.Core.Simulation
         private readonly MovementSystem _movementSystem;
         private readonly CombatSystem _combatSystem;
         private readonly ProjectileSystem _projectileSystem;
+        private readonly EnemyShotSystem _enemyShotSystem;
         private readonly DeathSystem _deathSystem;
         private readonly BossSystem _bossSystem;
         private readonly WorldRecenterSystem _recenterSystem;
@@ -46,11 +47,13 @@ namespace IdleIdle.Core.Simulation
             _spawnSystem = new EnemySpawnSystem(config, World, Events, random);
             _movementSystem = new MovementSystem(World);
             _projectileSystem = new ProjectileSystem(World, Events, config.Skills);
+            _enemyShotSystem = new EnemyShotSystem(World, Events);
             _combatSystem = new CombatSystem(World, Events, random, _projectileSystem, config.Hero.ProjectileSpeed);
+            _combatSystem.SetEnemyShots(_enemyShotSystem);
             _skillSystem = new SkillSystem(World, Events, random, _projectileSystem, config.Hero.ProjectileSpeed, config.Skills);
             _statusEffectSystem = new StatusEffectSystem(World, Events, config.Skills);
             HeroProgression = new HeroProgression(config.Hero, config.Attributes, World.Hero, World.Wallet, Events);
-            _deathSystem = new DeathSystem(config, World, Events, HeroProgression);
+            _deathSystem = new DeathSystem(config, World, Events, HeroProgression, _enemyShotSystem);
             _bossSystem = new BossSystem(World, Events);
             _recenterSystem = new WorldRecenterSystem(World, Events);
             _achievementSystem = new AchievementSystem(World, Events);
@@ -85,7 +88,7 @@ namespace IdleIdle.Core.Simulation
         public bool CanRebirth => SoulsForRebirth > 0d;
 
         /// <summary>
-        /// Avança a simulação um tick. A ordem importa: nasce → anda → habilidades → ataca → flechas voam →
+        /// Avança a simulação um tick. A ordem importa: nasce → anda → habilidades → ataca → flechas voam → projéteis dos monstros voam →
         /// queimaduras e lentidão → resolve mortes → relógio do chefe → recentraliza o mundo → contadores e conquistas. Assim quem
         /// morreu neste tick some antes de a tela desenhar, e ninguém ataca parado longe.
         /// </summary>
@@ -97,6 +100,7 @@ namespace IdleIdle.Core.Simulation
             _skillSystem.Tick(deltaTime);
             _combatSystem.Tick(deltaTime);
             _projectileSystem.Tick(deltaTime);
+            _enemyShotSystem.Tick(deltaTime);
             _statusEffectSystem.Tick(deltaTime);
             _deathSystem.Tick();
             _bossSystem.Tick(deltaTime);
@@ -188,6 +192,7 @@ namespace IdleIdle.Core.Simulation
             }
 
             RemoveAllEnemies();
+            _enemyShotSystem.CancelAll();
             World.Prestige.RegisterRebirth(souls);
             World.Stage.ResetForRebirth();
             World.Wallet.Restore(0d);

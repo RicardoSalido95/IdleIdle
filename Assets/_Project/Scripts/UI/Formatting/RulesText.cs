@@ -1,6 +1,7 @@
 using System;
 using System.Text;
 using IdleIdle.Core.Config;
+using IdleIdle.Core.Enemies;
 using IdleIdle.Core.Formulas;
 
 namespace IdleIdle.UI.Formatting
@@ -18,7 +19,7 @@ namespace IdleIdle.UI.Formatting
     public static class RulesText
     {
         /// <summary>Capacidade inicial sugerida para o <see cref="StringBuilder"/> do texto.</summary>
-        public const int SuggestedCapacity = 6400;
+        public const int SuggestedCapacity = 7200;
 
         private const double Percent = 100d;
         private const int TenthsPerUnit = 10;
@@ -30,6 +31,7 @@ namespace IdleIdle.UI.Formatting
             builder.Clear();
             AppendHero(builder);
             AppendStages(builder, config);
+            AppendMonsters(builder, config.EnemyVariety);
             AppendGold(builder);
             AppendExperience(builder, config.Hero);
             AppendAttributes(builder, config.Attributes);
@@ -159,6 +161,92 @@ namespace IdleIdle.UI.Formatting
             AppendGrowth(b, enemy.ExperienceGrowthPerStage);
             b.Append(" de XP.\n");
             b.Append("Se o herói cair para monstros comuns, os abates da fase <b>recomeçam do zero</b>, mas você <b>não perde</b> ouro, XP nem nível.\n");
+        }
+
+        // Tipos de monstro com comportamento; só aparece se a lista do balanceamento estiver preenchida.
+        // Ver docs/regras/inimigos.md.
+        private static void AppendMonsters(StringBuilder b, in EnemyVarietyConfig variety)
+        {
+            if (variety.Count == 0)
+            {
+                return;
+            }
+
+            Title(b, "Monstros");
+            b.Append("Com as fases aparecem monstros diferentes. Cada tipo muda o monstro comum da fase:\n");
+            EnemyKindConfig[] kinds = variety.Kinds;
+            for (int i = 0; i < kinds.Length; i++)
+            {
+                if (kinds[i].SpawnWeight > 0f)
+                {
+                    MonsterLine(b, (EnemyKind)i, kinds[i]);
+                }
+            }
+
+            b.Append("Quem ataca de longe arremessa projéteis; o chefe da fase sempre luta de perto.\n");
+        }
+
+        private static void MonsterLine(StringBuilder b, EnemyKind kind, in EnemyKindConfig config)
+        {
+            b.Append("• <b>").Append(MonsterName(kind)).Append("</b>");
+            if (config.FirstStage > 1)
+            {
+                b.Append(" (a partir da fase ").Append(config.FirstStage).Append(')');
+            }
+
+            b.Append(": ");
+            int length = b.Length;
+            AppendFactor(b, "vida", config.HealthMultiplier, length);
+            AppendFactor(b, "ataque", config.AttackMultiplier, length);
+            AppendTrait(b, config.MoveSpeedMultiplier, "anda mais rápido", "anda mais devagar", length);
+            AppendTrait(b, config.AttackSpeedMultiplier, "ataca mais rápido", "ataca mais devagar", length);
+            if (config.ProjectileSpeed > 0f)
+            {
+                Separator(b, length).Append("<b>ataca de longe</b>");
+            }
+
+            AppendFactor(b, "ouro e XP", config.RewardMultiplier, length);
+            if (b.Length == length)
+            {
+                b.Append("o monstro comum");
+            }
+
+            b.Append(".\n");
+        }
+
+        private static string MonsterName(EnemyKind kind)
+        {
+            switch (kind)
+            {
+                case EnemyKind.Common: return "Orc";
+                case EnemyKind.Tank: return "Ogro (tanque)";
+                case EnemyKind.Fast: return "Goblin (rápido)";
+                case EnemyKind.Ranged: return "Orc lançador (atirador)";
+                default: return "Monstro";
+            }
+        }
+
+        // "vida ×2.5": só escreve quando o multiplicador muda alguma coisa (zero também vale 1 no Core).
+        private static void AppendFactor(StringBuilder b, string label, double factor, int lineStart)
+        {
+            if (factor > 0d && Math.Abs(factor - 1d) > double.Epsilon)
+            {
+                Separator(b, lineStart).Append(label).Append(" ×");
+                AppendNumber(b, factor);
+            }
+        }
+
+        private static void AppendTrait(StringBuilder b, double factor, string faster, string slower, int lineStart)
+        {
+            if (factor > 0d && Math.Abs(factor - 1d) > double.Epsilon)
+            {
+                Separator(b, lineStart).Append(factor > 1d ? faster : slower);
+            }
+        }
+
+        private static StringBuilder Separator(StringBuilder b, int lineStart)
+        {
+            return b.Length > lineStart ? b.Append(", ") : b;
         }
 
         private static void AppendGold(StringBuilder b)

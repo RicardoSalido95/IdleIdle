@@ -130,6 +130,7 @@ namespace IdleIdle.Presentation
         private float _lastAlpha = -1f;
         private bool _colorDirty;
         private Color _statusTint = Color.white;
+        private Color _lookTint = Color.white;
 
         /// <summary>Filho animado.</summary>
         protected Transform Visual { get; private set; }
@@ -243,6 +244,21 @@ namespace IdleIdle.Presentation
             }
 
             _statusTint = tint;
+            _colorDirty = true;
+        }
+
+        /// <summary>
+        /// Cor fixa da aparência, multiplicada sobre o desenho (ex.: o Orc lançador é o Orc arroxeado).
+        /// Branco = desenho original. Diferente da cor de estado, não é zerada por <see cref="ResetVisuals"/>.
+        /// </summary>
+        public void SetLookTint(Color tint)
+        {
+            if (tint == _lookTint)
+            {
+                return;
+            }
+
+            _lookTint = tint;
             _colorDirty = true;
         }
 
@@ -391,7 +407,7 @@ namespace IdleIdle.Presentation
             for (int i = 0; i < _tintRenderers.Length; i++)
             {
                 Color baseColor = _tintBaseColors[i];
-                Color color = Color.Lerp(baseColor * _statusTint, _hitFlashColor, hitBlend);
+                Color color = Color.Lerp(baseColor * _lookTint * _statusTint, _hitFlashColor, hitBlend);
                 color.a = baseColor.a * alpha;
                 _tintRenderers[i].color = color;
             }

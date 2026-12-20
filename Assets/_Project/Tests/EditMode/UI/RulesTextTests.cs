@@ -70,6 +70,30 @@ namespace IdleIdle.Tests.UI
         }
 
         [Test]
+        public void Build_MonstersSection_OnlyWithEnemyKinds()
+        {
+            var variety = new EnemyVarietyConfig
+            {
+                Kinds = new[]
+                {
+                    new EnemyKindConfig { SpawnWeight = 1f, FirstStage = 1 },
+                    new EnemyKindConfig { SpawnWeight = 1f, FirstStage = 3, HealthMultiplier = 2.5f, MoveSpeedMultiplier = 0.6f, RewardMultiplier = 2d },
+                    new EnemyKindConfig { SpawnWeight = 0f, FirstStage = 1 },
+                    new EnemyKindConfig { SpawnWeight = 1f, FirstStage = 8, ProjectileSpeed = 9f, AttackRange = 4.5f },
+                },
+            };
+
+            string withKinds = Build(TestConfigs.Game(enemyVariety: variety));
+            string withoutKinds = Build(TestConfigs.Game());
+
+            Assert.That(withKinds, Does.Contain("<b>Orc</b>: o monstro comum."));
+            Assert.That(withKinds, Does.Contain("Ogro (tanque)</b> (a partir da fase 3): vida ×2.5, anda mais devagar, ouro e XP ×2."));
+            Assert.That(withKinds, Does.Not.Contain("Goblin"), "tipo com peso zero não aparece");
+            Assert.That(withKinds, Does.Contain("(a partir da fase 8): <b>ataca de longe</b>."));
+            Assert.That(withoutKinds, Does.Not.Contain("Ogro"));
+        }
+
+        [Test]
         public void Build_ClearsPreviousContent()
         {
             var builder = new StringBuilder("lixo antigo");

@@ -47,7 +47,7 @@ O `TestSceneBuilder` configura cada imagem como sprite e monta prefabs e cena:
 | | Tamanho no mundo | Pivô |
 |---|---|---|
 | Herói (5 poses) | pose parada com 2,4 de altura; as outras na mesma densidade | meio de baixo (0,5; 0) |
-| Monstros (folha fatiada em quadros pelo `ThirdPartyArtImporter`) | corpo parado com 1,7 (Orc), 1,9 (Ogre) e 1,5 (Goblin) | pés, do manifesto |
+| Monstros (folha fatiada em quadros pelo `ThirdPartyArtImporter`) | corpo parado com 1,7 (Orc), 1,9 (Ogre) e 1,5 (Goblin); o Orc lançador (atirador) é a folha do Orc a 94% e arroxeada (`EnemyLook.Tint`), montada no `TestSceneBuilder` | pés, do manifesto |
 | Cenários em camadas | imagem inteira com 9 de altura | meio de cima de cada camada |
 | Paisagens antigas | 26 px por unidade (~8,6 de altura) | meio de cima |
 

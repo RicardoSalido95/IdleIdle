@@ -22,6 +22,7 @@ namespace IdleIdle.Core.Combat
         private readonly DeterministicRandom _random;
         private readonly ProjectileSystem _projectiles;
         private readonly float _projectileSpeed;
+        private EnemyShotSystem _enemyShots;
 
         /// <summary>Cria o sistema de combate com golpes instantâneos (sem flecha).</summary>
         public CombatSystem(GameWorld world, GameEvents events, DeterministicRandom random)
@@ -39,6 +40,15 @@ namespace IdleIdle.Core.Combat
             _random = random;
             _projectiles = projectiles;
             _projectileSpeed = projectileSpeed;
+        }
+
+        /// <summary>
+        /// Liga os projéteis dos monstros atiradores. Sem isso (ou com o buffer cheio), o atirador acerta na
+        /// hora, como um monstro de perto. Chamado uma vez pela <c>GameSimulation</c> ao montar os sistemas.
+        /// </summary>
+        public void SetEnemyShots(EnemyShotSystem enemyShots)
+        {
+            _enemyShots = enemyShots;
         }
 
         /// <summary>Processa os ataques de um tick. O herói ataca antes dos inimigos.</summary>
@@ -116,8 +126,15 @@ namespace IdleIdle.Core.Combat
                 while (enemy.AttackCooldown <= 0f && hero.IsAlive)
                 {
                     float damage = RollDamage(enemy.Stats, hero.Stats.Defense, out bool isCritical);
-                    hero.Health -= damage;
-                    _events.RaiseHeroHit(new HeroHitEvent(enemy.Id, damage, isCritical, hero.Position.X, hero.Position.Y));
+                    // Atirador: o dano vai no projétil e só entra quando ele chega no herói.
+                    bool fired = enemy.IsRanged && _enemyShots != null
+                        && _enemyShots.TryFire(enemy.Id, enemy.Position, enemy.ProjectileSpeed, damage, isCritical);
+                    if (!fired)
+                    {
+                        hero.Health -= damage;
+                        _events.RaiseHeroHit(new HeroHitEvent(enemy.Id, damage, isCritical, hero.Position.X, hero.Position.Y));
+                    }
+
                     enemy.AttackCooldown += enemy.Stats.AttackInterval;
                 }
 

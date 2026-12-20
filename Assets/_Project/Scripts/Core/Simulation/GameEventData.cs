@@ -26,6 +26,40 @@ namespace IdleIdle.Core.Simulation
         public bool IsBoss { get; }
     }
 
+    /// <summary>Um monstro atirador arremessou um projétil no herói.</summary>
+    public readonly struct EnemyShotFiredEvent
+    {
+        /// <summary>Cria o evento.</summary>
+        public EnemyShotFiredEvent(int shotId, int enemyId)
+        {
+            ShotId = shotId;
+            EnemyId = enemyId;
+        }
+
+        /// <summary>Identificador único do projétil.</summary>
+        public int ShotId { get; }
+
+        /// <summary>Monstro que arremessou.</summary>
+        public int EnemyId { get; }
+    }
+
+    /// <summary>Um projétil de monstro chegou ao destino e saiu do mundo.</summary>
+    public readonly struct EnemyShotEndedEvent
+    {
+        /// <summary>Cria o evento.</summary>
+        public EnemyShotEndedEvent(int shotId, bool hitHero)
+        {
+            ShotId = shotId;
+            HitHero = hitHero;
+        }
+
+        /// <summary>Projétil que terminou.</summary>
+        public int ShotId { get; }
+
+        /// <summary>Se acertou o herói (falso quando foi cancelado: herói caiu ou Renascer).</summary>
+        public bool HitHero { get; }
+    }
+
     /// <summary>O herói disparou um ataque (com ou sem flecha). Serve para tocar a animação de ataque.</summary>
     public readonly struct HeroAttackedEvent
     {
@@ -126,17 +160,24 @@ namespace IdleIdle.Core.Simulation
     public readonly struct HeroHitEvent
     {
         /// <summary>Cria o evento.</summary>
-        public HeroHitEvent(int attackerId, float damage, bool isCritical, float x, float y)
+        public HeroHitEvent(int attackerId, float damage, bool isCritical, float x, float y, bool isRanged = false)
         {
             AttackerId = attackerId;
             Damage = damage;
             IsCritical = isCritical;
             X = x;
             Y = y;
+            IsRanged = isRanged;
         }
 
         /// <summary>Inimigo que atacou.</summary>
         public int AttackerId { get; }
+
+        /// <summary>
+        /// Se o dano veio de um projétil que chegou agora. A animação do golpe do monstro já tocou no
+        /// arremesso (<see cref="EnemyShotFiredEvent"/>), então a tela não toca de novo.
+        /// </summary>
+        public bool IsRanged { get; }
 
         /// <summary>Dano causado.</summary>
         public float Damage { get; }

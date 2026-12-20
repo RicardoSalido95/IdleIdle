@@ -49,6 +49,44 @@ MonoBehaviour:
     KindCount: 3
     EarlyStagesEnd: 8
     EarlyStageWeakness: 0.4
+  _enemyVariety:
+    Kinds:
+    - SpawnWeight: 4
+      FirstStage: 1
+      HealthMultiplier: 1
+      AttackMultiplier: 1
+      MoveSpeedMultiplier: 1
+      AttackSpeedMultiplier: 1
+      AttackRange: 0
+      ProjectileSpeed: 0
+      RewardMultiplier: 1
+    - SpawnWeight: 2
+      FirstStage: 5
+      HealthMultiplier: 2.5
+      AttackMultiplier: 1.3
+      MoveSpeedMultiplier: 0.6
+      AttackSpeedMultiplier: 0.7
+      AttackRange: 0
+      ProjectileSpeed: 0
+      RewardMultiplier: 2
+    - SpawnWeight: 2
+      FirstStage: 10
+      HealthMultiplier: 0.6
+      AttackMultiplier: 0.7
+      MoveSpeedMultiplier: 2
+      AttackSpeedMultiplier: 1.6
+      AttackRange: 0
+      ProjectileSpeed: 0
+      RewardMultiplier: 0.8
+    - SpawnWeight: 2
+      FirstStage: 15
+      HealthMultiplier: 0.7
+      AttackMultiplier: 0.9
+      MoveSpeedMultiplier: 0.9
+      AttackSpeedMultiplier: 0.8
+      AttackRange: 4.5
+      ProjectileSpeed: 9
+      RewardMultiplier: 1.3
   _stage:
     KillsToAdvance: 10
     MaxAliveEnemies: 5

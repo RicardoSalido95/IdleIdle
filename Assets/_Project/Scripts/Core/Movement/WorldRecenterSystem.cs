@@ -1,5 +1,6 @@
 using System.Numerics;
 using IdleIdle.Core.Combat;
+using IdleIdle.Core.Common;
 using IdleIdle.Core.Enemies;
 using IdleIdle.Core.Hero;
 using IdleIdle.Core.Simulation;
@@ -67,6 +68,16 @@ namespace IdleIdle.Core.Movement
                 projectile.PreviousPosition += offset;
                 projectile.StartPosition += offset;
                 projectile.TargetPosition += offset;
+            }
+
+            FixedBuffer<EnemyShotState> shots = _world.EnemyShots;
+            for (int i = 0; i < shots.Count; i++)
+            {
+                ref EnemyShotState shot = ref shots[i];
+                shot.Position += offset;
+                shot.PreviousPosition += offset;
+                shot.StartPosition += offset;
+                shot.TargetPosition += offset;
             }
         }
     }

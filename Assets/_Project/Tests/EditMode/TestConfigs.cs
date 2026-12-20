@@ -154,6 +154,7 @@ namespace IdleIdle.Tests
         /// <summary>Configuração completa de teste.</summary>
         /// <param name="achievements">Conquistas; nulo = nenhuma (os bônus não atrapalham as contas dos outros testes).</param>
         /// <param name="skills">Habilidades; nulo = desligadas (não mexem no combate dos outros testes).</param>
+        /// <param name="enemyVariety">Tipos de monstro; nulo = nenhum (o tipo só muda a aparência).</param>
         public static GameConfig Game(
             HeroConfig? hero = null,
             EnemyConfig? enemy = null,
@@ -163,7 +164,8 @@ namespace IdleIdle.Tests
             BossConfig? boss = null,
             PrestigeConfig? prestige = null,
             AchievementConfig? achievements = null,
-            SkillConfig? skills = null)
+            SkillConfig? skills = null,
+            EnemyVarietyConfig? enemyVariety = null)
         {
             return new GameConfig(
                 new SimulationConfig { TicksPerSecond = 20, MaxTicksPerFrame = 5 },
@@ -175,7 +177,8 @@ namespace IdleIdle.Tests
                 boss ?? Boss(),
                 prestige ?? Prestige(),
                 achievements ?? new AchievementConfig { Definitions = new AchievementDefinition[0] },
-                skills ?? default);
+                skills ?? default,
+                enemyVariety ?? default);
         }
     }
 }

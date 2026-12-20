@@ -82,6 +82,23 @@ namespace IdleIdle.Data
             EarlyStageWeakness = 0.4f,
         };
 
+        // Tipos de monstro, na ordem de EnemyKind (comum, tanque, rápido, atirador). Ver docs/regras/inimigos.md.
+        [SerializeField]
+        private EnemyVarietyConfig _enemyVariety = new EnemyVarietyConfig
+        {
+            Kinds = new[]
+            {
+                // Comum (Orc): o monstro base da fase.
+                Kind(weight: 4f, firstStage: 1, health: 1f, attack: 1f, moveSpeed: 1f, attackSpeed: 1f, range: 0f, projectileSpeed: 0f, reward: 1d),
+                // Tanque (Ogro): 2,5× a vida, lento, bate forte e devagar, vale o dobro.
+                Kind(weight: 2f, firstStage: 5, health: 2.5f, attack: 1.3f, moveSpeed: 0.6f, attackSpeed: 0.7f, range: 0f, projectileSpeed: 0f, reward: 2d),
+                // Rápido (Goblin): pouca vida, corre o dobro e ataca 60% mais rápido.
+                Kind(weight: 2f, firstStage: 10, health: 0.6f, attack: 0.7f, moveSpeed: 2f, attackSpeed: 1.6f, range: 0f, projectileSpeed: 0f, reward: 0.8d),
+                // Atirador (Orc lançador): fica a 4,5 unidades e arremessa projéteis.
+                Kind(weight: 2f, firstStage: 15, health: 0.7f, attack: 0.9f, moveSpeed: 0.9f, attackSpeed: 0.8f, range: 4.5f, projectileSpeed: 9f, reward: 1.3d),
+            },
+        };
+
         [SerializeField]
         private StageConfig _stage = new StageConfig
         {
@@ -204,7 +221,24 @@ namespace IdleIdle.Data
         /// <summary>Converte o asset na configuração que o Core usa.</summary>
         public GameConfig ToConfig()
         {
-            return new GameConfig(_simulation, _hero, _enemy, _stage, _offline, _attributes, _boss, _prestige, _achievements, _skills);
+            return new GameConfig(_simulation, _hero, _enemy, _stage, _offline, _attributes, _boss, _prestige, _achievements, _skills, _enemyVariety);
+        }
+
+        private static EnemyKindConfig Kind(
+            float weight, int firstStage, float health, float attack, float moveSpeed, float attackSpeed, float range, float projectileSpeed, double reward)
+        {
+            return new EnemyKindConfig
+            {
+                SpawnWeight = weight,
+                FirstStage = firstStage,
+                HealthMultiplier = health,
+                AttackMultiplier = attack,
+                MoveSpeedMultiplier = moveSpeed,
+                AttackSpeedMultiplier = attackSpeed,
+                AttackRange = range,
+                ProjectileSpeed = projectileSpeed,
+                RewardMultiplier = reward,
+            };
         }
 
         private static AchievementDefinition Achievement(AchievementKind kind, double target, double bonus)
@@ -247,6 +281,27 @@ namespace IdleIdle.Data
             _skills.SlowFraction = Mathf.Clamp(_skills.SlowFraction, 0f, MaxSlowFraction);
             _skills.BurnTickInterval = Mathf.Max(MinBurnTickInterval, _skills.BurnTickInterval);
             _skills.HunterFocusCritChanceBonus = Mathf.Clamp01(_skills.HunterFocusCritChanceBonus);
+            ValidateEnemyKinds();
+        }
+
+        // Peso, fase, alcance e projétil nunca negativos; fase mínima 1. Multiplicadores zero o Core
+        // já trata como 1 (sem mudança).
+        private void ValidateEnemyKinds()
+        {
+            EnemyKindConfig[] kinds = _enemyVariety.Kinds;
+            if (kinds == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < kinds.Length; i++)
+            {
+                kinds[i].SpawnWeight = Mathf.Max(0f, kinds[i].SpawnWeight);
+                kinds[i].FirstStage = Mathf.Max(MinimumCount, kinds[i].FirstStage);
+                kinds[i].AttackRange = Mathf.Max(0f, kinds[i].AttackRange);
+                kinds[i].ProjectileSpeed = Mathf.Max(0f, kinds[i].ProjectileSpeed);
+                kinds[i].RewardMultiplier = System.Math.Max(0d, kinds[i].RewardMultiplier);
+            }
         }
     }
 }

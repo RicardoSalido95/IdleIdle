@@ -7,7 +7,7 @@ Definir como herói e inimigos se atacam: quem é o alvo, quando o ataque aconte
 
 ### Alvo
 - O herói (arqueiro) mira o **inimigo mais próximo que ainda vale atirar**: vivo e com vida maior que o dano das flechas já no ar rumo a ele (`EnemyState.IsTargetable`). Escolhido de novo a cada tick.
-- Os inimigos sempre miram o herói.
+- Os inimigos sempre miram o herói. Os de perto acertam na hora; os **atiradores** arremessam um projétil que tira vida ao chegar (ver [inimigos](inimigos.md#atirador)).
 
 ### Alcance
 Só ataca quem estiver a uma distância menor ou igual ao seu `AttackRange` do alvo, mais uma folga de `0,01` (`CombatRules.RangeTolerance`) para compensar arredondamento de float.
@@ -81,5 +81,5 @@ As [habilidades ativas](habilidades.md) mexem no combate: o **Foco do caçador**
 ## Casos especiais
 - **Overkill**: com flechas, o herói não atira além do necessário (reserva de dano). No golpe instantâneo, o excesso é perdido.
 - **Ataques por segundo = 0**: o intervalo é infinito; o personagem dá no máximo o primeiro golpe e nunca mais ataca. Evitar esse valor no balanceamento.
-- **Herói morto**: inimigos param de atacar no mesmo tick em que a vida dele chega a zero; flechas no ar terminam sem acertar.
+- **Herói morto**: inimigos param de atacar no mesmo tick em que a vida dele chega a zero; flechas no ar terminam sem acertar. Projéteis dos atiradores no ar somem sem dano.
 - **Monstro anda enquanto a flecha voa**: a flecha persegue a posição atual, então sempre acerta quem continua vivo.

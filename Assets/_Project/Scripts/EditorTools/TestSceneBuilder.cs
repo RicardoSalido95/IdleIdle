@@ -81,6 +81,12 @@ namespace IdleIdle.EditorTools
         private static readonly string[] MonsterNames = { "Orc", "Ogre", "Goblin" };
         private static readonly float[] MonsterHeights = { 1.7f, 1.9f, 1.5f };
 
+        // Ordem das aparências = ordem do EnemyKind do Core: comum (Orc), tanque (Ogro), rápido (Goblin) e
+        // atirador. O atirador não tem arte própria: reaproveita a folha do Orc, um pouco menor e arroxeado.
+        private const int RangedLookSource = 0;
+        private const float RangedLookScale = 0.94f;
+        private static readonly Color RangedLookTint = new Color(0.72f, 0.55f, 1f);
+
         // Velocidade de cada animação da folha, em quadros por segundo (andar: 24 quadros em 0,8 s).
         private static readonly string[] MonsterClipNames = { "Walk", "Idle", "Attack", "Hurt", "Death" };
         private static readonly float[] MonsterClipFps = { 30f, 20f, 24f, 30f, 20f };
@@ -424,12 +430,18 @@ namespace IdleIdle.EditorTools
                 art.HeroClips = ThirdPartyArtImporter.ImportHero(HeroSheetPath, HeroSheetBodyHeight, HeroClipNames, HeroClipFps, HeroShootReleaseFrame);
             }
 
-            art.MonsterLooks = new EnemyView.EnemyLook[MonsterNames.Length];
+            // Uma aparência por folha e, no fim, a do atirador (variação de cor de uma das folhas).
+            art.MonsterLooks = new EnemyView.EnemyLook[MonsterNames.Length + 1];
             for (int i = 0; i < MonsterNames.Length; i++)
             {
                 art.MonsterLooks[i] = ThirdPartyArtImporter.ImportMonster(
                     MonsterSheetFolder + MonsterNames[i], MonsterHeights[i], MonsterClipNames, MonsterClipFps, SheetMaxTextureSize);
             }
+
+            EnemyView.EnemyLook ranged = art.MonsterLooks[RangedLookSource];
+            ranged.Scale *= RangedLookScale;
+            ranged.Tint = RangedLookTint;
+            art.MonsterLooks[MonsterNames.Length] = ranged;
 
             art.Biomes = File.Exists(LayeredBiomeIndex)
                 ? ThirdPartyArtImporter.ImportLayeredBiomes(LayeredBiomeFolder, LayeredBiomeIndex, LayeredBiomeHeight)

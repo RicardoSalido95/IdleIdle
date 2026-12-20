@@ -54,6 +54,12 @@ namespace IdleIdle.Presentation
 
             /// <summary>Quadros da morte (uma vez; fica no último e some).</summary>
             public FrameClip Death;
+
+            /// <summary>
+            /// Cor multiplicada sobre o desenho, para um tipo reaproveitar a arte de outro com outra cor.
+            /// Cor zerada (campo não preenchido) = desenho original.
+            /// </summary>
+            public Color Tint;
         }
 
         // Acima deste peso de movimento toca o andar; abaixo, o parado.
@@ -449,6 +455,7 @@ namespace IdleIdle.Presentation
             // Tipo fora da lista (Core com mais tipos que a arte) usa o resto da divisão.
             EnemyLook look = _looks[Mathf.Abs(kind) % _looks.Length];
             _look = look;
+            SetLookTint(look.Tint.a > 0f ? look.Tint : Color.white);
             _animated = look.Idle.HasFrames;
             _flipped = look.FacesRight;
             _deathDuration = _animated && look.Death.HasFrames ? look.Death.Duration + _deathFadeSeconds : _deathSeconds;

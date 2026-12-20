@@ -92,7 +92,20 @@ namespace IdleIdle.Tests.Stress
             new BossConfig { HealthMultiplier = 6f, AttackMultiplier = 1.5f, RewardMultiplier = 5d, TimeLimitSeconds = 30f },
             new PrestigeConfig { UnlockStage = 25, SoulsAtUnlock = 3d, SoulsExponent = 2d, BonusPerSoul = 0.1d },
             ProductionAchievements(),
-            ProductionSkills());
+            ProductionSkills(),
+            ProductionEnemyVariety());
+
+        /// <summary>Tipos de monstro iguais aos do jogo (comum, tanque, rápido, atirador).</summary>
+        public static EnemyVarietyConfig ProductionEnemyVariety() => new EnemyVarietyConfig
+        {
+            Kinds = new[]
+            {
+                new EnemyKindConfig { SpawnWeight = 4f, FirstStage = 1, HealthMultiplier = 1f, AttackMultiplier = 1f, MoveSpeedMultiplier = 1f, AttackSpeedMultiplier = 1f, RewardMultiplier = 1d },
+                new EnemyKindConfig { SpawnWeight = 2f, FirstStage = 5, HealthMultiplier = 2.5f, AttackMultiplier = 1.3f, MoveSpeedMultiplier = 0.6f, AttackSpeedMultiplier = 0.7f, RewardMultiplier = 2d },
+                new EnemyKindConfig { SpawnWeight = 2f, FirstStage = 10, HealthMultiplier = 0.6f, AttackMultiplier = 0.7f, MoveSpeedMultiplier = 2f, AttackSpeedMultiplier = 1.6f, RewardMultiplier = 0.8d },
+                new EnemyKindConfig { SpawnWeight = 2f, FirstStage = 15, HealthMultiplier = 0.7f, AttackMultiplier = 0.9f, MoveSpeedMultiplier = 0.9f, AttackSpeedMultiplier = 0.8f, AttackRange = 4.5f, ProjectileSpeed = 9f, RewardMultiplier = 1.3d },
+            },
+        };
 
         /// <summary>Habilidades iguais às do jogo.</summary>
         public static SkillConfig ProductionSkills() => new SkillConfig

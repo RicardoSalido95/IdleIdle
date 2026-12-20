@@ -22,12 +22,16 @@ namespace IdleIdle.Presentation
         [SerializeField, Tooltip("Cor da flecha de gelo (desenho e rastro).")]
         private Color _frostColor = new Color(0.55f, 0.85f, 1f);
 
+        [SerializeField, Tooltip("Cor do projétil arremessado pelos monstros atiradores (desenho e rastro).")]
+        private Color _hostileColor = new Color(0.75f, 0.35f, 0.9f);
+
         private Transform _transform;
         private bool _trailNeedsReset;
         private Color _spriteBaseColor = Color.white;
         private Gradient _trailBaseGradient;
         private Gradient _fireGradient;
         private Gradient _frostGradient;
+        private Gradient _hostileGradient;
 
         /// <summary>Id do projétil do Core que esta flecha desenha no momento.</summary>
         public int ProjectileId { get; private set; }
@@ -50,6 +54,27 @@ namespace IdleIdle.Presentation
 
             // A flecha ainda está onde terminou o último voo: o rastro só liga depois que ela for
             // colocada na saída do arco, senão desenharia uma risca do lugar antigo até o novo.
+            RestartTrail();
+        }
+
+        /// <summary>
+        /// Liga o desenho a um projétil arremessado por um monstro (ao sair do pool), na cor dos inimigos.
+        /// O id é o do projétil do monstro (<c>EnemyShotState.Id</c>), que tem numeração própria.
+        /// </summary>
+        public void BindHostile(int shotId)
+        {
+            ProjectileId = shotId;
+            Effect = ArrowEffect.None;
+            if (_sprite != null)
+            {
+                _sprite.color = _hostileColor;
+            }
+
+            if (_trail != null && _hostileGradient != null)
+            {
+                _trail.colorGradient = _hostileGradient;
+            }
+
             RestartTrail();
         }
 
@@ -92,6 +117,7 @@ namespace IdleIdle.Presentation
                 _trailBaseGradient = _trail.colorGradient;
                 _fireGradient = TintedGradient(_trailBaseGradient, _fireColor);
                 _frostGradient = TintedGradient(_trailBaseGradient, _frostColor);
+                _hostileGradient = TintedGradient(_trailBaseGradient, _hostileColor);
             }
         }
 

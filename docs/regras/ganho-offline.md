@@ -23,11 +23,13 @@ O tempo vira ouro e XP estimando quantos inimigos da fase atual o herói teria d
 ```
 tempoEfetivo = min(tempoFora, horasMáximas × 3600)
 dpsHerói     = dano médio por segundo do herói contra o inimigo da fase atual (ver combate; já inclui o bônus permanente)
-abates       = piso(tempoEfetivo × dpsHerói / vidaDoInimigoDaFase)
-ouro         = abates × ouroDoInimigoDaFase × bônusPermanente × multiplicadorGanância × eficiência
-xp           = abates × xpDoInimigoDaFase × eficiência
+vidaMédia    = vidaDoInimigoDaFase × multVidaMédio      (média dos tipos de monstro liberados)
+abates       = piso(tempoEfetivo × dpsHerói / vidaMédia)
+ouro         = abates × ouroDoInimigoDaFase × multRecompensaMédio × bônusPermanente × multiplicadorGanância × eficiência
+xp           = abates × xpDoInimigoDaFase × multRecompensaMédio × eficiência
 ```
 
+- `multVidaMédio` e `multRecompensaMédio` são as médias dos [tipos de monstro](inimigos.md#tipos-de-monstro) liberados na fase, ponderadas pelo peso de cada um no sorteio (`EnemyKindFormula.AverageMultipliers`). Sem tipos, as duas valem 1. Os projéteis dos atiradores entram no "dano recebido" que a estimativa já ignora.
 - A estimativa ignora o tempo andando e o dano recebido, por isso é otimista; a **eficiência** (menor que 1) compensa.
 - Ouro e XP são ganhos offline: o XP pode subir o herói de nível. A fase não muda e o chefe não é simulado.
 - Os abates entram no contador de monstros das [conquistas](conquistas.md).
@@ -51,7 +53,7 @@ O ganho já foi creditado antes da janela abrir: **Coletar** só fecha, então f
 
 ## Onde está no código
 - `Core/Formulas/OfflineFormula.cs` — a fórmula (`CalculateKills`, `CalculateReward`).
-- `Core/Offline/OfflineProgressCalculator.cs` — junta herói, fase, bônus e config e chama a fórmula.
+- `Core/Offline/OfflineProgressCalculator.cs` — junta herói, fase, bônus e config e chama a fórmula. Tipos de monstro: `Tests/EditMode/Offline/OfflineProgressCalculatorTests.cs`.
 - `Core/Offline/OfflineReport.cs` — resumo para a tela.
 - `Core/Offline/RealTimeGapDetector.cs` — detecta o buraco de tempo com o jogo aberto.
 - `Core/Simulation/GameSimulation.ApplyOfflineProgress` — credita ouro e XP, soma os abates e devolve o `OfflineReport`.

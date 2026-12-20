@@ -110,6 +110,7 @@ MonoBehaviour:
   _sprite: {fileID: 8532545675231169821}
   _fireColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   _frostColor: {r: 0.55, g: 0.85, b: 1, a: 1}
+  _hostileColor: {r: 0.75, g: 0.35, b: 0.9, a: 1}
 --- !u!96 &5942284154854101603
 TrailRenderer:
   serializedVersion: 4

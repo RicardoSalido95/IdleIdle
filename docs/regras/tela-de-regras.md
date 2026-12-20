@@ -19,6 +19,7 @@ Os números do texto (abates por fase, crescimento dos monstros, % por ponto de 
 |---|---|
 | O herói | luta sozinho; o jogador decide o ouro |
 | Fases | abates e chefe para avançar, quanto os monstros crescem, derrota não perde progresso |
+| Monstros | cada tipo de monstro (comum, tanque, rápido, atirador): a partir de que fase, o que muda (vida, ataque, andar, ritmo, ataque de longe, recompensa); some se a lista de tipos estiver vazia |
 | Ouro | de onde vem, onde gastar |
 | XP e nível | barra azul, nível sobe sozinho, bônus por nível |
 | Atributos | efeito de cada um dos oito (Força e Vida multiplicam; tetos da Precisão e do Roubo de vida; Ganância vale offline), preço crescente, +1/+10/+100/Máx |

@@ -93,18 +93,26 @@ namespace IdleIdle.Core.Enemies
 
             EnemyState enemy = default;
             enemy.Id = _nextEnemyId++;
-            enemy.Kind = _random.NextInt(_config.Enemy.KindCount);
             enemy.IsBoss = isBoss;
             enemy.Position = position;
             enemy.PreviousPosition = position;
-            enemy.Stats = isBoss
-                ? BossFormula.StatsForStage(_config.Enemy, _config.Boss, stage)
-                : EnemyScalingFormula.StatsForStage(_config.Enemy, stage);
+            if (isBoss)
+            {
+                enemy.Stats = BossFormula.StatsForStage(_config.Enemy, _config.Boss, stage);
+                enemy.GoldReward = BossFormula.Reward(gold, _config.Boss);
+                enemy.ExperienceReward = BossFormula.Reward(experience, _config.Boss);
+            }
+            else
+            {
+                enemy.Stats = EnemyScalingFormula.StatsForStage(_config.Enemy, stage);
+                enemy.GoldReward = gold;
+                enemy.ExperienceReward = experience;
+            }
+
+            ApplyKind(ref enemy, stage, isBoss);
             enemy.Health = enemy.Stats.MaxHealth;
             // Nasce com o ataque "recarregando": o herói sempre tem a chance do primeiro golpe.
             enemy.AttackCooldown = enemy.Stats.AttackInterval;
-            enemy.GoldReward = isBoss ? BossFormula.Reward(gold, _config.Boss) : gold;
-            enemy.ExperienceReward = isBoss ? BossFormula.Reward(experience, _config.Boss) : experience;
 
             if (!_world.Enemies.TryAdd(enemy))
             {
@@ -113,6 +121,32 @@ namespace IdleIdle.Core.Enemies
 
             _events.RaiseEnemySpawned(new EnemySpawnedEvent(enemy.Id, enemy.Kind, isBoss));
             return true;
+        }
+
+        // Sorteia o tipo do monstro. Sem lista de tipos no balanceamento, o tipo é só visual (como antes).
+        // Com a lista, o monstro comum ganha os multiplicadores do tipo sorteado entre os liberados na
+        // fase. O chefe só sorteia a aparência entre os tipos de perto e mantém a força de chefe: um
+        // chefe tanque ou rápido mudaria demais a dificuldade da fase (ver docs/regras/inimigos.md).
+        private void ApplyKind(ref EnemyState enemy, int stage, bool isBoss)
+        {
+            EnemyKindConfig[] kinds = _config.EnemyVariety.Kinds;
+            if (kinds == null || kinds.Length == 0)
+            {
+                enemy.Kind = _random.NextInt(_config.Enemy.KindCount);
+                return;
+            }
+
+            enemy.Kind = EnemyKindFormula.PickKind(kinds, stage, _random.NextFloat(), meleeOnly: isBoss);
+            if (isBoss)
+            {
+                return;
+            }
+
+            ref readonly EnemyKindConfig kind = ref kinds[enemy.Kind];
+            enemy.Stats = EnemyKindFormula.ApplyToStats(enemy.Stats, kind);
+            enemy.GoldReward = EnemyKindFormula.ApplyToReward(enemy.GoldReward, kind);
+            enemy.ExperienceReward = EnemyKindFormula.ApplyToReward(enemy.ExperienceReward, kind);
+            enemy.ProjectileSpeed = kind.ProjectileSpeed > 0f ? kind.ProjectileSpeed : 0f;
         }
     }
 }

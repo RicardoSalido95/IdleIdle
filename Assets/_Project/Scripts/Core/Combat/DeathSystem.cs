@@ -17,10 +17,13 @@ namespace IdleIdle.Core.Combat
         private readonly GameWorld _world;
         private readonly GameEvents _events;
         private readonly HeroProgression _progression;
+        private readonly EnemyShotSystem _enemyShots;
 
         /// <summary>Cria o sistema de mortes. O XP de cada abate vai para <paramref name="progression"/>.</summary>
-        public DeathSystem(GameConfig config, GameWorld world, GameEvents events, HeroProgression progression)
+        /// <param name="enemyShots">Projéteis dos monstros, cancelados quando o herói cai. Nulo = sem atiradores.</param>
+        public DeathSystem(GameConfig config, GameWorld world, GameEvents events, HeroProgression progression, EnemyShotSystem enemyShots = null)
         {
+            _enemyShots = enemyShots;
             _config = config;
             _world = world;
             _events = events;
@@ -90,7 +93,7 @@ namespace IdleIdle.Core.Combat
             _events.RaiseStageProgressChanged();
         }
 
-        // O herói caiu: todos os inimigos saem e a vida enche. Se era a luta contra o chefe, o chefe
+        // O herói caiu: todos os inimigos (e os projéteis deles) saem e a vida enche. Se era a luta contra o chefe, o chefe
         // vence e a fase entra em treino; se caiu para monstros comuns, os abates da fase zeram e ele
         // tenta de novo (o ouro e o XP ganhos ficam, e compram mais força).
         private void ResolveHeroDefeat()
@@ -102,6 +105,7 @@ namespace IdleIdle.Core.Combat
             }
 
             enemies.Clear();
+            _enemyShots?.CancelAll();
 
             StageProgress stage = _world.Stage;
             if (stage.IsBossFight)
