@@ -40,7 +40,7 @@ MonoBehaviour:
       Defense: 0
       CritChance: 0
       CritMultiplier: 1
-    HealthGrowthPerStage: 1.16
+    HealthGrowthPerStage: 1.17
     AttackGrowthPerStage: 1.1
     BaseGoldReward: 1
     GoldGrowthPerStage: 1.12
@@ -134,3 +134,31 @@ MonoBehaviour:
     GreedCost:
       BaseCost: 50
       Growth: 1.25
+  _passives:
+    MultiShot:
+      UnlockLevel: 10
+      MaxRank: 20
+      ChancePerRank: 0.025
+      DamageFactor: 0.5
+      Cost:
+        BaseCost: 150
+        Growth: 1.6
+    Piercing:
+      UnlockLevel: 20
+      MaxRank: 20
+      ChancePerRank: 0.025
+      DamageFactor: 0.6
+      Cost:
+        BaseCost: 400
+        Growth: 1.6
+    Ricochet:
+      UnlockLevel: 30
+      MaxRank: 20
+      ChancePerRank: 0.025
+      DamageFactor: 0.5
+      Cost:
+        BaseCost: 1000
+        Growth: 1.6
+    PierceReach: 3
+    RicochetRadius: 3.5
+    MaxRicochets: 2

@@ -71,7 +71,7 @@ namespace IdleIdle.Data
                 CritChance = 0f,
                 CritMultiplier = 1f,
             },
-            HealthGrowthPerStage = 1.16f,
+            HealthGrowthPerStage = 1.17f,
             AttackGrowthPerStage = 1.1f,
             BaseGoldReward = 1d,
             GoldGrowthPerStage = 1.12d,
@@ -132,6 +132,22 @@ namespace IdleIdle.Data
             CritDamageCost = new AttributeCostConfig { BaseCost = 25d, Growth = 1.2d },
             LifeStealCost = new AttributeCostConfig { BaseCost = 30d, Growth = 1.2d },
             GreedCost = new AttributeCostConfig { BaseCost = 50d, Growth = 1.25d },
+        };
+
+        // Passivas do arqueiro, compradas com ouro na aba de atributos depois do nível que as libera.
+        // Ver docs/regras/passivas.md.
+        [SerializeField]
+        private PassiveConfig _passives = new PassiveConfig
+        {
+            // Tiro múltiplo: +2,5% de chance por ponto (até 50%) de soltar uma segunda flecha com metade do dano.
+            MultiShot = Passive(unlockLevel: 10, maxRank: 20, chancePerRank: 0.025f, damageFactor: 0.5f, baseCost: 150d, growth: 1.6d),
+            // Flecha perfurante: +2,5% por ponto (até 50%) de atravessar e acertar o monstro de trás com 60% do dano.
+            Piercing = Passive(unlockLevel: 20, maxRank: 20, chancePerRank: 0.025f, damageFactor: 0.6f, baseCost: 400d, growth: 1.6d),
+            // Ricochete: +2,5% por ponto (até 50%) de quicar para o monstro mais perto com metade do dano (até 2 quiques).
+            Ricochet = Passive(unlockLevel: 30, maxRank: 20, chancePerRank: 0.025f, damageFactor: 0.5f, baseCost: 1000d, growth: 1.6d),
+            PierceReach = 3f,
+            RicochetRadius = 3.5f,
+            MaxRicochets = 2,
         };
 
         [SerializeField]
@@ -221,7 +237,19 @@ namespace IdleIdle.Data
         /// <summary>Converte o asset na configuração que o Core usa.</summary>
         public GameConfig ToConfig()
         {
-            return new GameConfig(_simulation, _hero, _enemy, _stage, _offline, _attributes, _boss, _prestige, _achievements, _skills, _enemyVariety);
+            return new GameConfig(_simulation, _hero, _enemy, _stage, _offline, _attributes, _boss, _prestige, _achievements, _skills, _enemyVariety, _passives);
+        }
+
+        private static PassiveSkillConfig Passive(int unlockLevel, int maxRank, float chancePerRank, float damageFactor, double baseCost, double growth)
+        {
+            return new PassiveSkillConfig
+            {
+                UnlockLevel = unlockLevel,
+                MaxRank = maxRank,
+                ChancePerRank = chancePerRank,
+                DamageFactor = damageFactor,
+                Cost = new AttributeCostConfig { BaseCost = baseCost, Growth = growth },
+            };
         }
 
         private static EnemyKindConfig Kind(
@@ -273,6 +301,12 @@ namespace IdleIdle.Data
             // Chances e frações vão de 0 a 1; roubo de vida de 100% deixaria o herói imortal.
             _attributes.MaxCritChance = Mathf.Clamp01(_attributes.MaxCritChance);
             _attributes.MaxLifeSteal = Mathf.Clamp01(_attributes.MaxLifeSteal);
+            ValidatePassive(ref _passives.MultiShot);
+            ValidatePassive(ref _passives.Piercing);
+            ValidatePassive(ref _passives.Ricochet);
+            _passives.PierceReach = Mathf.Max(0f, _passives.PierceReach);
+            _passives.RicochetRadius = Mathf.Max(0f, _passives.RicochetRadius);
+            _passives.MaxRicochets = Mathf.Max(0, _passives.MaxRicochets);
             _attributes.CritChancePerPrecision = Mathf.Max(0f, _attributes.CritChancePerPrecision);
             _attributes.CritDamagePerPoint = Mathf.Max(0f, _attributes.CritDamagePerPoint);
             _attributes.LifeStealPerPoint = Mathf.Max(0f, _attributes.LifeStealPerPoint);
@@ -286,6 +320,17 @@ namespace IdleIdle.Data
 
         // Peso, fase, alcance e projétil nunca negativos; fase mínima 1. Multiplicadores zero o Core
         // já trata como 1 (sem mudança).
+        // Nível, pontos, chance e fator nunca negativos; preço com crescimento de pelo menos 1 (nunca barateia).
+        private static void ValidatePassive(ref PassiveSkillConfig passive)
+        {
+            passive.UnlockLevel = Mathf.Max(1, passive.UnlockLevel);
+            passive.MaxRank = Mathf.Max(0, passive.MaxRank);
+            passive.ChancePerRank = Mathf.Clamp01(passive.ChancePerRank);
+            passive.DamageFactor = Mathf.Max(0f, passive.DamageFactor);
+            passive.Cost.BaseCost = System.Math.Max(0d, passive.Cost.BaseCost);
+            passive.Cost.Growth = System.Math.Max(1d, passive.Cost.Growth);
+        }
+
         private void ValidateEnemyKinds()
         {
             EnemyKindConfig[] kinds = _enemyVariety.Kinds;

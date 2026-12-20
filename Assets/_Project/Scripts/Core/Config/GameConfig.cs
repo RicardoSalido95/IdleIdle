@@ -21,7 +21,8 @@ namespace IdleIdle.Core.Config
             PrestigeConfig prestige,
             AchievementConfig achievements,
             SkillConfig skills = default,
-            EnemyVarietyConfig enemyVariety = default)
+            EnemyVarietyConfig enemyVariety = default,
+            PassiveConfig passives = default)
         {
             Simulation = simulation;
             Hero = hero;
@@ -34,7 +35,11 @@ namespace IdleIdle.Core.Config
             Achievements = achievements;
             Skills = skills;
             EnemyVariety = enemyVariety;
+            Passives = passives;
         }
+
+        /// <summary>Passivas do arqueiro (Tiro múltiplo, Flecha perfurante, Ricochete). Padrão: nenhuma.</summary>
+        public PassiveConfig Passives { get; }
 
         /// <summary>Chefes de fase.</summary>
         public BossConfig Boss { get; }

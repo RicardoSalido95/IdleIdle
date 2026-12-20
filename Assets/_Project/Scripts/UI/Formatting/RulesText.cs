@@ -19,7 +19,7 @@ namespace IdleIdle.UI.Formatting
     public static class RulesText
     {
         /// <summary>Capacidade inicial sugerida para o <see cref="StringBuilder"/> do texto.</summary>
-        public const int SuggestedCapacity = 7200;
+        public const int SuggestedCapacity = 8000;
 
         private const double Percent = 100d;
         private const int TenthsPerUnit = 10;
@@ -37,6 +37,7 @@ namespace IdleIdle.UI.Formatting
             AppendAttributes(builder, config.Attributes);
             AppendDamage(builder, config.Hero);
             AppendSkills(builder, config.Skills);
+            AppendPassives(builder, config.Passives);
             AppendBosses(builder, config.Boss);
             AppendOffline(builder, config.Offline);
             AppendRebirth(builder, config.Prestige);
@@ -45,6 +46,52 @@ namespace IdleIdle.UI.Formatting
         }
 
         // Só aparece se alguma habilidade estiver ligada (recarga maior que zero); ver docs/regras/habilidades.md.
+        // Passivas: só as que existem no balanceamento (máximo acima de zero).
+        private static void AppendPassives(StringBuilder b, in PassiveConfig passives)
+        {
+            if (passives.MultiShot.MaxRank <= 0 && passives.Piercing.MaxRank <= 0 && passives.Ricochet.MaxRank <= 0)
+            {
+                return;
+            }
+
+            Title(b, "Passivas");
+            b.Append("Compradas com ouro na aba de atributos, depois do nível que as libera. Cada ponto aumenta a chance; ");
+            b.Append("elas funcionam sozinhas em todo disparo.\n");
+            if (passives.MultiShot.MaxRank > 0)
+            {
+                PassiveLine(b, "Tiro múltiplo", passives.MultiShot);
+                b.Append("solta uma segunda flecha no monstro mais perto com ");
+                AppendPercent(b, passives.MultiShot.DamageFactor);
+                b.Append(" do dano.\n");
+            }
+
+            if (passives.Piercing.MaxRank > 0)
+            {
+                PassiveLine(b, "Flecha perfurante", passives.Piercing);
+                b.Append("a flecha atravessa e acerta o monstro de trás com ");
+                AppendPercent(b, passives.Piercing.DamageFactor);
+                b.Append(" do dano (uma vez por flecha).\n");
+            }
+
+            if (passives.Ricochet.MaxRank > 0)
+            {
+                PassiveLine(b, "Ricochete", passives.Ricochet);
+                b.Append("a flecha quica para o monstro mais perto com ");
+                AppendPercent(b, passives.Ricochet.DamageFactor);
+                b.Append(" do dano, até ").Append(passives.MaxRicochets).Append(passives.MaxRicochets == 1 ? " vez" : " vezes").Append(".\n");
+            }
+        }
+
+        // "• <b>Ricochete</b> (nível 30, +4% por ponto até 80%): "
+        private static void PassiveLine(StringBuilder b, string name, in PassiveSkillConfig config)
+        {
+            b.Append("• <b>").Append(name).Append("</b> (nível ").Append(config.UnlockLevel).Append(", +");
+            AppendPercent(b, config.ChancePerRank);
+            b.Append(" por ponto até ");
+            AppendPercent(b, PassiveFormula.Chance(config, config.MaxRank));
+            b.Append("): ");
+        }
+
         private static void AppendSkills(StringBuilder b, in SkillConfig skills)
         {
             if (skills.ArrowRainCooldown <= 0f && skills.FireArrowCooldown <= 0f

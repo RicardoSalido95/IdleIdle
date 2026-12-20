@@ -92,7 +92,7 @@ Depois do combate, no mesmo tick, cada inimigo com vida ≤ 0:
 | Distância de nascimento (à frente) | 8,5 |
 | Variação da distância | 0 a 2 |
 | Tipos de monstro | 4, ver [Tipos de monstro](#tipos-de-monstro) (`KindCount` = 3 só vale com a lista de tipos vazia) |
-| Crescimento da vida por fase | ×1,16 |
+| Crescimento da vida por fase | ×1,17 (era ×1,16 até as passivas; ver [decisão](../decisoes/2026-12-20-passivas-do-arqueiro.md)) |
 | Crescimento do ataque por fase | ×1,10 |
 | Ouro na fase 1 | 1 |
 | Crescimento do ouro por fase | ×1,12 |
@@ -123,4 +123,4 @@ Atributos base: ver tabela em [combate](combate.md).
 - **Nenhum tipo liberado na fase** (todos com peso zero ou fase maior): nasce o tipo 0.
 - **Ganho offline**: usa o monstro "médio" da fase: vida e recompensa médias ponderadas pelos pesos dos tipos liberados (ver [ganho offline](ganho-offline.md)).
 - **Save**: nada novo; monstros e projéteis em campo não vão para o save.
-- **Ritmo**: com os tipos de monstro, o teste de ritmo chega à fase 28 em 1 h e 88 em 24 h (antes 29 e 87), dentro dos limites (12–35 e 45–90).
+- **Ritmo**: com os tipos de monstro, o teste de ritmo chegava à fase 28 em 1 h e 88 em 24 h. Com as passivas e a vida crescendo ×1,17, chega à 27 em 1 h e 82 em 24 h, dentro dos limites (12–35 e 45–90).

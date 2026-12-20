@@ -50,9 +50,11 @@ namespace IdleIdle.Core.Simulation
             _enemyShotSystem = new EnemyShotSystem(World, Events);
             _combatSystem = new CombatSystem(World, Events, random, _projectileSystem, config.Hero.ProjectileSpeed);
             _combatSystem.SetEnemyShots(_enemyShotSystem);
+            _combatSystem.SetPassives(config.Passives);
+            _projectileSystem.SetPassives(config.Passives, random);
             _skillSystem = new SkillSystem(World, Events, random, _projectileSystem, config.Hero.ProjectileSpeed, config.Skills);
             _statusEffectSystem = new StatusEffectSystem(World, Events, config.Skills);
-            HeroProgression = new HeroProgression(config.Hero, config.Attributes, World.Hero, World.Wallet, Events);
+            HeroProgression = new HeroProgression(config.Hero, config.Attributes, World.Hero, World.Wallet, Events, config.Passives);
             _deathSystem = new DeathSystem(config, World, Events, HeroProgression, _enemyShotSystem);
             _bossSystem = new BossSystem(World, Events);
             _recenterSystem = new WorldRecenterSystem(World, Events);

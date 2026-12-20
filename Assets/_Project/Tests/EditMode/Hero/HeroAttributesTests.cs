@@ -156,7 +156,7 @@ namespace IdleIdle.Tests.Hero
 
             Assert.That(simulation.World.Hero.Attributes.TotalSpent, Is.EqualTo(20)); // sem limite por nível
             // O snapshot sempre tem um valor por atributo; os que não vieram ficam em zero.
-            Assert.That(simulation.CreateSnapshot().AttributePoints, Is.EqualTo(new[] { 5, 5, 5, 5, 0, 0, 0, 0 }));
+            Assert.That(simulation.CreateSnapshot().AttributePoints, Is.EqualTo(new[] { 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 0 }));
         }
     }
 }

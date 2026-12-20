@@ -30,11 +30,14 @@ namespace IdleIdle.Tests.Stress
 
             GameSimulation simulation = StressConfigs.Simulation();
             int stageAfterFirstMinute = PlayWithBot(simulation, StressConfigs.TicksFor(1d / 60d));
+            int levelAfterFirstMinute = simulation.World.Hero.Level;
             int stageAfterOneHour = PlayWithBot(simulation, StressConfigs.TicksFor(1d) - StressConfigs.TicksFor(1d / 60d));
+            int levelAfterOneHour = simulation.World.Hero.Level;
             int stageAfterOneDay = PlayWithBot(simulation, StressConfigs.TicksFor(24d) - StressConfigs.TicksFor(1d));
 
             // Fica no resultado do teste (XML do Test Runner): é o número que vai para a documentação.
             TestContext.Out.WriteLine($"Ritmo: fase {stageAfterFirstMinute} em 1 min, {stageAfterOneHour} em 1 h, {stageAfterOneDay} em 24 h");
+            TestContext.Out.WriteLine($"Nível do herói: {levelAfterFirstMinute} em 1 min, {levelAfterOneHour} em 1 h, {simulation.World.Hero.Level} em 24 h; passivas em 24 h: {simulation.World.Hero.Attributes.Get(HeroAttribute.MultiShot)}/{simulation.World.Hero.Attributes.Get(HeroAttribute.Piercing)}/{simulation.World.Hero.Attributes.Get(HeroAttribute.Ricochet)}");
 
             Assert.That(stageAfterFirstMinute, Is.GreaterThan(1), "o herói novo deveria passar da fase 1 no primeiro minuto");
             Assert.That(stageAfterOneHour, Is.InRange(FirstHourMinStage, FirstHourMaxStage), "fase depois de 1 hora");

@@ -71,7 +71,7 @@ As [habilidades ativas](habilidades.md) mexem no combate: o **Foco do caçador**
 
 ## Onde está no código
 - `Core/Combat/CombatSystem.cs` — recarga, alvo, alcance, disparo ou dano instantâneo.
-- `Core/Combat/ProjectileSystem.cs`, `ProjectileState.cs`, `ProjectileBuffer.cs` — voo das flechas.
+- `Core/Combat/ProjectileSystem.cs`, `ProjectileState.cs`, `ProjectileBuffer.cs` — voo das flechas. Com as passivas, a flecha pode atravessar ou quicar em vez de terminar, e o disparo pode soltar uma segunda flecha (ver [passivas](passivas.md)).
 - `Core/Combat/CombatRules.cs` — teste de alcance.
 - `Core/Formulas/DamageFormula.cs` — fórmulas de dano, crítico e dps.
 - `Core/Combat/DeathSystem.cs` — o que acontece depois que a vida chega a zero (ver [inimigos](inimigos.md) e [progressão](progressao.md)).

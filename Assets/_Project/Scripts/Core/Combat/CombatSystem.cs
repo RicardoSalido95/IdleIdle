@@ -1,5 +1,7 @@
 using System;
+using IdleIdle.Core.Attributes;
 using IdleIdle.Core.Common;
+using IdleIdle.Core.Config;
 using IdleIdle.Core.Enemies;
 using IdleIdle.Core.Formulas;
 using IdleIdle.Core.Hero;
@@ -23,6 +25,7 @@ namespace IdleIdle.Core.Combat
         private readonly ProjectileSystem _projectiles;
         private readonly float _projectileSpeed;
         private EnemyShotSystem _enemyShots;
+        private PassiveConfig _passives;
 
         /// <summary>Cria o sistema de combate com golpes instantâneos (sem flecha).</summary>
         public CombatSystem(GameWorld world, GameEvents events, DeterministicRandom random)
@@ -49,6 +52,15 @@ namespace IdleIdle.Core.Combat
         public void SetEnemyShots(EnemyShotSystem enemyShots)
         {
             _enemyShots = enemyShots;
+        }
+
+        /// <summary>
+        /// Liga as passivas do arqueiro (o Tiro múltiplo é decidido aqui, no disparo). Sem isso nenhuma passiva
+        /// faz efeito. Chamado uma vez pela <c>GameSimulation</c> ao montar os sistemas.
+        /// </summary>
+        public void SetPassives(in PassiveConfig passives)
+        {
+            _passives = passives;
         }
 
         /// <summary>Processa os ataques de um tick. O herói ataca antes dos inimigos.</summary>
@@ -85,21 +97,54 @@ namespace IdleIdle.Core.Combat
             {
                 float damage = RollHeroDamage(hero, target.Stats.Defense, out bool isCritical);
                 _events.RaiseHeroAttacked(new HeroAttackedEvent(target.Id));
-                bool fired = _projectiles != null && _projectileSpeed > 0f
-                    && _projectiles.TryFire(hero.Position, targetIndex, _projectileSpeed, damage, isCritical);
-                if (!fired)
-                {
-                    // Sem flecha (ou sem espaço para mais uma): o dano entra na hora.
-                    float dealt = MathF.Min(damage, target.Health); // o excesso não conta para o roubo de vida
-                    target.Health -= damage;
-                    _events.RaiseEnemyHit(new EnemyHitEvent(target.Id, damage, isCritical, target.Position.X, target.Position.Y));
-                    LifeStealRule.Apply(hero, dealt, _events);
-                }
+                FireOrHit(hero, targetIndex, damage, isCritical);
+                TryMultiShot(hero, targetIndex, damage, isCritical);
 
                 hero.AttackCooldown += HeroAttackInterval(hero);
             }
 
             ClampReadyCooldown(ref hero.AttackCooldown);
+        }
+
+        // Dispara a flecha; sem flecha (ou sem espaço para mais uma) o dano entra na hora.
+        private void FireOrHit(HeroState hero, int targetIndex, float damage, bool isCritical)
+        {
+            bool fired = _projectiles != null && _projectileSpeed > 0f
+                && _projectiles.TryFire(hero.Position, targetIndex, _projectileSpeed, damage, isCritical);
+            if (fired)
+            {
+                return;
+            }
+
+            ref EnemyState target = ref _world.Enemies[targetIndex];
+            float dealt = MathF.Min(damage, target.Health); // o excesso não conta para o roubo de vida
+            target.Health -= damage;
+            _events.RaiseEnemyHit(new EnemyHitEvent(target.Id, damage, isCritical, target.Position.X, target.Position.Y));
+            LifeStealRule.Apply(hero, dealt, _events);
+        }
+
+        // Tiro múltiplo: com a chance da passiva, uma segunda flecha (com parte do dano) vai no monstro mais perto
+        // depois do alvo, dentro do alcance; sozinho, ela vai no mesmo alvo se ele ainda não estiver condenado.
+        // Só sorteia com pelo menos um ponto, para não mexer na sequência de sorteios de quem não tem a passiva.
+        private void TryMultiShot(HeroState hero, int targetIndex, float damage, bool isCritical)
+        {
+            float chance = PassiveFormula.Chance(_passives.MultiShot, hero.Attributes.Get(HeroAttribute.MultiShot));
+            if (!(chance > 0f) || !PassiveFormula.Roll(chance, _random.NextFloat()))
+            {
+                return;
+            }
+
+            EnemyBuffer enemies = _world.Enemies;
+            int second = EnemyQueries.FindNearestTargetableExcept(enemies, hero.Position, targetIndex, hero.Stats.AttackRange);
+            if (second == EnemyQueries.NoEnemy)
+            {
+                second = targetIndex;
+            }
+
+            if (enemies[second].IsTargetable)
+            {
+                FireOrHit(hero, second, PassiveFormula.ScaledDamage(damage, _passives.MultiShot), isCritical);
+            }
         }
 
         private void EnemiesAttack(float deltaTime)

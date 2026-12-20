@@ -94,6 +94,19 @@ namespace IdleIdle.Tests.UI
         }
 
         [Test]
+        public void Build_PassivesSection_OnlyWithPassives()
+        {
+            string withPassives = Build(TestConfigs.Game(passives: TestConfigs.Passives()));
+            string withoutPassives = Build(TestConfigs.Game());
+
+            Assert.That(withPassives, Does.Contain("Passivas"));
+            Assert.That(withPassives, Does.Contain("<b>Tiro múltiplo</b> (nível 2, +25% por ponto até 100%)"));
+            Assert.That(withPassives, Does.Contain("70% do dano"));
+            Assert.That(withPassives, Does.Contain("até 2 vezes"));
+            Assert.That(withoutPassives, Does.Not.Contain("Passivas"));
+        }
+
+        [Test]
         public void Build_ClearsPreviousContent()
         {
             var builder = new StringBuilder("lixo antigo");

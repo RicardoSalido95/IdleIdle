@@ -58,6 +58,16 @@ namespace IdleIdle.Presentation
         }
 
         /// <summary>
+        /// Volta à cor de flecha comum sem reiniciar o rastro: a flecha de fogo ou gelo que atravessou ou quicou
+        /// perde o efeito (ele fica só no primeiro acerto).
+        /// </summary>
+        public void ClearEffect()
+        {
+            Effect = ArrowEffect.None;
+            ApplyEffectColor(ArrowEffect.None);
+        }
+
+        /// <summary>
         /// Liga o desenho a um projétil arremessado por um monstro (ao sair do pool), na cor dos inimigos.
         /// O id é o do projétil do monstro (<c>EnemyShotState.Id</c>), que tem numeração própria.
         /// </summary>

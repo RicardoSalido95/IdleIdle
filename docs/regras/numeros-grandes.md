@@ -39,7 +39,7 @@ comparação. Sem a saturação aconteceria isto:
 | `OfflineFormula` | ouro offline |
 
 ### Limites de `int`
-- **Pontos por atributo**: no máximo `AttributePoints.MaxPerAttribute` (int máximo ÷ 8 atributos), para que a soma de todos também caiba num `int`. O "Máx" com ouro gigante compra até esse limite.
+- **Pontos por atributo**: no máximo `AttributePoints.MaxPerAttribute` (int máximo ÷ 11 atributos, contando as 3 passivas), para que a soma de todos também caiba num `int`. O "Máx" com ouro gigante compra até esse limite.
 - **Nível**: para em `HeroLevelFormula.MaxLevel`. Na prática o XP necessário vira infinito bem antes.
 - **Fase**: na última fase possível (int máximo) os abates continuam contando, mas a fase não avança.
 
@@ -48,7 +48,7 @@ Valores do `GameBalance` de hoje:
 
 | Valor | Satura em |
 |---|---|
-| Vida do monstro (float, ×1,16 por fase) | fase 574 |
+| Vida do monstro (float, ×1,17 por fase) | fase 543 |
 | Ataque do monstro (float, ×1,1 por fase) | fase 918 |
 | Ouro por monstro (double, ×1,12 por fase) | fase 6 264 |
 | XP por monstro (double, ×1,1 por fase) | fase 7 441 |
@@ -56,7 +56,7 @@ Valores do `GameBalance` de hoje:
 | Preço de um ponto de Força (double, ×1,13) | ponto 5 789 |
 | Ataque do herói (float, ×1,07 por ponto de Força) | ponto 1 277 |
 
-A partir da fase 574 todo monstro tem a mesma vida, o maior float. O jogo continua rodando, mas não
+A partir da fase 543 todo monstro tem a mesma vida, o maior float. O jogo continua rodando, mas não
 é mais possível passar de fase. Para ir além disso, a vida e o ataque precisam virar `double` (o que
 leva o limite para a fase ~5 000) ou um tipo próprio de número grande (mantissa + expoente, sem
 limite prático). Fica para quando o design pedir fases tão altas.

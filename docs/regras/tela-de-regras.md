@@ -32,7 +32,7 @@ Os números do texto (abates por fase, crescimento dos monstros, % por ponto de 
 | Números grandes | K, M, B, T, aa, ab… |
 
 ## Onde está no código
-- `UI/Formatting/RulesText.cs`: monta o texto (rich text do TextMeshPro) a partir do `GameConfig`. Números sem depender da cultura do aparelho (ponto decimal). Os nomes dos monstros vêm de `UI/Formatting/MonsterNames.cs`, os mesmos do anúncio de monstro novo.
+- `UI/Formatting/RulesText.cs`: monta o texto (rich text do TextMeshPro) a partir do `GameConfig`. Números sem depender da cultura do aparelho (ponto decimal). Os nomes dos monstros vêm de `UI/Formatting/MonsterNames.cs`, os mesmos do anúncio de monstro novo. Inclui a seção **Passivas** (só quando o balanceamento tem passivas).
 - `UI/RulesPanel.cs`: abre, fecha, Esc/Voltar; monta o texto uma vez no `Bind`.
 - `App/GameBootstrap.cs`: liga a tela à simulação.
 - `EditorTools/TestSceneBuilder.cs`: `CreateInfoButton` e `CreateRulesPanel` montam o botão e a janela; a janela usa `CreateOverlay` + `CreateScrollText`, as mesmas peças das telas de conquistas, Renascer e "Bem-vindo de volta" (Canvas próprio com `GraphicRaycaster`, `ScrollRect`, `SafeAreaFitter`).

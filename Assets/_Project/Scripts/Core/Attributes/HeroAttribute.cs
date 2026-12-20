@@ -30,12 +30,18 @@ namespace IdleIdle.Core.Attributes
 
         /// <summary>Ganância: mais ouro por monstro.</summary>
         Greed = 7,
+        /// <summary>Passiva Tiro múltiplo: chance de soltar uma segunda flecha (ver <c>docs/regras/passivas.md</c>).</summary>
+        MultiShot = 8,
+        /// <summary>Passiva Flecha perfurante: chance de a flecha atravessar e acertar o monstro de trás.</summary>
+        Piercing = 9,
+        /// <summary>Passiva Ricochete: chance de a flecha quicar para outro monstro perto.</summary>
+        Ricochet = 10,
     }
 
     /// <summary>Informações gerais sobre <see cref="HeroAttribute"/>.</summary>
     public static class HeroAttributes
     {
         /// <summary>Quantos atributos existem. Tamanho do array de pontos.</summary>
-        public const int Count = 8;
+        public const int Count = 11;
     }
 }

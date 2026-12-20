@@ -312,11 +312,12 @@ namespace IdleIdle.EditorTools
         private static readonly string[] AttributeAmountLabels = { "+1", "+10", "+100", "Máx" };
 
         private static readonly string[] AttributeNames =
-            { "Força", "Vida", "Defesa", "Vel. de ataque", "Precisão", "Golpe fatal", "Roubo de vida", "Ganância" };
+            { "Força", "Vida", "Defesa", "Vel. de ataque", "Precisão", "Golpe fatal", "Roubo de vida", "Ganância", "Tiro múltiplo", "Flecha perfurante", "Ricochete" };
         private static readonly HeroAttribute[] AttributeOrder =
         {
             HeroAttribute.Strength, HeroAttribute.Vitality, HeroAttribute.Defense, HeroAttribute.AttackSpeed,
             HeroAttribute.Precision, HeroAttribute.CritDamage, HeroAttribute.LifeSteal, HeroAttribute.Greed,
+            HeroAttribute.MultiShot, HeroAttribute.Piercing, HeroAttribute.Ricochet,
         };
 
         /// <summary>

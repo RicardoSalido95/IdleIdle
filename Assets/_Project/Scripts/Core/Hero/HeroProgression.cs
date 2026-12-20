@@ -20,6 +20,7 @@ namespace IdleIdle.Core.Hero
 
         private readonly HeroConfig _config;
         private readonly AttributeConfig _attributeConfig;
+        private readonly PassiveConfig _passives;
         private readonly HeroState _hero;
         private readonly Wallet _wallet;
         private readonly GameEvents _events;
@@ -28,10 +29,12 @@ namespace IdleIdle.Core.Hero
         private double _bonusMultiplier = BonusFormula.None;
 
         /// <summary>Cria a progressão ligada ao herói e à carteira.</summary>
-        public HeroProgression(HeroConfig config, AttributeConfig attributeConfig, HeroState hero, Wallet wallet, GameEvents events)
+        /// <param name="passives">Passivas do arqueiro (preço, nível que libera e máximo de pontos). Padrão: nenhuma.</param>
+        public HeroProgression(HeroConfig config, AttributeConfig attributeConfig, HeroState hero, Wallet wallet, GameEvents events, PassiveConfig passives = default)
         {
             _config = config;
             _attributeConfig = attributeConfig;
+            _passives = passives;
             _hero = hero;
             _wallet = wallet;
             _events = events;
@@ -95,13 +98,13 @@ namespace IdleIdle.Core.Hero
         /// <param name="count">Quantos pontos esse preço compra (0 se não dá para pagar nenhum).</param>
         public double PurchaseCost(HeroAttribute attribute, int requested, out int count)
         {
-            AttributeCostConfig cost = _attributeConfig.CostFor(attribute);
+            AttributeCostConfig cost = CostFor(attribute);
             int owned = _hero.Attributes.Get(attribute);
             // Limitado também ao que cabe no atributo: com ouro gigante (ou preço fixo) o "Máx"
-            // compraria mais pontos do que um int guarda.
+            // compraria mais pontos do que um int guarda. Passiva trancada ou no máximo: nada cabe.
             int affordable = Math.Min(
                 AttributeCostFormula.MaxAffordable(cost, owned, _wallet.Gold),
-                _hero.Attributes.RemainingCapacity(attribute));
+                RemainingCapacity(attribute));
             count = AttributeCostFormula.ClampToAffordable(requested, affordable);
             if (count == 0)
             {
@@ -116,8 +119,50 @@ namespace IdleIdle.Core.Hero
         /// <summary>Se o ouro paga pelo menos um ponto no atributo.</summary>
         public bool CanBuyAttribute(HeroAttribute attribute)
         {
-            AttributeCostConfig cost = _attributeConfig.CostFor(attribute);
-            return _wallet.CanAfford(AttributeCostFormula.NextCost(cost, _hero.Attributes.Get(attribute)));
+            AttributeCostConfig cost = CostFor(attribute);
+            return RemainingCapacity(attribute) > 0
+                && _wallet.CanAfford(AttributeCostFormula.NextCost(cost, _hero.Attributes.Get(attribute)));
+        }
+
+        /// <summary>
+        /// Se o atributo pode receber pontos agora. Atributos comuns: sempre. Passivas: só a partir do nível que
+        /// as libera (e se existem no balanceamento).
+        /// </summary>
+        public bool IsUnlocked(HeroAttribute attribute)
+        {
+            return !PassiveConfig.IsPassive(attribute) || PassiveFormula.IsUnlocked(_passives.For(attribute), _hero.Level);
+        }
+
+        /// <summary>Nível do herói que libera o atributo (1 para os atributos comuns).</summary>
+        public int UnlockLevel(HeroAttribute attribute)
+        {
+            return PassiveConfig.IsPassive(attribute) ? _passives.For(attribute).UnlockLevel : HeroLevelFormula.FirstLevel;
+        }
+
+        /// <summary>Se o atributo tem teto de pontos e já chegou nele (só as passivas têm teto).</summary>
+        public bool IsMaxed(HeroAttribute attribute)
+        {
+            return PassiveConfig.IsPassive(attribute)
+                && _hero.Attributes.Get(attribute) >= _passives.For(attribute).MaxRank;
+        }
+
+        // Preço: atributos comuns no AttributeConfig; passivas no PassiveConfig.
+        private AttributeCostConfig CostFor(HeroAttribute attribute)
+        {
+            return PassiveConfig.IsPassive(attribute) ? _passives.For(attribute).Cost : _attributeConfig.CostFor(attribute);
+        }
+
+        // Quantos pontos ainda cabem: o limite do int para todos e, nas passivas, o teto e o nível que libera.
+        private int RemainingCapacity(HeroAttribute attribute)
+        {
+            int capacity = _hero.Attributes.RemainingCapacity(attribute);
+            if (!PassiveConfig.IsPassive(attribute))
+            {
+                return capacity;
+            }
+
+            int ranks = PassiveFormula.RemainingRanks(_passives.For(attribute), _hero.Attributes.Get(attribute), _hero.Level);
+            return Math.Min(capacity, ranks);
         }
 
         /// <summary>

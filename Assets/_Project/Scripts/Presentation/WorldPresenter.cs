@@ -92,6 +92,7 @@ namespace IdleIdle.Presentation
             events.HeroAttacked += OnHeroAttacked;
             events.ProjectileFired += OnProjectileFired;
             events.ProjectileEnded += OnProjectileEnded;
+            events.ProjectileRedirected += OnProjectileRedirected;
             events.StageChanged += OnStageChanged;
             events.WorldRecentered += OnWorldRecentered;
             events.HeroDefeated += OnHeroDefeated;
@@ -128,6 +129,7 @@ namespace IdleIdle.Presentation
             events.HeroAttacked -= OnHeroAttacked;
             events.ProjectileFired -= OnProjectileFired;
             events.ProjectileEnded -= OnProjectileEnded;
+            events.ProjectileRedirected -= OnProjectileRedirected;
             events.StageChanged -= OnStageChanged;
             events.WorldRecentered -= OnWorldRecentered;
             events.SkillCast -= OnSkillCast;
@@ -222,7 +224,9 @@ namespace IdleIdle.Presentation
                 }
 
                 float hitHeight = _activeEnemies.TryGetValue(projectile.TargetEnemyId, out EnemyView target) ? target.HitHeight : launchOffset.y;
-                Vector3 start = VectorConversions.ToWorld(projectile.StartPosition) + new Vector3(launchOffset.x, launchOffset.y, 0f);
+                // Flecha que atravessou ou quicou sai do corpo do monstro, não da mão do herói.
+                Vector3 startOffset = projectile.IsRedirected ? new Vector3(0f, hitHeight, 0f) : new Vector3(launchOffset.x, launchOffset.y, 0f);
+                Vector3 start = VectorConversions.ToWorld(projectile.StartPosition) + startOffset;
                 Vector3 end = VectorConversions.ToWorld(projectile.TargetPosition) + new Vector3(0f, hitHeight, 0f);
                 Vector3 current = VectorConversions.Interpolate(projectile.PreviousPosition, projectile.Position, alpha);
 
@@ -420,6 +424,21 @@ namespace IdleIdle.Presentation
 
                 _arrowPool.Release(arrow);
             }
+        }
+
+        // Atravessou ou quicou: a flecha de fogo ou gelo explode aqui (o efeito ficou neste acerto) e segue comum.
+        private void OnProjectileRedirected(ProjectileRedirectedEvent data)
+        {
+            if (!_activeArrows.TryGetValue(data.ProjectileId, out ArrowView arrow) || arrow.Effect == ArrowEffect.None)
+            {
+                return;
+            }
+
+            var kind = arrow.Effect == ArrowEffect.Fire
+                ? SkillEffectPlayer.Kind.FireExplosion
+                : SkillEffectPlayer.Kind.FrostExplosion;
+            PlaySkillEffect(kind, arrow.transform.position);
+            arrow.ClearEffect();
         }
 
         private void OnSkillCast(SkillCastEvent data)

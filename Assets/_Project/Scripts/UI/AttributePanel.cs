@@ -1,6 +1,7 @@
 using System;
 using System.Text;
 using IdleIdle.Core.Attributes;
+using IdleIdle.Core.Config;
 using IdleIdle.Core.Formulas;
 using IdleIdle.Core.Hero;
 using IdleIdle.Core.Simulation;
@@ -41,6 +42,12 @@ namespace IdleIdle.UI
         private const string LifeStealSuffix = " do dano";
         private const string GreedPrefix = "Ouro +";
         private const char SpentPrefix = '+';
+        private const string MultiShotPrefix = "2ª flecha ";
+        private const string PiercingPrefix = "Atravessa ";
+        private const string RicochetPrefix = "Quica ";
+        private const string LockedPrefix = "Libera no nível ";
+        private const string MaxedLabel = "Máx";
+        private const string MaxedCost = "—";
         private const float ChevronOpenDegrees = 180f;
         private const float SnapThreshold = 0.5f;
 
@@ -311,6 +318,23 @@ namespace IdleIdle.UI
             double cost = progression.PurchaseCost(row.Attribute, requested, out int count);
             row.PlusButton.interactable = count > 0;
 
+            // Passiva no teto: o botão mostra "Máx" e nenhum preço.
+            if (progression.IsMaxed(row.Attribute))
+            {
+                // Comparação explícita com null: o ?. ignora o "null" do Unity em objetos destruídos.
+                if (row.CountText != null)
+                {
+                    row.CountText.SetText(MaxedLabel);
+                }
+
+                if (row.CostText != null)
+                {
+                    row.CostText.SetText(MaxedCost);
+                }
+
+                return;
+            }
+
             if (row.CountText != null)
             {
                 int shown = count > 0 ? count : (requested == AttributeSpendAmounts.All ? 1 : requested);
@@ -330,6 +354,23 @@ namespace IdleIdle.UI
         private void OnGoldChanged(double gold) => Refresh();
 
         // Escreve no buffer o valor do atributo de combate que o ponto melhora.
+        // Passiva: "Libera no nível 10" enquanto trancada; depois a chance atual ("Atravessa 16%"), que vem da
+        // fórmula do Core.
+        private void WritePassive(HeroAttribute attribute, HeroState hero, string prefix)
+        {
+            var progression = _simulation.HeroProgression;
+            if (!progression.IsUnlocked(attribute))
+            {
+                _textBuffer.Append(LockedPrefix);
+                NumberFormatter.AppendInteger(_textBuffer, progression.UnlockLevel(attribute));
+                return;
+            }
+
+            PassiveSkillConfig config = _simulation.Config.Passives.For(attribute);
+            _textBuffer.Append(prefix);
+            RulesText.AppendPercent(_textBuffer, PassiveFormula.Chance(config, hero.Attributes.Get(attribute)));
+        }
+
         private void WriteValue(HeroAttribute attribute, HeroState hero)
         {
             CombatStats stats = hero.Stats;
@@ -369,6 +410,15 @@ namespace IdleIdle.UI
                     // Só mostra: o multiplicador vem da fórmula do Core.
                     _textBuffer.Append(GreedPrefix);
                     RulesText.AppendPercent(_textBuffer, AttributeFormula.GoldMultiplier(hero.Attributes, _simulation.Config.Attributes) - 1d);
+                    break;
+                case HeroAttribute.MultiShot:
+                    WritePassive(attribute, hero, MultiShotPrefix);
+                    break;
+                case HeroAttribute.Piercing:
+                    WritePassive(attribute, hero, PiercingPrefix);
+                    break;
+                case HeroAttribute.Ricochet:
+                    WritePassive(attribute, hero, RicochetPrefix);
                     break;
             }
         }

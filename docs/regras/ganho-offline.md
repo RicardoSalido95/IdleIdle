@@ -63,6 +63,7 @@ O ganho já foi creditado antes da janela abrir: **Coletar** só fecha, então f
 - Testes: `Tests/EditMode/Formulas/OfflineFormulaTests.cs`, `Tests/EditMode/Offline/RealTimeGapDetectorTests.cs`, `Tests/EditMode/Simulation/GameSimulationTests.cs` (ouro, XP, abates e limite).
 
 ## Casos especiais
+- **Passivas do arqueiro** (Tiro múltiplo, Flecha perfurante, Ricochete) **não entram** no ganho offline: o cálculo usa o dano de uma flecha por ataque. Fica um pouco abaixo do que o herói faria jogando, nunca acima (ver [passivas](passivas.md)).
 - **Relógio do aparelho voltou no tempo** (tempo fora negativo): ganho zero.
 - **Relógio adiantado de propósito** (fácil no PC): limitado pelas horas máximas. Não há verificação de hora em servidor.
 - **Buracos menores que 5 s** (travadinhas): ignorados; perde-se no máximo esse tempo de simulação.

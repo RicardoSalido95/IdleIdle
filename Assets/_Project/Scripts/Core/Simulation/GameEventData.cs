@@ -114,6 +114,29 @@ namespace IdleIdle.Core.Simulation
         public bool HitTarget { get; }
     }
 
+    /// <summary>
+    /// Uma flecha acertou e, pela Flecha perfurante ou pelo Ricochete, seguiu voando para outro monstro (não terminou).
+    /// </summary>
+    public readonly struct ProjectileRedirectedEvent
+    {
+        /// <summary>Cria o evento.</summary>
+        public ProjectileRedirectedEvent(int projectileId, int newTargetEnemyId, bool pierced)
+        {
+            ProjectileId = projectileId;
+            NewTargetEnemyId = newTargetEnemyId;
+            Pierced = pierced;
+        }
+
+        /// <summary>Flecha que mudou de alvo.</summary>
+        public int ProjectileId { get; }
+
+        /// <summary>Monstro que ela persegue agora.</summary>
+        public int NewTargetEnemyId { get; }
+
+        /// <summary><c>true</c> se atravessou (Flecha perfurante); <c>false</c> se quicou (Ricochete).</summary>
+        public bool Pierced { get; }
+    }
+
     /// <summary>O herói acertou um inimigo.</summary>
     public readonly struct EnemyHitEvent
     {

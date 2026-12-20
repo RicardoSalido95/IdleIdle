@@ -36,7 +36,7 @@ Os chefes quase não mudaram o ritmo de antes (que era 2, 8, 16, 23, 50, 64 e 77
 
 - O começo é rápido de propósito: o jogador novo passa da fase 1 no primeiro minuto e vê o herói ficar mais forte. Depois o ritmo cai.
 - O herói morre com frequência e repete a fase ou perde para o chefe; isso faz parte do ritmo (o ouro continua entrando e compra mais pontos, e herói mais forte tenta o chefe de novo sozinho).
-- O teste `Tests/EditMode/Stress/BalancePaceStressTests.cs` falha se o ritmo sair da faixa (fase 12–35 em 1 h, 45–90 em 24 h). Mudou o ritmo de propósito? Atualize as faixas e esta tabela.
+- O teste `Tests/EditMode/Stress/BalancePaceStressTests.cs` falha se o ritmo sair da faixa (fase 12–35 em 1 h, 45–90 em 24 h). Mudou o ritmo de propósito? Atualize as faixas e esta tabela. Medida mais recente (com passivas e vida ×1,17): fase 3 em 1 min, 27 em 1 h e 82 em 24 h; herói no nível 5, 25 e 62. O teste também escreve esses números no resultado.
 
 ### XP e nível do herói
 Cada inimigo derrotado dá XP (ver [inimigos](inimigos.md)). Quando o XP acumulado chega ao necessário, o herói sobe de nível **sozinho**; a sobra passa para o nível seguinte.

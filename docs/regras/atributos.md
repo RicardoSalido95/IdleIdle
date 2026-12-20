@@ -1,7 +1,7 @@
 # Atributos (comprados com ouro)
 
 ## Objetivo
-Dar ao jogador escolhas de como fortalecer o herói: ele gasta o ouro dos abates em oito atributos: Força, Vida, Defesa, Velocidade de ataque, Precisão, Golpe fatal, Roubo de vida e Ganância. Não há limite pelo nível: o limite é o ouro.
+Dar ao jogador escolhas de como fortalecer o herói: ele gasta o ouro dos abates em oito atributos: Força, Vida, Defesa, Velocidade de ataque, Precisão, Golpe fatal, Roubo de vida e Ganância. Não há limite pelo nível: o limite é o ouro. Na mesma aba ficam as três **passivas** do arqueiro (Tiro múltiplo, Flecha perfurante e Ricochete), que usam a mesma compra mas liberam por nível e têm teto de pontos; ver [passivas](passivas.md).
 
 ## Descrição
 
@@ -15,7 +15,7 @@ máximo que dá     = piso(log(1 + ouro × (crescimento − 1) / preço(n)) / lo
 - Com crescimento 1 o preço é fixo: `preço de k pontos = preço × k`.
 - O "máximo que dá" é conferido com a soma e ajustado em ±1, porque o logaritmo em ponto flutuante pode errar na borda (ouro exatamente igual ao preço).
 - Não há como devolver pontos (redistribuição fica para depois).
-- Cada atributo guarda no máximo `AttributePoints.MaxPerAttribute` pontos (o maior `int` dividido pelo número de atributos, 8), para a soma de todos caber num `int`. O "Máx" com ouro gigante, ou com preço fixo, para aí. Ver [números grandes](numeros-grandes.md).
+- Cada atributo guarda no máximo `AttributePoints.MaxPerAttribute` pontos (o maior `int` dividido pelo número de atributos, 11 contando as passivas), para a soma de todos caber num `int`. O "Máx" com ouro gigante, ou com preço fixo, para aí. Ver [números grandes](numeros-grandes.md).
 
 ### Quantidade por toque (+1, +10, +100, Máx)
 O jogador escolhe quantos pontos cada botão compra. A compra nunca passa do que o ouro paga:

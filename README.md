@@ -74,7 +74,7 @@ Como o Core conversa com o resto:
 | `Enemies/` | `EnemyState`, `EnemyBuffer` (array fixo), `EnemyKind` (comum, tanque, rápido, atirador), `EnemySpawnSystem` (nascimento à frente do herói, tipo sorteado pela fase), `EnemyQueries` (mais próximo, alvo válido, por id) |
 | `Hero/` | `HeroState`, `HeroProgression` (XP e nível, compra de pontos de atributo com ouro) |
 | `Attributes/` | `HeroAttribute` (Força, Vida, Defesa, Velocidade), `AttributePoints` (pontos comprados), `AttributeSpendAmounts` |
-| `Formulas/` | **Todos os cálculos**, como funções puras: dano, escala dos inimigos, XP e nível do herói, atributos e preço dos atributos, roubo de vida, ouro da Ganância, tipos de monstro, bioma por fase, ganho offline, chefe, Almas e bônus permanente, habilidades |
+| `Formulas/` | **Todos os cálculos**, como funções puras: dano, escala dos inimigos, XP e nível do herói, atributos e preço dos atributos, roubo de vida, ouro da Ganância, tipos de monstro, bioma por fase, ganho offline, chefe, Almas e bônus permanente, habilidades, passivas |
 | `Economy/` | `Wallet` (ouro) |
 | `Progression/` | `StageProgress` (fase atual, abates, chefe e modo treino), `BossSystem` (tempo do chefe) |
 | `Prestige/` | `PrestigeState` (Almas e quantas vezes renasceu) |
@@ -104,6 +104,7 @@ Como o Core conversa com o resto:
 | Renascer e Almas | `Core/Simulation/GameSimulation.TryRebirth` + `Core/Formulas/PrestigeFormula` + `UI/RebirthPanel` + [docs/regras/renascer.md](docs/regras/renascer.md) |
 | Conquistas (lista, metas, bônus) | Asset `GameBalance` + `Core/Achievements/` + `UI/AchievementsPanel` + [docs/regras/conquistas.md](docs/regras/conquistas.md) |
 | Habilidades ativas (valores, botões, efeitos) | Asset `GameBalance` (`_skills`) + `Core/Skills/` + `Core/Formulas/SkillFormula` + `UI/SkillBar` + `Presentation/SkillEffectPlayer` + [docs/regras/habilidades.md](docs/regras/habilidades.md) |
+| Passivas do arqueiro (Tiro múltiplo, Flecha perfurante, Ricochete) | Asset `GameBalance` (`_passives`) + `Core/Formulas/PassiveFormula` + `Core/Combat/CombatSystem` e `ProjectileSystem` + `UI/AttributePanel` + [docs/regras/passivas.md](docs/regras/passivas.md) |
 | Velocidade do jogo (1x, 2x, 3x) | `Core/Simulation/GameSpeed` + `App/GameBootstrap.ApplyGameSpeed` + `UI/SpeedButton` + [docs/regras/velocidade-do-jogo.md](docs/regras/velocidade-do-jogo.md) |
 | Força dos monstros nas primeiras fases | Asset `GameBalance` (`EarlyStagesEnd`, `EarlyStageWeakness`) + `Core/Formulas/EnemyScalingFormula.EarlyStageFactor` + [docs/regras/inimigos.md](docs/regras/inimigos.md) |
 | Tela Bem-vindo de volta | `UI/OfflinePanel` + `Core/Offline/OfflineReport` + [docs/regras/ganho-offline.md](docs/regras/ganho-offline.md) |
@@ -156,7 +157,7 @@ Assets/_Project/
 
 ## Rodar a cena
 
-A cena `Game.unity` é jogável com a arte enviada: o **arqueiro** corre para a direita, o cenário (campo, montanhas, deserto, trocando a cada 5 fases) rola com paralaxe, e 4 tipos de **monstro** aparecem à frente (Orc comum, Ogro tanque, Goblin rápido e Orc lançador, que arremessa projéteis de longe), liberados conforme a fase avança. Os bonecos têm animação com volume "3D" feita por código (luz de borda, sombra no chão, giro em Y, achatar e esticar). O arqueiro para e atira flechas com o tranco da corda; os monstros dão o bote, piscam e tremem ao serem atingidos, mostram barra de vida, pulam girando ao morrer e dão ouro e XP; um número "+X XP" voa do monstro até a **barra de XP** no topo, que enche e sobe o nível sozinha; a fase avança a cada 10 abates. Embaixo, a aba **Atributos** (toque ou clique no título) abre até a metade da tela com oito atributos comprados com ouro (Força, Vida, Defesa, Velocidade de ataque, Precisão, Golpe fatal, Roubo de vida e Ganância), numa lista que rola, e a escolha de quantos pontos cada botão compra (+1, +10, +100 ou Máx). A câmera sobe quando a aba abre, para a batalha nunca ficar coberta.
+A cena `Game.unity` é jogável com a arte enviada: o **arqueiro** corre para a direita, o cenário (campo, montanhas, deserto, trocando a cada 5 fases) rola com paralaxe, e 4 tipos de **monstro** aparecem à frente (Orc comum, Ogro tanque, Goblin rápido e Orc lançador, que arremessa projéteis de longe), liberados conforme a fase avança. Os bonecos têm animação com volume "3D" feita por código (luz de borda, sombra no chão, giro em Y, achatar e esticar). O arqueiro para e atira flechas com o tranco da corda; os monstros dão o bote, piscam e tremem ao serem atingidos, mostram barra de vida, pulam girando ao morrer e dão ouro e XP; um número "+X XP" voa do monstro até a **barra de XP** no topo, que enche e sobe o nível sozinha; a fase avança a cada 10 abates. Embaixo, a aba **Atributos** (toque ou clique no título) abre até a metade da tela com oito atributos comprados com ouro (Força, Vida, Defesa, Velocidade de ataque, Precisão, Golpe fatal, Roubo de vida e Ganância) e as três passivas do arqueiro (Tiro múltiplo, Flecha perfurante e Ricochete, liberadas nos níveis 10, 20 e 30), numa lista que rola, e a escolha de quantos pontos cada botão compra (+1, +10, +100 ou Máx). A câmera sobe quando a aba abre, para a batalha nunca ficar coberta.
 
 **No editor (Play):** abra `Assets/_Project/Scenes/Game.unity` e aperte **Play**. Para ver como no celular ou no PC, escolha no Game view uma resolução retrato (1080×2340 ou 540×960).
 
@@ -218,6 +219,7 @@ docs/
 | [Renascer](docs/regras/renascer.md) | | [Atributos de crítico, roubo e ganância](docs/decisoes/2026-12-20-atributos-de-critico-roubo-e-ganancia.md) | |
 | [Conquistas](docs/regras/conquistas.md) | | [Habilidades ativas](docs/decisoes/2026-12-20-habilidades-ativas.md) | |
 | [Habilidades](docs/regras/habilidades.md) | | [Velocidade e começo mais leve](docs/decisoes/2026-12-20-velocidade-e-comeco-mais-leve.md) | |
+| [Passivas](docs/regras/passivas.md) | | [Passivas do arqueiro e vida ×1,17](docs/decisoes/2026-12-20-passivas-do-arqueiro.md) | |
 | [Velocidade do jogo](docs/regras/velocidade-do-jogo.md) | | [Monstros com comportamento](docs/decisoes/2026-12-20-monstros-com-comportamento.md) | |
 | [Arte](docs/regras/arte.md), [Pedido de arte para IA](docs/regras/arte-pedido-gpt.md), [Monstros e cenário animados](docs/regras/arte-pedido-monstros-cenario.md), [Arte de terceiros](docs/regras/arte-de-terceiros.md) | | | |
 | [Efeitos de combate](docs/regras/efeitos-de-combate.md) | | | |

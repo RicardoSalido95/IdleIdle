@@ -155,6 +155,20 @@ namespace IdleIdle.Tests
         /// <param name="achievements">Conquistas; nulo = nenhuma (os bônus não atrapalham as contas dos outros testes).</param>
         /// <param name="skills">Habilidades; nulo = desligadas (não mexem no combate dos outros testes).</param>
         /// <param name="enemyVariety">Tipos de monstro; nulo = nenhum (o tipo só muda a aparência).</param>
+        /// <summary>
+        /// Passivas de teste: liberam nos níveis 2, 3 e 4, até 4 pontos, +25% por ponto (4 pontos = sempre),
+        /// dano ×0,5 (Tiro múltiplo e Ricochete) e ×0,7 (perfurante), alcance 3, até 2 quiques, preço 10 dobrando.
+        /// </summary>
+        public static PassiveConfig Passives() => new PassiveConfig
+        {
+            MultiShot = new PassiveSkillConfig { UnlockLevel = 2, MaxRank = 4, ChancePerRank = 0.25f, DamageFactor = 0.5f, Cost = Doubling() },
+            Piercing = new PassiveSkillConfig { UnlockLevel = 3, MaxRank = 4, ChancePerRank = 0.25f, DamageFactor = 0.7f, Cost = Doubling() },
+            Ricochet = new PassiveSkillConfig { UnlockLevel = 4, MaxRank = 4, ChancePerRank = 0.25f, DamageFactor = 0.5f, Cost = Doubling() },
+            PierceReach = 3f,
+            RicochetRadius = 3f,
+            MaxRicochets = 2,
+        };
+
         public static GameConfig Game(
             HeroConfig? hero = null,
             EnemyConfig? enemy = null,
@@ -165,7 +179,8 @@ namespace IdleIdle.Tests
             PrestigeConfig? prestige = null,
             AchievementConfig? achievements = null,
             SkillConfig? skills = null,
-            EnemyVarietyConfig? enemyVariety = null)
+            EnemyVarietyConfig? enemyVariety = null,
+            PassiveConfig? passives = null)
         {
             return new GameConfig(
                 new SimulationConfig { TicksPerSecond = 20, MaxTicksPerFrame = 5 },
@@ -178,7 +193,8 @@ namespace IdleIdle.Tests
                 prestige ?? Prestige(),
                 achievements ?? new AchievementConfig { Definitions = new AchievementDefinition[0] },
                 skills ?? default,
-                enemyVariety ?? default);
+                enemyVariety ?? default,
+                passives ?? default);
         }
     }
 }

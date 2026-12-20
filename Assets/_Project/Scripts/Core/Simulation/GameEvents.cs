@@ -48,6 +48,9 @@ namespace IdleIdle.Core.Simulation
         /// <summary>Uma flecha chegou ao destino (acertou ou não) e saiu do mundo.</summary>
         public event Action<ProjectileEndedEvent> ProjectileEnded;
 
+        /// <summary>Uma flecha acertou e seguiu para outro monstro (Flecha perfurante ou Ricochete).</summary>
+        public event Action<ProjectileRedirectedEvent> ProjectileRedirected;
+
         /// <summary>
         /// O mundo foi deslocado em X para voltar à origem (ver <c>WorldRecenterSystem</c>). Recebe o
         /// deslocamento (negativo). Quem guarda posições do mundo fora do Core soma este valor a elas.
@@ -117,6 +120,8 @@ namespace IdleIdle.Core.Simulation
         internal void RaiseProjectileFired(ProjectileFiredEvent data) => ProjectileFired?.Invoke(data);
 
         internal void RaiseProjectileEnded(ProjectileEndedEvent data) => ProjectileEnded?.Invoke(data);
+
+        internal void RaiseProjectileRedirected(ProjectileRedirectedEvent data) => ProjectileRedirected?.Invoke(data);
 
         internal void RaiseWorldRecentered(float shiftX) => WorldRecentered?.Invoke(shiftX);
 

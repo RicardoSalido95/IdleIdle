@@ -38,5 +38,17 @@ namespace IdleIdle.Core.Combat
 
         /// <summary>Efeito ao acertar (fogo ou gelo das habilidades). Comum: nenhum.</summary>
         public ArrowEffect Effect;
+
+        /// <summary>Se a flecha já atravessou um monstro (Flecha perfurante atravessa uma vez só).</summary>
+        public bool HasPierced;
+
+        /// <summary>Quantas vezes a flecha já quicou (Ricochete).</summary>
+        public int Ricochets;
+
+        /// <summary>
+        /// Se a flecha saiu de um monstro (atravessou ou quicou) em vez do arco: a tela desenha a saída na altura
+        /// do corpo do monstro, não na mão do herói.
+        /// </summary>
+        public bool IsRedirected => HasPierced || Ricochets > 0;
     }
 }

@@ -51,7 +51,7 @@ namespace IdleIdle.Tests.Stress
                     MaxHealth = 20f, Attack = 2f, AttacksPerSecond = 0.8f, AttackRange = 2f,
                     MoveSpeed = 1.6f, Defense = 0f, CritChance = 0f, CritMultiplier = 1f,
                 },
-                HealthGrowthPerStage = 1.16f,
+                HealthGrowthPerStage = 1.17f,
                 AttackGrowthPerStage = 1.1f,
                 BaseGoldReward = 1d,
                 GoldGrowthPerStage = 1.12d,
@@ -93,7 +93,19 @@ namespace IdleIdle.Tests.Stress
             new PrestigeConfig { UnlockStage = 25, SoulsAtUnlock = 3d, SoulsExponent = 2d, BonusPerSoul = 0.1d },
             ProductionAchievements(),
             ProductionSkills(),
-            ProductionEnemyVariety());
+            ProductionEnemyVariety(),
+            ProductionPassives());
+
+        /// <summary>Passivas iguais às do jogo (Tiro múltiplo no 10, perfurante no 20, Ricochete no 30).</summary>
+        public static PassiveConfig ProductionPassives() => new PassiveConfig
+        {
+            MultiShot = new PassiveSkillConfig { UnlockLevel = 10, MaxRank = 20, ChancePerRank = 0.025f, DamageFactor = 0.5f, Cost = new AttributeCostConfig { BaseCost = 150d, Growth = 1.6d } },
+            Piercing = new PassiveSkillConfig { UnlockLevel = 20, MaxRank = 20, ChancePerRank = 0.025f, DamageFactor = 0.6f, Cost = new AttributeCostConfig { BaseCost = 400d, Growth = 1.6d } },
+            Ricochet = new PassiveSkillConfig { UnlockLevel = 30, MaxRank = 20, ChancePerRank = 0.025f, DamageFactor = 0.5f, Cost = new AttributeCostConfig { BaseCost = 1000d, Growth = 1.6d } },
+            PierceReach = 3f,
+            RicochetRadius = 3.5f,
+            MaxRicochets = 2,
+        };
 
         /// <summary>Tipos de monstro iguais aos do jogo (comum, tanque, rápido, atirador).</summary>
         public static EnemyVarietyConfig ProductionEnemyVariety() => new EnemyVarietyConfig

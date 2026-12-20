@@ -1,8 +1,10 @@
 using System;
 using System.Numerics;
+using IdleIdle.Core.Attributes;
 using IdleIdle.Core.Common;
 using IdleIdle.Core.Config;
 using IdleIdle.Core.Enemies;
+using IdleIdle.Core.Formulas;
 using IdleIdle.Core.Skills;
 using IdleIdle.Core.Simulation;
 
@@ -10,7 +12,9 @@ namespace IdleIdle.Core.Combat
 {
     /// <summary>
     /// Voo das flechas: cada uma persegue o alvo e aplica o dano quando chega. Se o alvo sumir antes,
-    /// ela termina no último ponto conhecido sem acertar. Regra em <c>docs/regras/combate.md</c>.
+    /// ela termina no último ponto conhecido sem acertar. Com as passivas, a flecha pode atravessar o monstro
+    /// (Flecha perfurante) ou quicar para outro (Ricochete) em vez de terminar. Regra em <c>docs/regras/combate.md</c>. Passivas em
+    /// <c>docs/regras/passivas.md</c>.
     /// </summary>
     /// <remarks>
     /// O dano só entra na chegada (e não no disparo) para a vida do monstro cair no mesmo instante em
@@ -23,6 +27,8 @@ namespace IdleIdle.Core.Combat
         private readonly GameWorld _world;
         private readonly GameEvents _events;
         private readonly SkillConfig _skills;
+        private PassiveConfig _passives;
+        private DeterministicRandom _random;
         private int _nextProjectileId = FirstProjectileId;
 
         /// <summary>Cria o sistema de projéteis sem habilidades (flechas de fogo e gelo não fazem efeito).</summary>
@@ -38,6 +44,17 @@ namespace IdleIdle.Core.Combat
             _world = world;
             _events = events;
             _skills = skills;
+        }
+
+        /// <summary>
+        /// Liga a Flecha perfurante e o Ricochete. Sem isso as flechas sempre terminam no primeiro acerto.
+        /// Chamado uma vez pela <c>GameSimulation</c> ao montar os sistemas.
+        /// </summary>
+        /// <param name="random">Sorteio das chances (o mesmo da simulação, para o jogo continuar determinístico).</param>
+        public void SetPassives(in PassiveConfig passives, DeterministicRandom random)
+        {
+            _passives = passives;
+            _random = random;
         }
 
         /// <summary>
@@ -109,10 +126,74 @@ namespace IdleIdle.Core.Combat
 
                 projectile.Position = projectile.TargetPosition;
                 bool hit = targetIndex != EnemyQueries.NoEnemy && Hit(ref _world.Enemies[targetIndex], projectile);
+                if (hit && TryRedirect(ref projectile, targetIndex))
+                {
+                    continue; // atravessou ou quicou: segue voando para o novo alvo
+                }
+
                 int projectileId = projectile.Id;
                 projectiles.RemoveAt(i);
                 _events.RaiseProjectileEnded(new ProjectileEndedEvent(projectileId, hit));
             }
+        }
+
+        // Depois de um acerto: primeiro tenta atravessar (uma vez por flecha, só para monstros mais à frente);
+        // se não, tenta quicar (até o máximo de quiques, cada um com sorteio). Só sorteia a passiva que tem pontos.
+        private bool TryRedirect(ref ProjectileState projectile, int hitIndex)
+        {
+            if (_random == null)
+            {
+                return false;
+            }
+
+            EnemyBuffer enemies = _world.Enemies;
+            ref EnemyState hitEnemy = ref enemies[hitIndex];
+            AttributePoints points = _world.Hero.Attributes;
+
+            if (!projectile.HasPierced && RollPassive(_passives.Piercing, points.Get(HeroAttribute.Piercing)))
+            {
+                int next = EnemyQueries.FindNearestAliveNear(enemies, hitEnemy.Position, hitEnemy.Id, _passives.PierceReach, onlyAhead: true);
+                if (next != EnemyQueries.NoEnemy)
+                {
+                    projectile.HasPierced = true;
+                    Redirect(ref projectile, next, _passives.Piercing, pierced: true);
+                    return true;
+                }
+            }
+
+            if (projectile.Ricochets < _passives.MaxRicochets && RollPassive(_passives.Ricochet, points.Get(HeroAttribute.Ricochet)))
+            {
+                int next = EnemyQueries.FindNearestAliveNear(enemies, hitEnemy.Position, hitEnemy.Id, _passives.RicochetRadius, onlyAhead: false);
+                if (next != EnemyQueries.NoEnemy)
+                {
+                    projectile.Ricochets++;
+                    Redirect(ref projectile, next, _passives.Ricochet, pierced: false);
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool RollPassive(in PassiveSkillConfig config, int rank)
+        {
+            float chance = PassiveFormula.Chance(config, rank);
+            return chance > 0f && PassiveFormula.Roll(chance, _random.NextFloat());
+        }
+
+        // A flecha sai do ponto do acerto para o novo alvo, com parte do dano (reservado no novo alvo). O fogo e o
+        // gelo ficam só no primeiro acerto: senão uma flecha de fogo quicando queimaria o grupo inteiro.
+        private void Redirect(ref ProjectileState projectile, int nextIndex, in PassiveSkillConfig config, bool pierced)
+        {
+            ref EnemyState next = ref _world.Enemies[nextIndex];
+            projectile.TargetEnemyId = next.Id;
+            projectile.StartPosition = projectile.Position;
+            projectile.PreviousPosition = projectile.Position;
+            projectile.TargetPosition = next.Position;
+            projectile.Damage = PassiveFormula.ScaledDamage(projectile.Damage, config);
+            projectile.Effect = ArrowEffect.None;
+            next.IncomingDamage = SaturatingMath.Add(next.IncomingDamage, projectile.Damage);
+            _events.RaiseProjectileRedirected(new ProjectileRedirectedEvent(projectile.Id, next.Id, pierced));
         }
 
         private bool Hit(ref EnemyState target, in ProjectileState projectile)
