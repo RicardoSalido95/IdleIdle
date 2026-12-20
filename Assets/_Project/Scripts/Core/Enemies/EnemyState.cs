@@ -45,6 +45,30 @@ namespace IdleIdle.Core.Enemies
         /// <summary>Se é o chefe da fase. Derrotá-lo avança a fase; ver <c>docs/regras/chefes.md</c>.</summary>
         public bool IsBoss;
 
+        /// <summary>Segundos que o monstro ainda fica queimando (Flecha de fogo). Zero = não queima.</summary>
+        public float BurnRemaining;
+
+        /// <summary>Dano por segundo da queimadura atual (já passado pela defesa).</summary>
+        public float BurnDamagePerSecond;
+
+        /// <summary>Segundos até o próximo pulso de dano da queimadura.</summary>
+        public float BurnTickTimer;
+
+        /// <summary>Segundos que o monstro ainda fica lento (Flecha de gelo). Zero = velocidade normal.</summary>
+        public float SlowRemaining;
+
+        /// <summary>Quanto da velocidade sobra enquanto lento (1 = normal, 0,5 = metade).</summary>
+        public float SlowSpeedFactor;
+
+        /// <summary>Se está queimando agora.</summary>
+        public bool IsBurning => BurnRemaining > 0f;
+
+        /// <summary>Se está lento agora.</summary>
+        public bool IsSlowed => SlowRemaining > 0f;
+
+        /// <summary>Fator de velocidade de movimento e de ataque (1 = normal; menor enquanto lento).</summary>
+        public float SpeedFactor => SlowRemaining > 0f ? SlowSpeedFactor : 1f;
+
         /// <summary>Se o inimigo ainda está vivo.</summary>
         public bool IsAlive => Health > 0f;
 

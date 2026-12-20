@@ -30,7 +30,9 @@ A câmera só desloca, não gira: a HUD (Canvas *Screen Space - Camera*) acompan
 
 **Valor mostrado**: o dano é arredondado para cima (`0,4` aparece como `1`, nunca `0`) e abreviado como os outros números do jogo (ver [numeros-na-tela.md](numeros-na-tela.md)).
 
-Todos os valores acima são campos ajustáveis no Inspector (`DamageNumbers` na HUD, `CombatEffects` em *World*, `SideScrollCamera` na câmera, `TrailRenderer` no prefab `Arrow`).
+**Efeitos das habilidades** (detalhes em [habilidades](habilidades.md)): o `SkillEffectPlayer` toca animações quadro a quadro de um pool fixo de sprites (24, o mais antigo é cortado se faltar) e some com transparência no último terço de cada animação. As explosões de fogo e gelo (3 unidades, 12 fps) usam só os 8 primeiros quadros da folha: o resto é fumaça escura que cobria o monstro. A queimadura mostra número laranja e menor (`_burnColor`, `_burnScale` no `DamageNumbers`) e só uma faísca de fogo, sem tranco, clarão ou tremida. Flechas de fogo e gelo trocam a cor do desenho e do rastro (gradientes criados uma vez no `Awake`); monstros queimando ou lentos e o herói no Foco ganham uma cor por cima (`CharacterView.SetStatusTint`, que só repinta quando a cor muda).
+
+Todos os valores acima são campos ajustáveis no Inspector (`DamageNumbers` na HUD, `CombatEffects` e `SkillEffectPlayer` em *World*, `SideScrollCamera` na câmera, `TrailRenderer` no prefab `Arrow`).
 
 ## Onde está no código
 - `Core/Simulation/GameEventData.cs` — `EnemyHitEvent` e `HeroHitEvent` levam a posição (X, Y dos pés) de quem apanhou, para a UI saber onde mostrar o número.

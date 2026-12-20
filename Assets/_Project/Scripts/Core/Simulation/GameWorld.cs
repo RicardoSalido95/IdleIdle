@@ -7,6 +7,7 @@ using IdleIdle.Core.Formulas;
 using IdleIdle.Core.Hero;
 using IdleIdle.Core.Prestige;
 using IdleIdle.Core.Progression;
+using IdleIdle.Core.Skills;
 
 namespace IdleIdle.Core.Simulation
 {
@@ -34,6 +35,7 @@ namespace IdleIdle.Core.Simulation
             Prestige = new PrestigeState();
             Lifetime = new LifetimeStats();
             Achievements = new AchievementProgress(config.Achievements);
+            Skills = new SkillState();
         }
 
         /// <summary>O herói.</summary>
@@ -59,6 +61,12 @@ namespace IdleIdle.Core.Simulation
 
         /// <summary>Conquistas desbloqueadas (não zeram ao renascer).</summary>
         public AchievementProgress Achievements { get; }
+
+        /// <summary>Recarga das habilidades ativas, Foco do caçador e uso automático.</summary>
+        public SkillState Skills { get; }
+
+        /// <summary>Velocidade do jogo escolhida pelo jogador (1 a 3; ver <see cref="Simulation.GameSpeed"/>).</summary>
+        public int GameSpeed { get; internal set; } = Simulation.GameSpeed.Normal;
 
         /// <summary>
         /// Bônus permanente atual (Almas × conquistas), aplicado ao dano do herói e ao ouro dos monstros.

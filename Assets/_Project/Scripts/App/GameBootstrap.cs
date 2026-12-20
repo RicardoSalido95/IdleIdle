@@ -3,6 +3,7 @@ using IdleIdle.Core.Config;
 using IdleIdle.Core.Offline;
 using IdleIdle.Core.Simulation;
 using IdleIdle.Data;
+using IdleIdle.Platform;
 using IdleIdle.Presentation;
 using IdleIdle.Save;
 using IdleIdle.UI;
@@ -44,6 +45,12 @@ namespace IdleIdle.App
 
         [SerializeField, Tooltip("Tela do Renascer.")]
         private RebirthPanel _rebirthPanel;
+
+        [SerializeField, Tooltip("Barra das habilidades ativas, no cabeçalho da aba de atributos.")]
+        private SkillBar _skillBar;
+
+        [SerializeField, Tooltip("Botão de velocidade do jogo (1x, 2x, 3x), no canto do campo de batalha.")]
+        private SpeedButton _speedButton;
 
         [SerializeField, Tooltip("Tela \"Bem-vindo de volta\" com o resumo do ganho offline.")]
         private OfflinePanel _offlinePanel;
@@ -88,6 +95,10 @@ namespace IdleIdle.App
         // Liga as telas no Start, quando todos os componentes da cena já passaram pelo Awake.
         private void Start()
         {
+            _simulation.Events.GameSpeedChanged += ApplyGameSpeed;
+            ApplyGameSpeed(_simulation.World.GameSpeed);
+            _speedButton.Bind(_simulation);
+
             _worldPresenter.Bind(_simulation);
             _hudPresenter.Bind(_simulation);
             _attributePanel.Bind(_simulation);
@@ -96,6 +107,9 @@ namespace IdleIdle.App
             _achievementsPanel.Bind(_simulation);
             _achievementToast.Bind(_simulation);
             _rebirthPanel.Bind(_simulation);
+
+            // Teclas 1 a 4 são atalho de PC: no celular as dicas nos botões só ocupariam espaço.
+            _skillBar.Bind(_simulation, PlatformInfo.IsDesktop);
 
             // A UI diz quanto da tela ocupa; a câmera do mundo se encaixa no espaço que sobra.
             // Ligado aqui porque só o App conhece as duas camadas.
@@ -120,6 +134,7 @@ namespace IdleIdle.App
             }
 
             // Lógica em passo fixo; desenho uma vez por frame, interpolado (ver docs/fluxos/tick-da-simulacao.md).
+            // Time.deltaTime já vem multiplicado pela velocidade do jogo (Time.timeScale, ver ApplyGameSpeed).
             int steps = _tickRunner.Advance(Time.deltaTime);
             for (int i = 0; i < steps; i++)
             {
@@ -128,6 +143,14 @@ namespace IdleIdle.App
 
             _worldPresenter.Render(_tickRunner.Alpha);
             TickAutosave(Time.unscaledDeltaTime);
+        }
+
+        // Velocidade do jogo pelo Time.timeScale: acelera de uma vez os ticks (Time.deltaTime) e tudo o que
+        // anima na tela (bonecos, partículas, efeitos), então a luta a 3x continua coerente. O autosave usa
+        // o tempo real (unscaledDeltaTime) e o ganho offline usa o relógio do sistema: nenhum dos dois muda.
+        private static void ApplyGameSpeed(int speed)
+        {
+            Time.timeScale = speed;
         }
 
         // Celular: o app vai para segundo plano sem fechar e pode ser morto pelo sistema sem aviso

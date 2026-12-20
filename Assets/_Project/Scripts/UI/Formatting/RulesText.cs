@@ -11,14 +11,14 @@ namespace IdleIdle.UI.Formatting
     /// Regra em <c>docs/regras/tela-de-regras.md</c>.
     /// </summary>
     /// <remarks>
-    /// Os números (porcentagens, abates por fase, horas offline) vêm do <see cref="GameConfig"/>, não
+    /// Os números (porcentagens, abates por fase, horas offline, habilidades) vêm do <see cref="GameConfig"/>, não
     /// estão escritos no texto: mudou o <c>GameBalance</c>, a explicação muda junto e nunca mente para
     /// o jogador. Monta uma vez só (ao ligar a tela), então alocar aqui não pesa.
     /// </remarks>
     public static class RulesText
     {
         /// <summary>Capacidade inicial sugerida para o <see cref="StringBuilder"/> do texto.</summary>
-        public const int SuggestedCapacity = 5200;
+        public const int SuggestedCapacity = 6400;
 
         private const double Percent = 100d;
         private const int TenthsPerUnit = 10;
@@ -34,11 +34,73 @@ namespace IdleIdle.UI.Formatting
             AppendExperience(builder, config.Hero);
             AppendAttributes(builder, config.Attributes);
             AppendDamage(builder, config.Hero);
+            AppendSkills(builder, config.Skills);
             AppendBosses(builder, config.Boss);
             AppendOffline(builder, config.Offline);
             AppendRebirth(builder, config.Prestige);
             AppendAchievements(builder);
             AppendNumbers(builder);
+        }
+
+        // Só aparece se alguma habilidade estiver ligada (recarga maior que zero); ver docs/regras/habilidades.md.
+        private static void AppendSkills(StringBuilder b, in SkillConfig skills)
+        {
+            if (skills.ArrowRainCooldown <= 0f && skills.FireArrowCooldown <= 0f
+                && skills.FrostArrowCooldown <= 0f && skills.HunterFocusCooldown <= 0f)
+            {
+                return;
+            }
+
+            Title(b, "Habilidades");
+            b.Append("O herói aprende habilidades ao subir de nível. Com <b>Auto</b> ligado ele usa cada uma assim que fica pronta; ");
+            b.Append("desligue para usar na hora certa, tocando no botão (no PC, também pelas teclas 1 a 4).\n");
+            if (skills.ArrowRainCooldown > 0f)
+            {
+                SkillLine(b, "Chuva de flechas", skills.ArrowRainUnlockLevel, skills.ArrowRainCooldown);
+                b.Append("acerta todos os monstros perto do alvo com ");
+                AppendPercent(b, skills.ArrowRainDamageMultiplier);
+                b.Append(" do ataque.\n");
+            }
+
+            if (skills.FireArrowCooldown > 0f)
+            {
+                SkillLine(b, "Flecha de fogo", skills.FireArrowUnlockLevel, skills.FireArrowCooldown);
+                AppendPercent(b, skills.FireArrowDamageMultiplier);
+                b.Append(" do ataque e queima por ");
+                AppendNumber(b, skills.BurnDuration);
+                b.Append(" s.\n");
+            }
+
+            if (skills.FrostArrowCooldown > 0f)
+            {
+                SkillLine(b, "Flecha de gelo", skills.FrostArrowUnlockLevel, skills.FrostArrowCooldown);
+                AppendPercent(b, skills.FrostArrowDamageMultiplier);
+                b.Append(" do ataque e deixa o monstro ");
+                AppendPercent(b, skills.SlowFraction);
+                b.Append(" mais lento por ");
+                AppendNumber(b, skills.SlowDuration);
+                b.Append(" s.\n");
+            }
+
+            if (skills.HunterFocusCooldown > 0f)
+            {
+                SkillLine(b, "Foco do caçador", skills.HunterFocusUnlockLevel, skills.HunterFocusCooldown);
+                b.Append("por ");
+                AppendNumber(b, skills.HunterFocusDuration);
+                b.Append(" s, +");
+                AppendPercent(b, skills.HunterFocusAttackSpeedBonus);
+                b.Append(" de velocidade de ataque e +");
+                AppendPercent(b, skills.HunterFocusCritChanceBonus);
+                b.Append(" de chance de crítico.\n");
+            }
+        }
+
+        // "• <b>Nome</b> (nível 3, recarga 15 s): " — começo da linha de cada habilidade.
+        private static void SkillLine(StringBuilder b, string name, int unlockLevel, float cooldown)
+        {
+            b.Append("• <b>").Append(name).Append("</b> (nível ").Append(unlockLevel).Append(", recarga ");
+            AppendNumber(b, cooldown);
+            b.Append(" s): ");
         }
 
         private static void AppendBosses(StringBuilder b, in BossConfig boss)

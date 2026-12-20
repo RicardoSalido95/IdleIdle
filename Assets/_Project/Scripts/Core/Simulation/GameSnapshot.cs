@@ -24,6 +24,8 @@ namespace IdleIdle.Core.Simulation
         /// <param name="highestStageEver">Maior fase de todas as jornadas (0 = deduzir).</param>
         /// <param name="highestLevelEver">Maior nível de todas as jornadas (0 = deduzir).</param>
         /// <param name="achievements">Conquistas desbloqueadas, na ordem do balanceamento. Nulo = nenhuma.</param>
+        /// <param name="skillsManual">Se o jogador desligou o uso automático das habilidades (padrão: ligado).</param>
+        /// <param name="gameSpeed">Velocidade do jogo, 1 a 3 (fora disso é limitada ao restaurar).</param>
         public GameSnapshot(
             int heroLevel,
             int stage,
@@ -38,8 +40,11 @@ namespace IdleIdle.Core.Simulation
             int bossesDefeated = 0,
             int highestStageEver = 0,
             int highestLevelEver = 0,
-            bool[] achievements = null)
+            bool[] achievements = null,
+            bool skillsManual = false,
+            int gameSpeed = Simulation.GameSpeed.Normal)
         {
+            GameSpeed = gameSpeed;
             HeroLevel = heroLevel;
             Stage = stage;
             Gold = gold;
@@ -54,7 +59,17 @@ namespace IdleIdle.Core.Simulation
             HighestStageEver = highestStageEver;
             HighestLevelEver = highestLevelEver;
             Achievements = achievements ?? new bool[0];
+            SkillsManual = skillsManual;
         }
+
+        /// <summary>
+        /// Se o uso automático das habilidades está desligado. Guardado ao contrário (manual) para saves
+        /// antigos, sem o campo, carregarem com o automático ligado.
+        /// </summary>
+        public bool SkillsManual { get; }
+
+        /// <summary>Velocidade do jogo (1x, 2x, 3x). Save sem o campo traz 0, que vira 1x ao restaurar.</summary>
+        public int GameSpeed { get; }
 
         /// <summary>Nível do herói.</summary>
         public int HeroLevel { get; }

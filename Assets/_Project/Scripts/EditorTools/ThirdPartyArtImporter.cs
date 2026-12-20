@@ -150,6 +150,27 @@ namespace IdleIdle.EditorTools
             };
         }
 
+        /// <summary>
+        /// Importa uma tira de quadros quadrados (uma linha, quadro = altura da imagem) como pixel art,
+        /// com o centro do quadro como pivô. Usado nos efeitos e nos ícones das habilidades.
+        /// </summary>
+        /// <param name="path">Caminho da imagem (.png).</param>
+        /// <param name="pixelsPerUnit">Pixels por unidade do mundo (o tamanho na tela é ajustado depois).</param>
+        public static Sprite[] ImportStrip(string path, float pixelsPerUnit)
+        {
+            int size = TextureHeight(path);
+            var manifest = new SheetManifest
+            {
+                CellWidth = size,
+                CellHeight = size,
+                Columns = TextureWidth(path) / size,
+                Pivot = new Vector2(0.5f, 0.5f),
+                IdleHeight = size,
+            };
+            manifest.FrameCount = manifest.Columns;
+            return SliceSheet(path, manifest, pixelsPerUnit, 2048, pixelArt: true);
+        }
+
         // ---------- Importação ----------
 
         private static TextureImporter PrepareImporter(string path, float pixelsPerUnit, int maxTextureSize, bool pixelArt = false)
@@ -265,6 +286,14 @@ namespace IdleIdle.EditorTools
             int height = texture.height;
             UnityEngine.Object.DestroyImmediate(texture);
             return height;
+        }
+
+        private static int TextureWidth(string path)
+        {
+            Texture2D texture = ReadPng(path);
+            int width = texture.width;
+            UnityEngine.Object.DestroyImmediate(texture);
+            return width;
         }
 
         // Cor média da primeira (topo) ou da última linha de pixels: preenche o céu acima e a terra abaixo.

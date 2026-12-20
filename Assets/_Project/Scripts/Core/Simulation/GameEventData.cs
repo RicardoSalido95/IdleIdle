@@ -1,3 +1,5 @@
+using IdleIdle.Core.Skills;
+
 namespace IdleIdle.Core.Simulation
 {
     // Dados dos eventos de GameEvents. São readonly structs: disparar um evento não aloca memória
@@ -39,10 +41,20 @@ namespace IdleIdle.Core.Simulation
     {
         /// <summary>Cria o evento.</summary>
         public ProjectileFiredEvent(int projectileId, int targetEnemyId)
+            : this(projectileId, targetEnemyId, ArrowEffect.None)
+        {
+        }
+
+        /// <summary>Cria o evento de uma flecha com efeito (fogo ou gelo).</summary>
+        public ProjectileFiredEvent(int projectileId, int targetEnemyId, ArrowEffect effect)
         {
             ProjectileId = projectileId;
             TargetEnemyId = targetEnemyId;
+            Effect = effect;
         }
+
+        /// <summary>Efeito da flecha: a tela pinta a flecha de fogo de laranja e a de gelo de azul.</summary>
+        public ArrowEffect Effect { get; }
 
         /// <summary>Identificador único da flecha.</summary>
         public int ProjectileId { get; }
@@ -73,12 +85,19 @@ namespace IdleIdle.Core.Simulation
     {
         /// <summary>Cria o evento.</summary>
         public EnemyHitEvent(int enemyId, float damage, bool isCritical, float x, float y)
+            : this(enemyId, damage, isCritical, x, y, false)
+        {
+        }
+
+        /// <summary>Cria o evento, dizendo se o dano veio de uma queimadura (dano ao longo do tempo).</summary>
+        public EnemyHitEvent(int enemyId, float damage, bool isCritical, float x, float y, bool isBurn)
         {
             EnemyId = enemyId;
             Damage = damage;
             IsCritical = isCritical;
             X = x;
             Y = y;
+            IsBurn = isBurn;
         }
 
         /// <summary>Inimigo atingido.</summary>
@@ -95,6 +114,12 @@ namespace IdleIdle.Core.Simulation
 
         /// <summary>Posição Y do inimigo no mundo, na hora do golpe (os pés).</summary>
         public float Y { get; }
+
+        /// <summary>
+        /// Se o dano é um pulso de queimadura (Flecha de fogo) e não um golpe: a tela mostra o número em
+        /// outra cor e sem o tranco de acerto.
+        /// </summary>
+        public bool IsBurn { get; }
     }
 
     /// <summary>Um inimigo atingiu o herói.</summary>
@@ -152,6 +177,31 @@ namespace IdleIdle.Core.Simulation
         public float X { get; }
 
         /// <summary>Posição Y do inimigo no mundo, na hora da morte (os pés).</summary>
+        public float Y { get; }
+    }
+
+    /// <summary>O herói usou uma habilidade ativa.</summary>
+    public readonly struct SkillCastEvent
+    {
+        /// <summary>Cria o evento.</summary>
+        public SkillCastEvent(SkillId skill, int targetEnemyId, float x, float y)
+        {
+            Skill = skill;
+            TargetEnemyId = targetEnemyId;
+            X = x;
+            Y = y;
+        }
+
+        /// <summary>Habilidade usada.</summary>
+        public SkillId Skill { get; }
+
+        /// <summary>Monstro mirado (o centro da Chuva, o alvo da flecha). Sem alvo no Foco do caçador: −1.</summary>
+        public int TargetEnemyId { get; }
+
+        /// <summary>Posição X do ponto mirado no mundo (para o efeito na tela).</summary>
+        public float X { get; }
+
+        /// <summary>Posição Y do ponto mirado no mundo (os pés).</summary>
         public float Y { get; }
     }
 

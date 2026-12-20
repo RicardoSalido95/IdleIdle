@@ -446,5 +446,118 @@ namespace IdleIdleArt
         {
             return value.ToString("0.####", CultureInfo.InvariantCulture);
         }
+
+        // ---- Efeitos das habilidades (Free Pixel Effects, cs5475, CC0) ------------------------------
+
+        // Folhas usadas: caminho no pacote e nome no jogo. Cada folha é uma linha de quadros quadrados
+        // (largura do quadro = altura da folha), então o Unity fatia só com a altura.
+        private static readonly string[] EffectSources =
+        {
+            "explosions/explosion-fire-48-a.png", "explosions/explosion-frost-48.png", "magic/magic-holy-48.png",
+            "hit-sparks/hit-spark-32-a.png", "hit-sparks/hit-spark-fire-24.png",
+        };
+
+        private static readonly string[] EffectNames = { "FireExplosion", "FrostExplosion", "HolyBurst", "HitSpark", "BurnSpark" };
+
+        // Quadro de cada efeito usado de fundo no ícone (o momento mais cheio da animação).
+        private const int IconFireFrame = 3;
+        private const int IconFrostFrame = 3;
+        private const int IconHolyFrame = 4;
+        private const int IconSize = 48;
+
+        // Cores da flecha desenhada nos ícones (madeira, ponta de metal, penas).
+        private static readonly int ArrowShaft = Color.FromArgb(255, 150, 98, 52).ToArgb();
+        private static readonly int ArrowShaftDark = Color.FromArgb(255, 92, 58, 30).ToArgb();
+        private static readonly int ArrowTip = Color.FromArgb(255, 226, 230, 238).ToArgb();
+        private static readonly int ArrowFeather = Color.FromArgb(255, 236, 236, 236).ToArgb();
+        private static readonly int ArrowFeatherRed = Color.FromArgb(255, 200, 54, 48).ToArgb();
+
+        // Copia as folhas dos efeitos e monta SkillIcons.png: quatro ícones 48×48 lado a lado, na ordem
+        // das habilidades (Chuva de flechas, Flecha de fogo, Flecha de gelo, Foco do caçador).
+        public static void ProcessEffects(string packFolder, string outFolder)
+        {
+            Directory.CreateDirectory(outFolder);
+            var sheets = new Image32[EffectSources.Length];
+            for (int i = 0; i < EffectSources.Length; i++)
+            {
+                sheets[i] = Image32.Load(Path.Combine(packFolder, EffectSources[i]));
+                if (sheets[i].Width % sheets[i].Height != 0)
+                {
+                    throw new InvalidOperationException("Efeito " + EffectSources[i] + ": quadros não são quadrados");
+                }
+
+                sheets[i].Save(Path.Combine(outFolder, EffectNames[i] + ".png"));
+            }
+
+            var icons = new Image32 { Width = IconSize * 4, Height = IconSize, Pixels = new int[IconSize * 4 * IconSize] };
+            DrawRainIcon(icons, 0);
+            DrawEffectIcon(icons, 1, Frame(sheets[0], IconFireFrame));
+            DrawEffectIcon(icons, 2, Frame(sheets[1], IconFrostFrame));
+            DrawEffectIcon(icons, 3, Frame(sheets[2], IconHolyFrame));
+            icons.Save(Path.Combine(outFolder, "SkillIcons.png"));
+
+            File.Copy(Path.Combine(packFolder, "LICENSE.txt"), Path.Combine(outFolder, "LICENSE.txt"), true);
+            Console.WriteLine("Efeitos: " + EffectSources.Length + " folhas e 4 ícones de habilidade");
+        }
+
+        private static Image32 Frame(Image32 sheet, int index)
+        {
+            int size = sheet.Height;
+            return sheet.Crop(new Rectangle(index * size, 0, size, size));
+        }
+
+        // Ícone = quadro do efeito ao fundo e uma flecha na diagonal por cima, apontando para cima.
+        private static void DrawEffectIcon(Image32 icons, int cell, Image32 background)
+        {
+            Paste(icons, background, cell * IconSize, 0);
+            DrawArrow(icons, cell * IconSize + 8, IconSize - 9, 1, -1, 30);
+        }
+
+        // Chuva: três flechas caindo para a direita, em alturas diferentes.
+        private static void DrawRainIcon(Image32 icons, int cell)
+        {
+            int left = cell * IconSize;
+            // Caudas em diagonais diferentes (y − x = 0, −14 e +14) para as três não se sobreporem.
+            DrawArrow(icons, left + 4, 4, 1, 1, 22);
+            DrawArrow(icons, left + 18, 4, 1, 1, 16);
+            DrawArrow(icons, left + 2, 16, 1, 1, 16);
+        }
+
+        // Flecha de pixel na diagonal: penas na cauda, haste de 2 px (clara em cima, escura embaixo) e
+        // ponta de metal em triângulo. (dx, dy) é a direção, ±1 em cada eixo.
+        private static void DrawArrow(Image32 image, int tailX, int tailY, int dx, int dy, int length)
+        {
+            for (int i = 0; i < length; i++)
+            {
+                int x = tailX + i * dx;
+                int y = tailY + i * dy;
+                bool feather = i < 4;
+                SetPixel(image, x, y, feather ? (i % 2 == 0 ? ArrowFeatherRed : ArrowFeather) : ArrowShaft);
+                SetPixel(image, x, y + 1, feather ? ArrowFeather : ArrowShaftDark);
+                if (feather)
+                {
+                    SetPixel(image, x - dx, y + 1, ArrowFeatherRed);
+                }
+            }
+
+            int tipX = tailX + length * dx;
+            int tipY = tailY + length * dy;
+            for (int i = 0; i < 4; i++)
+            {
+                SetPixel(image, tipX + i * dx, tipY + i * dy, ArrowTip);
+                SetPixel(image, tipX + i * dx, tipY + i * dy + 1, ArrowTip);
+            }
+
+            SetPixel(image, tipX - dx, tipY + 2 * dy, ArrowTip);
+            SetPixel(image, tipX + 2 * dx, tipY - dy, ArrowTip);
+        }
+
+        private static void SetPixel(Image32 image, int x, int y, int argb)
+        {
+            if (x >= 0 && x < image.Width && y >= 0 && y < image.Height)
+            {
+                image.Pixels[y * image.Width + x] = argb;
+            }
+        }
     }
 }

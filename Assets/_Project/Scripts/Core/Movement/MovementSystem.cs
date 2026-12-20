@@ -98,7 +98,9 @@ namespace IdleIdle.Core.Movement
                     continue;
                 }
 
-                enemy.Position = MoveTowards(enemy.Position, heroPosition, enemy.Stats.MoveSpeed * deltaTime, enemy.Stats.AttackRange);
+                // Monstro lento (Flecha de gelo) anda menos por tick.
+                float step = enemy.Stats.MoveSpeed * enemy.SpeedFactor * deltaTime;
+                enemy.Position = MoveTowards(enemy.Position, heroPosition, step, enemy.Stats.AttackRange);
             }
         }
     }

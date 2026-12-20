@@ -1,3 +1,4 @@
+using IdleIdle.Core.Skills;
 using UnityEngine;
 
 namespace IdleIdle.Presentation
@@ -12,16 +13,40 @@ namespace IdleIdle.Presentation
         [SerializeField, Tooltip("Opcional. Rastro atrás da flecha.")]
         private TrailRenderer _trail;
 
+        [SerializeField, Tooltip("Opcional. Desenho da flecha, pintado nas flechas de fogo e gelo.")]
+        private SpriteRenderer _sprite;
+
+        [SerializeField, Tooltip("Cor da flecha de fogo (desenho e rastro).")]
+        private Color _fireColor = new Color(1f, 0.55f, 0.2f);
+
+        [SerializeField, Tooltip("Cor da flecha de gelo (desenho e rastro).")]
+        private Color _frostColor = new Color(0.55f, 0.85f, 1f);
+
         private Transform _transform;
         private bool _trailNeedsReset;
+        private Color _spriteBaseColor = Color.white;
+        private Gradient _trailBaseGradient;
+        private Gradient _fireGradient;
+        private Gradient _frostGradient;
 
         /// <summary>Id do projétil do Core que esta flecha desenha no momento.</summary>
         public int ProjectileId { get; private set; }
 
-        /// <summary>Liga o desenho a um projétil do Core (ao sair do pool).</summary>
+        /// <summary>Efeito da flecha (fogo, gelo ou nenhum), para a explosão na chegada.</summary>
+        public ArrowEffect Effect { get; private set; }
+
+        /// <summary>Liga o desenho a um projétil comum do Core (ao sair do pool).</summary>
         public void Bind(int projectileId)
         {
+            Bind(projectileId, ArrowEffect.None);
+        }
+
+        /// <summary>Liga o desenho a um projétil do Core, pintado conforme o efeito (ao sair do pool).</summary>
+        public void Bind(int projectileId, ArrowEffect effect)
+        {
             ProjectileId = projectileId;
+            Effect = effect;
+            ApplyEffectColor(effect);
 
             // A flecha ainda está onde terminou o último voo: o rastro só liga depois que ela for
             // colocada na saída do arco, senão desenharia uma risca do lugar antigo até o novo.
@@ -56,6 +81,49 @@ namespace IdleIdle.Presentation
         private void Awake()
         {
             _transform = transform;
+            if (_sprite != null)
+            {
+                _spriteBaseColor = _sprite.color;
+            }
+
+            // Gradientes do rastro criados uma vez: trocar a cor a cada disparo não aloca.
+            if (_trail != null)
+            {
+                _trailBaseGradient = _trail.colorGradient;
+                _fireGradient = TintedGradient(_trailBaseGradient, _fireColor);
+                _frostGradient = TintedGradient(_trailBaseGradient, _frostColor);
+            }
+        }
+
+        private void ApplyEffectColor(ArrowEffect effect)
+        {
+            if (_sprite != null)
+            {
+                _sprite.color = effect == ArrowEffect.Fire ? _fireColor
+                    : effect == ArrowEffect.Frost ? _frostColor
+                    : _spriteBaseColor;
+            }
+
+            if (_trail != null && _trailBaseGradient != null)
+            {
+                _trail.colorGradient = effect == ArrowEffect.Fire ? _fireGradient
+                    : effect == ArrowEffect.Frost ? _frostGradient
+                    : _trailBaseGradient;
+            }
+        }
+
+        // Mesmo gradiente do rastro, com as cores trocadas pela cor do efeito (a transparência fica).
+        private static Gradient TintedGradient(Gradient source, Color color)
+        {
+            GradientColorKey[] colors = source.colorKeys;
+            for (int i = 0; i < colors.Length; i++)
+            {
+                colors[i].color = color;
+            }
+
+            var gradient = new Gradient();
+            gradient.SetKeys(colors, source.alphaKeys);
+            return gradient;
         }
     }
 }

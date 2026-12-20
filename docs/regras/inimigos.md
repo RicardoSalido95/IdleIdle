@@ -23,6 +23,25 @@ xp(fase)     = xpBase     × crescimentoXp^(fase − 1)
 ```
 Velocidade, alcance, defesa e crítico não mudam com a fase.
 
+### Começo mais leve (fases 1 a 7)
+Para as primeiras fases não travarem o jogador novo, vida e ataque dos monstros (e dos chefes, que partem deles) são multiplicados por um fator que começa em 0,6 e sobe em linha reta até 1 na fase 8:
+```
+fator(fase) = 1 − fraqueza × (fim − fase) / (fim − 1)     se fase < fim
+fator(fase) = 1                                            se fase ≥ fim
+vida  = vida(fase)   × fator(fase)
+ataque = ataque(fase) × fator(fase)
+```
+Com `fraqueza = 0,4` e `fim = 8`:
+
+| Fase | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8+ |
+|---|---|---|---|---|---|---|---|---|
+| Fator | 0,60 | 0,66 | 0,71 | 0,77 | 0,83 | 0,89 | 0,94 | 1,00 |
+
+- Ouro e XP **não** caem: o começo fica mais rápido sem render menos.
+- O ganho offline usa os mesmos números (mesma fórmula).
+- `EarlyStagesEnd` ≤ 1 ou `EarlyStageWeakness` = 0 desliga. A fraqueza é limitada a 90% no `GameBalance` (100% deixaria a vida zero).
+- Ritmo no teste de 1 h / 24 h: fase 29 e 87 (antes 29 e 86); aos 10 min o jogo já chega à fase 11.
+
 ### Morte
 Depois do combate, no mesmo tick, cada inimigo com vida ≤ 0:
 1. é removido;
@@ -44,6 +63,8 @@ Depois do combate, no mesmo tick, cada inimigo com vida ≤ 0:
 | Crescimento do ouro por fase | ×1,12 |
 | XP na fase 1 | 2 |
 | Crescimento do XP por fase | ×1,10 |
+| Começo mais leve: fase em que acaba (`EarlyStagesEnd`) | 8 |
+| Começo mais leve: queda na fase 1 (`EarlyStageWeakness`) | 40% |
 
 Atributos base: ver tabela em [combate](combate.md).
 

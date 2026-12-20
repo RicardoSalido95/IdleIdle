@@ -22,6 +22,13 @@ namespace IdleIdle.Data
         // Chefe nunca mais fraco que o monstro comum da fase.
         private const float MinimumBossMultiplier = 1f;
 
+        // Teto da lentidão do gelo: o monstro nunca fica parado de vez.
+        private const float MaxSlowFraction = 0.9f;
+        private const float MaxEarlyStageWeakness = 0.9f; // 100% deixaria o monstro da fase 1 com vida zero
+
+        // Menor intervalo entre pulsos da queimadura, em segundos.
+        private const float MinBurnTickInterval = 0.1f;
+
         [SerializeField]
         private SimulationConfig _simulation = new SimulationConfig
         {
@@ -71,6 +78,8 @@ namespace IdleIdle.Data
             BaseExperienceReward = 2d,
             ExperienceGrowthPerStage = 1.1d,
             KindCount = 3,
+            EarlyStagesEnd = 8,
+            EarlyStageWeakness = 0.4f,
         };
 
         [SerializeField]
@@ -138,6 +147,32 @@ namespace IdleIdle.Data
             BonusPerSoul = 0.1d,
         };
 
+        // Habilidades ativas. Ver docs/regras/habilidades.md.
+        [SerializeField]
+        private SkillConfig _skills = new SkillConfig
+        {
+            ArrowRainUnlockLevel = 3,
+            ArrowRainCooldown = 15f,
+            ArrowRainDamageMultiplier = 1.2f,
+            ArrowRainRadius = 2.5f,
+            FireArrowUnlockLevel = 6,
+            FireArrowCooldown = 12f,
+            FireArrowDamageMultiplier = 1.5f,
+            BurnDamagePerSecondMultiplier = 0.3f,
+            BurnDuration = 4f,
+            BurnTickInterval = 0.5f,
+            FrostArrowUnlockLevel = 10,
+            FrostArrowCooldown = 16f,
+            FrostArrowDamageMultiplier = 1.2f,
+            SlowFraction = 0.5f,
+            SlowDuration = 4f,
+            HunterFocusUnlockLevel = 15,
+            HunterFocusCooldown = 40f,
+            HunterFocusDuration = 6f,
+            HunterFocusAttackSpeedBonus = 0.5f,
+            HunterFocusCritChanceBonus = 0.2f,
+        };
+
         // Ordem = ordem do save: acrescentar sempre no fim. Ver docs/regras/conquistas.md.
         [SerializeField]
         private AchievementConfig _achievements = new AchievementConfig
@@ -169,7 +204,7 @@ namespace IdleIdle.Data
         /// <summary>Converte o asset na configuração que o Core usa.</summary>
         public GameConfig ToConfig()
         {
-            return new GameConfig(_simulation, _hero, _enemy, _stage, _offline, _attributes, _boss, _prestige, _achievements);
+            return new GameConfig(_simulation, _hero, _enemy, _stage, _offline, _attributes, _boss, _prestige, _achievements, _skills);
         }
 
         private static AchievementDefinition Achievement(AchievementKind kind, double target, double bonus)
@@ -186,6 +221,7 @@ namespace IdleIdle.Data
             _stage.KillsToAdvance = Mathf.Max(MinimumCount, _stage.KillsToAdvance);
             _stage.StagesPerBiome = Mathf.Max(MinimumCount, _stage.StagesPerBiome);
             _enemy.KindCount = Mathf.Max(MinimumCount, _enemy.KindCount);
+            _enemy.EarlyStageWeakness = Mathf.Clamp(_enemy.EarlyStageWeakness, 0f, MaxEarlyStageWeakness);
             _hero.ExperienceGrowth = System.Math.Max(1d, _hero.ExperienceGrowth);
             _hero.ProjectileSpeed = Mathf.Max(0f, _hero.ProjectileSpeed);
             _offline.Efficiency = Mathf.Clamp01(_offline.Efficiency);
@@ -207,6 +243,10 @@ namespace IdleIdle.Data
             _attributes.CritDamagePerPoint = Mathf.Max(0f, _attributes.CritDamagePerPoint);
             _attributes.LifeStealPerPoint = Mathf.Max(0f, _attributes.LifeStealPerPoint);
             _attributes.GoldBonusPerGreed = Mathf.Max(0f, _attributes.GoldBonusPerGreed);
+            // Lentidão de 100% congelaria o monstro para sempre ao lado do herói; pulso zero travaria o laço.
+            _skills.SlowFraction = Mathf.Clamp(_skills.SlowFraction, 0f, MaxSlowFraction);
+            _skills.BurnTickInterval = Mathf.Max(MinBurnTickInterval, _skills.BurnTickInterval);
+            _skills.HunterFocusCritChanceBonus = Mathf.Clamp01(_skills.HunterFocusCritChanceBonus);
         }
     }
 }

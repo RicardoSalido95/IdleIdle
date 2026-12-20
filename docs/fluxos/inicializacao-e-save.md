@@ -84,6 +84,8 @@ Sem o pedido, o jogo carrega o save normalmente; assim o jogador nunca perde pro
 | `Souls`, `Rebirths` | Almas e quantas vezes renasceu (desde a versão 4) |
 | `MonstersDefeated`, `BossesDefeated`, `HighestStageEver`, `HighestLevelEver` | Estatísticas de todas as jornadas, base das conquistas (desde a versão 4) |
 | `Achievements` | Uma posição por conquista: concluída ou não (desde a versão 4) |
+| `SkillsManual` | Habilidades no modo manual (botão Auto desligado). Campo novo sem mudar a versão: save antigo carrega `false`, ou seja, automático ([habilidades](../regras/habilidades.md)) |
+| `GameSpeed` | Velocidade do jogo, 1 a 3. Campo novo sem mudar a versão: save antigo carrega 0, lido como 1x ([velocidade](../regras/velocidade-do-jogo.md)) |
 | `SavedAtUtcTicks` | Data/hora UTC do save, base do ganho offline |
 
 Arquivo: `save.json` em `Application.persistentDataPath` — no PC, `%USERPROFILE%\AppData\LocalLow\IdleIdle\IdleIdle\` (pronto para o Steam Auto-Cloud, ver [PC/Steam](../plataformas/pc-steam.md)).

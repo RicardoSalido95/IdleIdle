@@ -4,6 +4,7 @@ using IdleIdle.Core.Enemies;
 using IdleIdle.Core.Formulas;
 using IdleIdle.Core.Hero;
 using IdleIdle.Core.Simulation;
+using IdleIdle.Core.Skills;
 using IdleIdle.Core.Stats;
 
 namespace IdleIdle.Core.Combat
@@ -72,7 +73,7 @@ namespace IdleIdle.Core.Combat
             // ataca mais de uma vez no mesmo tick e não perde golpes.
             while (hero.AttackCooldown <= 0f && target.IsTargetable)
             {
-                float damage = RollDamage(hero.Stats, target.Stats.Defense, out bool isCritical);
+                float damage = RollHeroDamage(hero, target.Stats.Defense, out bool isCritical);
                 _events.RaiseHeroAttacked(new HeroAttackedEvent(target.Id));
                 bool fired = _projectiles != null && _projectileSpeed > 0f
                     && _projectiles.TryFire(hero.Position, targetIndex, _projectileSpeed, damage, isCritical);
@@ -85,7 +86,7 @@ namespace IdleIdle.Core.Combat
                     LifeStealRule.Apply(hero, dealt, _events);
                 }
 
-                hero.AttackCooldown += hero.Stats.AttackInterval;
+                hero.AttackCooldown += HeroAttackInterval(hero);
             }
 
             ClampReadyCooldown(ref hero.AttackCooldown);
@@ -104,7 +105,8 @@ namespace IdleIdle.Core.Combat
                     continue;
                 }
 
-                enemy.AttackCooldown -= deltaTime;
+                // Monstro lento (Flecha de gelo) recarrega o ataque mais devagar.
+                enemy.AttackCooldown -= deltaTime * enemy.SpeedFactor;
                 if (!CombatRules.IsInRange(enemy.Position, hero.Position, enemy.Stats.AttackRange))
                 {
                     ClampReadyCooldown(ref enemy.AttackCooldown);
@@ -121,6 +123,23 @@ namespace IdleIdle.Core.Combat
 
                 ClampReadyCooldown(ref enemy.AttackCooldown);
             }
+        }
+
+        // Golpe do herói: o crítico conta o bônus do Foco do caçador enquanto ele dura.
+        private float RollHeroDamage(HeroState hero, float targetDefense, out bool isCritical)
+        {
+            float critChance = SkillSystem.HeroCritChance(hero, _world.Skills);
+            isCritical = DamageFormula.RollCritical(critChance, _random.NextFloat());
+            return DamageFormula.Calculate(hero.Stats.Attack, targetDefense, isCritical, hero.Stats.CritMultiplier);
+        }
+
+        // Intervalo entre os tiros do herói: menor durante o Foco do caçador.
+        private float HeroAttackInterval(HeroState hero)
+        {
+            SkillState skills = _world.Skills;
+            return skills.IsFocusActive
+                ? SkillFormula.FocusAttackInterval(hero.Stats.AttackInterval, skills.FocusAttackSpeedBonus)
+                : hero.Stats.AttackInterval;
         }
 
         private float RollDamage(in CombatStats attacker, float targetDefense, out bool isCritical)

@@ -36,5 +36,18 @@ namespace IdleIdle.Core.Config
         /// KindCount − 1; a Presentation escolhe a aparência pelo tipo. Mínimo 1.
         /// </summary>
         public int KindCount;
+
+        /// <summary>
+        /// Fase em que os monstros voltam à força normal. Antes dela, vida e ataque são reduzidos por
+        /// <see cref="EarlyStageWeakness"/>, cada vez menos, para o começo ser mais leve. 1 ou menos desliga.
+        /// Ver <c>docs/regras/inimigos.md</c>.
+        /// </summary>
+        public int EarlyStagesEnd;
+
+        /// <summary>
+        /// Quanto vida e ataque caem na fase 1 (0,4 = 40% mais fracos). Diminui em linha reta até zero na
+        /// fase <see cref="EarlyStagesEnd"/>. Zero desliga; limitado entre 0 e 0,9 no <c>GameBalance</c>.
+        /// </summary>
+        public float EarlyStageWeakness;
     }
 }

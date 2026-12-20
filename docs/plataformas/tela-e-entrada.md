@@ -40,8 +40,10 @@ senão: larguraUsada = aspectoMáx / aspectoDaTela
 - **Hover** (realce ao passar o mouse) é bem-vindo no PC, mas nenhuma informação pode existir só no hover — no celular não há hover.
 - **Teclado** (PC) é atalho, nunca o único caminho para uma ação. `Esc` no PC e o botão **Voltar** do Android chegam como a mesma tecla (`Escape`) e devem fazer a mesma coisa (fechar a tela aberta / abrir o menu).
   - Já em uso: Esc / Voltar fecha a janela aberta ("Como jogar", Conquistas, Renascer, Bem-vindo de volta), todas pelo mesmo `UI/OverlayWindow` (ver [tela de regras](../regras/tela-de-regras.md)).
+  - Teclas **1 a 4** (fileira de cima ou teclado numérico) usam as [habilidades](../regras/habilidades.md), as mesmas dos quatro botões no cabeçalho da aba de atributos. Os números das teclas só aparecem nos botões no PC: o `GameBootstrap` passa `PlatformInfo.IsDesktop` para o `SkillBar` (a UI não enxerga a camada Platform). No celular, toque no botão.
   - As janelas também fecham pelo X ou tocando/clicando fora. Ações com perda (Renascer) pedem dois toques/cliques em vez de um diálogo, que funciona igual com toque e mouse.
   - A faixa da fase (`UI/StageStatusBar`, logo abaixo da barra do topo) tem os botões Conquistas e Renascer e, no modo treino, o botão "Enfrentar chefe"; todos são `Button` do uGUI.
+  - Logo abaixo de Conquistas fica o botão de [velocidade](../regras/velocidade-do-jogo.md) (1x → 2x → 3x), também `Button` do uGUI; sem atalho de teclado.
 - Hoje o projeto usa o Input Manager antigo, suficiente para UI. Se vier suporte a controle (Steam Deck, gamepad), avaliar o pacote Input System.
 
 ### Taxa de quadros e energia

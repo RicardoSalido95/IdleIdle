@@ -58,6 +58,18 @@ namespace IdleIdle.Tests.UI
         }
 
         [Test]
+        public void Build_SkillsSection_UsesTheBalance_AndHidesWhenAllAreOff()
+        {
+            string withSkills = Build(TestConfigs.Game(skills: TestConfigs.Skills()));
+            string withoutSkills = Build(TestConfigs.Game());
+
+            Assert.That(withSkills, Does.Contain("Habilidades"));
+            Assert.That(withSkills, Does.Contain("Chuva de flechas</b> (nível 1, recarga 10 s)"));
+            Assert.That(withSkills, Does.Contain("50% mais lento por 2 s"));
+            Assert.That(withoutSkills, Does.Not.Contain("Chuva de flechas"));
+        }
+
+        [Test]
         public void Build_ClearsPreviousContent()
         {
             var builder = new StringBuilder("lixo antigo");

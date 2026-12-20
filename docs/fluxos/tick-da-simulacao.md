@@ -6,7 +6,7 @@ Mostrar o que acontece a cada frame e a cada tick: como o tempo vira lógica e c
 ## Descrição
 
 ### A cada frame (`GameBootstrap.Update`)
-1. `FixedTickRunner.Advance(Time.deltaTime)` soma o tempo do frame e devolve quantos ticks rodar (0, 1 ou mais; no máximo `MaxTicksPerFrame`).
+1. `FixedTickRunner.Advance(Time.deltaTime)` soma o tempo do frame (já multiplicado pela [velocidade do jogo](../regras/velocidade-do-jogo.md), via `Time.timeScale`) e devolve quantos ticks rodar (0, 1 ou mais; no máximo `MaxTicksPerFrame`).
 2. Roda `GameSimulation.Tick(passoFixo)` essa quantidade de vezes.
 3. `WorldPresenter.Render(alpha)` posiciona herói, monstros e flechas, interpolando entre a posição anterior e a atual.
 4. Conta o tempo do autosave.
@@ -19,15 +19,20 @@ A ordem é fixa e importa:
 |---|---|---|
 | 1 | `EnemySpawnSystem` | Faz nascer um inimigo, se for a hora e houver vaga; com a meta da fase cumprida, faz nascer o chefe (e ninguém mais enquanto ele luta) |
 | 2 | `MovementSystem` | Guarda as posições anteriores; herói corre para a direita (ou até o monstro entrar no alcance), inimigos andam até o herói |
-| 3 | `CombatSystem` | Herói dispara (flecha ou golpe instantâneo); depois os inimigos atacam |
-| 4 | `ProjectileSystem` | Flechas voam; as que chegam aplicam o dano |
-| 5 | `DeathSystem` | Remove inimigos mortos (ouro, XP — que pode subir o nível —, abate; chefe derrotado sobe a fase); se o herói caiu, o chefe vence (treino) ou a fase recomeça |
-| 6 | `BossSystem` | Desconta o prazo do chefe; se acabou, o chefe sai e a fase entra em treino |
-| 7 | `WorldRecenterSystem` | Se o herói passou de 1000 unidades, desloca o mundo todo de volta para perto da origem |
+| 3 | `SkillSystem` | Desconta as recargas e o Foco do caçador; com o automático ligado, usa as habilidades prontas (ver [habilidades](../regras/habilidades.md)) |
+| 4 | `CombatSystem` | Herói dispara (flecha ou golpe instantâneo); depois os inimigos atacam |
+| 5 | `ProjectileSystem` | Flechas voam; as que chegam aplicam o dano (e o fogo ou gelo da flecha de habilidade) |
+| 6 | `StatusEffectSystem` | Desconta a lentidão e aplica os pulsos da queimadura |
+| 7 | `DeathSystem` | Remove inimigos mortos (ouro, XP — que pode subir o nível —, abate; chefe derrotado sobe a fase); se o herói caiu, o chefe vence (treino) ou a fase recomeça |
+| 8 | `BossSystem` | Desconta o prazo do chefe; se acabou, o chefe sai e a fase entra em treino |
+| 9 | `WorldRecenterSystem` | Se o herói passou de 1000 unidades, desloca o mundo todo de volta para perto da origem |
+| 10 | `AchievementSystem` | Confere as conquistas |
 
 Motivos da ordem:
 - Movimento antes do combate: quem acabou de chegar ao alcance já pode atacar.
+- Habilidades antes do combate: o Foco do caçador usado neste tick já encurta a recarga do disparo deste tick, e a flecha de habilidade sai junto com as outras.
 - Flechas depois do combate: a flecha disparada neste tick já começa a voar.
+- Queimadura depois das flechas: a flecha de fogo que chegou neste tick já conta o tempo da queimadura; quem morre queimado é removido no mesmo tick pelo `DeathSystem`.
 - Mortes depois das flechas: quem morreu neste tick some antes de a tela desenhar, e nenhum sistema precisa checar "morreu no meio do tick" além do próprio combate.
 - Prazo do chefe depois das mortes: se o chefe morre no mesmo tick em que o prazo acaba, vale a vitória.
 - Por último, `UpdateAchievements`: atualiza o recorde de nível e, só se algum contador mudou, confere as [conquistas](../regras/conquistas.md) (conquista nova recalcula o bônus permanente).

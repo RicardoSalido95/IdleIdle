@@ -1,4 +1,5 @@
 using System.Numerics;
+using IdleIdle.Core.Skills;
 
 namespace IdleIdle.Core.Combat
 {
@@ -34,5 +35,8 @@ namespace IdleIdle.Core.Combat
 
         /// <summary>Se o disparo foi crítico.</summary>
         public bool IsCritical;
+
+        /// <summary>Efeito ao acertar (fogo ou gelo das habilidades). Comum: nenhum.</summary>
+        public ArrowEffect Effect;
     }
 }

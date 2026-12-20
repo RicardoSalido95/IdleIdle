@@ -58,6 +58,8 @@ namespace IdleIdle.Tests.Stress
                 BaseExperienceReward = 2d,
                 ExperienceGrowthPerStage = 1.1d,
                 KindCount = 6,
+                EarlyStagesEnd = 8,
+                EarlyStageWeakness = 0.4f,
             },
             new StageConfig
             {
@@ -89,7 +91,33 @@ namespace IdleIdle.Tests.Stress
             },
             new BossConfig { HealthMultiplier = 6f, AttackMultiplier = 1.5f, RewardMultiplier = 5d, TimeLimitSeconds = 30f },
             new PrestigeConfig { UnlockStage = 25, SoulsAtUnlock = 3d, SoulsExponent = 2d, BonusPerSoul = 0.1d },
-            ProductionAchievements());
+            ProductionAchievements(),
+            ProductionSkills());
+
+        /// <summary>Habilidades iguais às do jogo.</summary>
+        public static SkillConfig ProductionSkills() => new SkillConfig
+        {
+                ArrowRainUnlockLevel = 3,
+                ArrowRainCooldown = 15f,
+                ArrowRainDamageMultiplier = 1.2f,
+                ArrowRainRadius = 2.5f,
+                FireArrowUnlockLevel = 6,
+                FireArrowCooldown = 12f,
+                FireArrowDamageMultiplier = 1.5f,
+                BurnDamagePerSecondMultiplier = 0.3f,
+                BurnDuration = 4f,
+                BurnTickInterval = 0.5f,
+                FrostArrowUnlockLevel = 10,
+                FrostArrowCooldown = 16f,
+                FrostArrowDamageMultiplier = 1.2f,
+                SlowFraction = 0.5f,
+                SlowDuration = 4f,
+                HunterFocusUnlockLevel = 15,
+                HunterFocusCooldown = 40f,
+                HunterFocusDuration = 6f,
+                HunterFocusAttackSpeedBonus = 0.5f,
+                HunterFocusCritChanceBonus = 0.2f,
+        };
 
         /// <summary>Conquistas iguais às do jogo.</summary>
         public static AchievementConfig ProductionAchievements() => new AchievementConfig

@@ -34,6 +34,18 @@ namespace IdleIdle.Tests.Save
         }
 
         [Test]
+        public void RoundTrip_KeepsManualSkills_AndOldSavesStartOnAuto()
+        {
+            var snapshot = new GameSnapshot(heroLevel: 1, stage: 1, gold: 0d, skillsManual: true);
+
+            GameSnapshot restored = SaveMapper.ToSnapshot(SaveMapper.ToSaveData(snapshot, DateTime.UtcNow));
+            GameSnapshot old = SaveMapper.ToSnapshot(new SaveData { Version = 4, HeroLevel = 1, Stage = 1 });
+
+            Assert.That(restored.SkillsManual, Is.True);
+            Assert.That(old.SkillsManual, Is.False, "save sem o campo: automático ligado");
+        }
+
+        [Test]
         public void ToSnapshot_VersionOneSaveWithoutPoints_HasZeroPoints()
         {
             var data = new SaveData { Version = 1, HeroLevel = 4, Stage = 2, Gold = 10d, AttributePoints = null };

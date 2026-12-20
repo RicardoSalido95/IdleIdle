@@ -15,7 +15,7 @@ Registrar de onde vem cada pacote de arte baixado, o que a licença permite e o 
 | FREE - 2D Pixel Art Archer Character - Sidescroller (baixado em 20/12/2026) | [itch.io](https://gandalfhardcore.itch.io/pixel-art-archer-character) (GandalfHardcore) | Licença própria do autor (READ ME.txt do pacote) | Não exigido (é bem-vindo) | **Não** |
 | Rpg Miniatures: The Archer (baixado em 20/12/2026, não usado) | [itch.io](https://ivoryred.itch.io/rpg-miniatures-the-archer) (IvoryRed) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Não | Não precisa (fica só em ThirdPartyArt/) |
 | Pixel Magic Sprite Effects (baixado em 20/12/2026, para habilidades futuras) | [itch.io](https://foozlecc.itch.io/pixel-magic-sprite-effects) (Foozle, arte de lordfitoi) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Não | Não precisa (fica só em ThirdPartyArt/fx-foozle/) |
-| Free Pixel Effects (baixado em 20/12/2026, para habilidades futuras) | [Godot Asset Store](https://store.godotengine.org/asset/cs5475/free-pixel-effects/) (cs5475) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Não | Não precisa (fica só em ThirdPartyArt/fx-godot-free-pixel-effects/) |
+| Free Pixel Effects (baixado em 20/12/2026) | [Godot Asset Store](https://store.godotengine.org/asset/cs5475/free-pixel-effects/) (cs5475) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Não | Sim (CC0): folhas usadas e ícones em `Art/ThirdParty/FreePixelEffects/`, com `LICENSE.txt` |
 
 **GandalfHardcore Archer**, em resumo: pode usar em jogos comerciais e não comerciais e modificar. **Proibido** revender, reempacotar ou redistribuir os arquivos, usar para treinar IA, em ferramentas de jogo, NFT ou material impresso. Por isso a folha fica fora do Git, como a da CraftPix.
 
@@ -39,7 +39,7 @@ Registrar de onde vem cada pacote de arte baixado, o que a licença permite e o 
 - **GandalfHardcore Archer**: uma folha 704×320 (células de 64×64, uma animação por linha) em 8 cores, a flecha (30×5) e um texto com a licença. O arquivo do Aseprite é pago e não foi baixado.
 - **Rpg Miniatures: The Archer**: folhas de 48 px de altura (parado, andar, atacar, dano, pulo, morte). O boneco tem uns 16 px e ficou pequeno demais para a tela; não foi usado.
 - **Pixel Magic Sprite Effects** (Foozle): 10 efeitos em quadros 32×32, um PNG por quadro (bola de fogo, espinho de terra, explosão, ícones e outros). Guardado para as habilidades.
-- **Free Pixel Effects** (cs5475): 12 explosões (fogo, gelo, ouro, veneno; 32 a 64 px), 10 faíscas de acerto e 8 explosões mágicas (arcana, fogo, sagrada, gelo, veneno), em folhas de uma linha com o mapa de quadros em JSON. Guardado para as habilidades (Flecha de fogo, Flecha de gelo, Chuva de flechas).
+- **Free Pixel Effects** (cs5475): 12 explosões (fogo, gelo, ouro, veneno; 32 a 64 px), 10 faíscas de acerto e 8 explosões mágicas (arcana, fogo, sagrada, gelo, veneno), em folhas de uma linha com o mapa de quadros em JSON. **Em uso** nas [habilidades](habilidades.md): o `ProcessThirdPartyArt.ps1` copia 5 folhas (explosão de fogo e de gelo, magia sagrada, duas faíscas) para `Art/ThirdParty/FreePixelEffects/` e monta `SkillIcons.png` (quatro ícones 48×48: quadro de um efeito + flecha desenhada pelo script); o `TestSceneBuilder` fatia cada folha como pixel art (filtro Point).
 - **GIF Free Pixel Effects Pack 15 – Magick Arrows** (XYEzawr, licença própria que proíbe redistribuir): o download no navegador não gerou arquivo e não foi repetido. Se for usado, segue a regra dos pacotes fora do Git.
 
 ### Verificação de segurança

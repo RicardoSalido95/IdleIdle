@@ -19,7 +19,8 @@ namespace IdleIdle.Core.Config
             AttributeConfig attributes,
             BossConfig boss,
             PrestigeConfig prestige,
-            AchievementConfig achievements)
+            AchievementConfig achievements,
+            SkillConfig skills = default)
         {
             Simulation = simulation;
             Hero = hero;
@@ -30,6 +31,7 @@ namespace IdleIdle.Core.Config
             Boss = boss;
             Prestige = prestige;
             Achievements = achievements;
+            Skills = skills;
         }
 
         /// <summary>Chefes de fase.</summary>
@@ -58,5 +60,8 @@ namespace IdleIdle.Core.Config
 
         /// <summary>Pontos de atributo.</summary>
         public AttributeConfig Attributes { get; }
+
+        /// <summary>Habilidades ativas (liberação, recarga e força). Padrão: todas desligadas.</summary>
+        public SkillConfig Skills { get; }
     }
 }

@@ -63,6 +63,18 @@ namespace IdleIdle.Save
         /// <summary>Conquistas desbloqueadas, na ordem do balanceamento (desde a versão 4).</summary>
         public bool[] Achievements;
 
+        /// <summary>
+        /// Se o uso automático das habilidades foi desligado. Sem o campo (saves anteriores às
+        /// habilidades), o JsonUtility deixa falso: o automático começa ligado. Não mudou a versão.
+        /// </summary>
+        public bool SkillsManual;
+
+        /// <summary>
+        /// Velocidade do jogo (1 a 3). Sem o campo (saves anteriores), o JsonUtility deixa 0, que a
+        /// simulação lê como 1x. Não mudou a versão.
+        /// </summary>
+        public int GameSpeed;
+
         /// <summary>Quando foi salvo, em ticks de <see cref="DateTime"/> UTC. Base do ganho offline.</summary>
         public long SavedAtUtcTicks;
     }

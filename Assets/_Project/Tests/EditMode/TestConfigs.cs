@@ -135,8 +135,25 @@ namespace IdleIdle.Tests
             },
         };
 
+        /// <summary>
+        /// Habilidades de teste, valores redondos: todas liberadas no nível 1, recarga de 10 s, dano 2× o
+        /// ataque, Chuva com raio 3, queimadura de 1× o ataque por segundo por 2 s em pulsos de 0,5 s,
+        /// lentidão de 50% por 2 s e Foco de 4 s com +100% de velocidade e +50% de crítico.
+        /// </summary>
+        public static SkillConfig Skills() => new SkillConfig
+        {
+            ArrowRainUnlockLevel = 1, ArrowRainCooldown = 10f, ArrowRainDamageMultiplier = 2f, ArrowRainRadius = 3f,
+            FireArrowUnlockLevel = 1, FireArrowCooldown = 10f, FireArrowDamageMultiplier = 2f,
+            BurnDamagePerSecondMultiplier = 1f, BurnDuration = 2f, BurnTickInterval = 0.5f,
+            FrostArrowUnlockLevel = 1, FrostArrowCooldown = 10f, FrostArrowDamageMultiplier = 2f,
+            SlowFraction = 0.5f, SlowDuration = 2f,
+            HunterFocusUnlockLevel = 1, HunterFocusCooldown = 10f, HunterFocusDuration = 4f,
+            HunterFocusAttackSpeedBonus = 1f, HunterFocusCritChanceBonus = 0.5f,
+        };
+
         /// <summary>Configuração completa de teste.</summary>
         /// <param name="achievements">Conquistas; nulo = nenhuma (os bônus não atrapalham as contas dos outros testes).</param>
+        /// <param name="skills">Habilidades; nulo = desligadas (não mexem no combate dos outros testes).</param>
         public static GameConfig Game(
             HeroConfig? hero = null,
             EnemyConfig? enemy = null,
@@ -145,7 +162,8 @@ namespace IdleIdle.Tests
             OfflineConfig? offline = null,
             BossConfig? boss = null,
             PrestigeConfig? prestige = null,
-            AchievementConfig? achievements = null)
+            AchievementConfig? achievements = null,
+            SkillConfig? skills = null)
         {
             return new GameConfig(
                 new SimulationConfig { TicksPerSecond = 20, MaxTicksPerFrame = 5 },
@@ -156,7 +174,8 @@ namespace IdleIdle.Tests
                 attributes ?? Attributes(),
                 boss ?? Boss(),
                 prestige ?? Prestige(),
-                achievements ?? new AchievementConfig { Definitions = new AchievementDefinition[0] });
+                achievements ?? new AchievementConfig { Definitions = new AchievementDefinition[0] },
+                skills ?? default);
         }
     }
 }

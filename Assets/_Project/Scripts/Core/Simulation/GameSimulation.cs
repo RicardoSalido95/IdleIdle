@@ -10,6 +10,7 @@ using IdleIdle.Core.Hero;
 using IdleIdle.Core.Movement;
 using IdleIdle.Core.Offline;
 using IdleIdle.Core.Progression;
+using IdleIdle.Core.Skills;
 
 namespace IdleIdle.Core.Simulation
 {
@@ -29,6 +30,8 @@ namespace IdleIdle.Core.Simulation
         private readonly BossSystem _bossSystem;
         private readonly WorldRecenterSystem _recenterSystem;
         private readonly AchievementSystem _achievementSystem;
+        private readonly SkillSystem _skillSystem;
+        private readonly StatusEffectSystem _statusEffectSystem;
 
         /// <summary>Cria a simulação num estado de jogo novo (nível 1, fase 1, sem ouro).</summary>
         /// <param name="config">Balanceamento.</param>
@@ -42,8 +45,10 @@ namespace IdleIdle.Core.Simulation
             var random = new DeterministicRandom(seed);
             _spawnSystem = new EnemySpawnSystem(config, World, Events, random);
             _movementSystem = new MovementSystem(World);
-            _projectileSystem = new ProjectileSystem(World, Events);
+            _projectileSystem = new ProjectileSystem(World, Events, config.Skills);
             _combatSystem = new CombatSystem(World, Events, random, _projectileSystem, config.Hero.ProjectileSpeed);
+            _skillSystem = new SkillSystem(World, Events, random, _projectileSystem, config.Hero.ProjectileSpeed, config.Skills);
+            _statusEffectSystem = new StatusEffectSystem(World, Events, config.Skills);
             HeroProgression = new HeroProgression(config.Hero, config.Attributes, World.Hero, World.Wallet, Events);
             _deathSystem = new DeathSystem(config, World, Events, HeroProgression);
             _bossSystem = new BossSystem(World, Events);
@@ -70,6 +75,9 @@ namespace IdleIdle.Core.Simulation
         /// <summary>XP e nível do herói e compra de pontos de atributo.</summary>
         public HeroProgression HeroProgression { get; }
 
+        /// <summary>Habilidades ativas: liberação, recarga e uso (para a barra de habilidades ler).</summary>
+        public SkillSystem Skills => _skillSystem;
+
         /// <summary>Almas que renascer agora rende (0 se ainda não chegou na fase mínima).</summary>
         public double SoulsForRebirth => PrestigeFormula.SoulsForStage(Config.Prestige, World.Stage.HighestStage);
 
@@ -77,8 +85,8 @@ namespace IdleIdle.Core.Simulation
         public bool CanRebirth => SoulsForRebirth > 0d;
 
         /// <summary>
-        /// Avança a simulação um tick. A ordem importa: nasce → anda → ataca → flechas voam → resolve
-        /// mortes → relógio do chefe → recentraliza o mundo → contadores e conquistas. Assim quem
+        /// Avança a simulação um tick. A ordem importa: nasce → anda → habilidades → ataca → flechas voam →
+        /// queimaduras e lentidão → resolve mortes → relógio do chefe → recentraliza o mundo → contadores e conquistas. Assim quem
         /// morreu neste tick some antes de a tela desenhar, e ninguém ataca parado longe.
         /// </summary>
         /// <param name="deltaTime">Duração do tick, em segundos (o passo fixo).</param>
@@ -86,8 +94,10 @@ namespace IdleIdle.Core.Simulation
         {
             _spawnSystem.Tick(deltaTime);
             _movementSystem.Tick(deltaTime);
+            _skillSystem.Tick(deltaTime);
             _combatSystem.Tick(deltaTime);
             _projectileSystem.Tick(deltaTime);
+            _statusEffectSystem.Tick(deltaTime);
             _deathSystem.Tick();
             _bossSystem.Tick(deltaTime);
             _recenterSystem.Tick();
@@ -102,6 +112,50 @@ namespace IdleIdle.Core.Simulation
         public int TryBuyAttributePoints(HeroAttribute attribute, int requested)
         {
             return HeroProgression.TryBuyAttributePoints(attribute, requested);
+        }
+
+        /// <summary>
+        /// Ação do jogador: usar uma habilidade agora (toque no botão ou tecla 1 a 4 no PC). Só usa se ela
+        /// estiver liberada e pronta, com o herói de pé e um monstro no alcance.
+        /// </summary>
+        /// <returns><c>true</c> se usou.</returns>
+        public bool TryCastSkill(SkillId skill)
+        {
+            return _skillSystem.TryCast(skill);
+        }
+
+        /// <summary>Ação do jogador: ligar ou desligar o uso automático das habilidades (botão Auto).</summary>
+        public void SetSkillAutoCast(bool enabled)
+        {
+            if (World.Skills.AutoCast == enabled)
+            {
+                return;
+            }
+
+            World.Skills.AutoCast = enabled;
+            Events.RaiseSkillAutoCastChanged();
+        }
+
+        /// <summary>
+        /// Ação do jogador: escolher a velocidade do jogo (1 a 3; fora disso é limitada). Só guarda a
+        /// escolha e avisa: quem acelera o relógio é o App, que chama <see cref="Tick"/> mais vezes.
+        /// </summary>
+        public void SetGameSpeed(int speed)
+        {
+            int clamped = GameSpeed.Clamp(speed);
+            if (World.GameSpeed == clamped)
+            {
+                return;
+            }
+
+            World.GameSpeed = clamped;
+            Events.RaiseGameSpeedChanged(clamped);
+        }
+
+        /// <summary>Ação do jogador: botão de velocidade, que passa para a próxima (1x → 2x → 3x → 1x).</summary>
+        public void CycleGameSpeed()
+        {
+            SetGameSpeed(GameSpeed.Next(World.GameSpeed));
         }
 
         /// <summary>
@@ -138,6 +192,7 @@ namespace IdleIdle.Core.Simulation
             World.Stage.ResetForRebirth();
             World.Wallet.Restore(0d);
             HeroProgression.ResetForRebirth();
+            World.Skills.Reset();
             World.Lifetime.MarkDirty(); // conquista de renascimentos
             UpdateAchievements();
             RefreshBonus();
@@ -180,7 +235,9 @@ namespace IdleIdle.Core.Simulation
                 lifetime.BossesDefeated,
                 lifetime.HighestStage,
                 lifetime.HighestLevel,
-                World.Achievements.ToArray());
+                World.Achievements.ToArray(),
+                !World.Skills.AutoCast,
+                World.GameSpeed);
         }
 
         /// <summary>Restaura o progresso de um save. Chamar logo depois de criar a simulação.</summary>
@@ -188,6 +245,9 @@ namespace IdleIdle.Core.Simulation
         {
             World.Prestige.Restore(snapshot.Souls, snapshot.Rebirths);
             World.Achievements.Restore(snapshot.Achievements);
+            World.Skills.Reset();
+            World.Skills.AutoCast = !snapshot.SkillsManual;
+            World.GameSpeed = GameSpeed.Clamp(snapshot.GameSpeed);
 
             HeroProgression.SetLevel(snapshot.HeroLevel, snapshot.Experience);
             HeroProgression.RestoreAttributes(snapshot.AttributePoints);

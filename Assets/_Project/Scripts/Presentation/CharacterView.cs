@@ -129,6 +129,7 @@ namespace IdleIdle.Presentation
         private float _hitAge = float.MaxValue;
         private float _lastAlpha = -1f;
         private bool _colorDirty;
+        private Color _statusTint = Color.white;
 
         /// <summary>Filho animado.</summary>
         protected Transform Visual { get; private set; }
@@ -230,10 +231,26 @@ namespace IdleIdle.Presentation
             }
         }
 
+        /// <summary>
+        /// Cor de estado multiplicada sobre o desenho: laranja queimando, azul lento, dourado no Foco do
+        /// caçador. Branco = sem estado. Só marca para repintar quando a cor muda.
+        /// </summary>
+        public void SetStatusTint(Color tint)
+        {
+            if (tint == _statusTint)
+            {
+                return;
+            }
+
+            _statusTint = tint;
+            _colorDirty = true;
+        }
+
         /// <summary>Volta cor, posição e escala ao normal (usado ao reaproveitar o boneco do pool).</summary>
         public virtual void ResetVisuals()
         {
             _hitAge = float.MaxValue;
+            _statusTint = Color.white;
             MoveWeight = 0f;
             _lastRootPosition = _root.position;
             _lastAlpha = -1f;
@@ -374,7 +391,7 @@ namespace IdleIdle.Presentation
             for (int i = 0; i < _tintRenderers.Length; i++)
             {
                 Color baseColor = _tintBaseColors[i];
-                Color color = Color.Lerp(baseColor, _hitFlashColor, hitBlend);
+                Color color = Color.Lerp(baseColor * _statusTint, _hitFlashColor, hitBlend);
                 color.a = baseColor.a * alpha;
                 _tintRenderers[i].color = color;
             }

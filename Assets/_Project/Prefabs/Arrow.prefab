@@ -107,6 +107,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: IdleIdle.Presentation::IdleIdle.Presentation.ArrowView
   _trail: {fileID: 5942284154854101603}
+  _sprite: {fileID: 8532545675231169821}
+  _fireColor: {r: 1, g: 0.55, b: 0.2, a: 1}
+  _frostColor: {r: 0.55, g: 0.85, b: 1, a: 1}
 --- !u!96 &5942284154854101603
 TrailRenderer:
   serializedVersion: 4

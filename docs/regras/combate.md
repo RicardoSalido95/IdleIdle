@@ -52,6 +52,10 @@ Usado no ganho offline, não no combate em tempo real:
 ```
 dps = ataque × mitigação × (1 + chanceCrítico × (multiplicadorCrítico − 1)) × ataquesPorSegundo
 ```
+As habilidades não entram nessa estimativa.
+
+### Habilidades
+As [habilidades ativas](habilidades.md) mexem no combate: o **Foco do caçador** divide o intervalo entre disparos por `1 + bônus` e soma bônus à chance de crítico (`SkillSystem.HeroCritChance`); monstro **lento** (Flecha de gelo) anda e recarrega o ataque no ritmo do fator de lentidão; flechas de fogo e gelo levam o efeito no `ProjectileState.Effect` e o aplicam ao chegar.
 
 ### Valores iniciais (GameBalance)
 | | Herói (nível 1) | Inimigo (fase 1) |

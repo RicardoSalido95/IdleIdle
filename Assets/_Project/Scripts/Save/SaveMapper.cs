@@ -32,6 +32,8 @@ namespace IdleIdle.Save
                 HighestStageEver = snapshot.HighestStageEver,
                 HighestLevelEver = snapshot.HighestLevelEver,
                 Achievements = (bool[])snapshot.Achievements.Clone(),
+                SkillsManual = snapshot.SkillsManual,
+                GameSpeed = snapshot.GameSpeed,
                 SavedAtUtcTicks = savedAtUtc.ToUniversalTime().Ticks,
             };
         }
@@ -59,7 +61,9 @@ namespace IdleIdle.Save
                 data.BossesDefeated,
                 data.HighestStageEver,
                 data.HighestLevelEver,
-                data.Achievements);
+                data.Achievements,
+                data.SkillsManual,
+                data.GameSpeed);
         }
 
         /// <summary>

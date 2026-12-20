@@ -23,6 +23,7 @@ Os números do texto (abates por fase, crescimento dos monstros, % por ponto de 
 | XP e nível | barra azul, nível sobe sozinho, bônus por nível |
 | Atributos | efeito de cada um dos oito (Força e Vida multiplicam; tetos da Precisão e do Roubo de vida; Ganância vale offline), preço crescente, +1/+10/+100/Máx |
 | Dano e crítico | defesa, crítico, cores dos números |
+| Habilidades | Auto e manual (toque, teclas 1 a 4 no PC), nível e recarga de cada uma e o efeito; some se nenhuma estiver ligada |
 | Chefes | força, recompensa e prazo do chefe; modo treino e "Enfrentar chefe" |
 | Ganho offline | limite de horas, eficiência, ouro e XP, tela "Bem-vindo de volta" |
 | Renascer | fase mínima, o que zera, bônus por Alma |

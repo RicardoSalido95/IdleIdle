@@ -43,7 +43,7 @@ Cada camada é um *assembly* próprio (`.asmdef`). Assim o compilador **impede**
 | Presentation | `IdleIdle.Presentation` | O mundo na tela: bonecos do herói e dos inimigos, pool, animações, interpolação. | Core |
 | UI | `IdleIdle.UI` | HUD e telas: textos e botões. Mostra valores e repassa ações do jogador. | Core |
 | Platform | `IdleIdle.Platform` | O que muda entre celular e PC em execução: qual é a plataforma, fps, VSync, comportamento sem foco. Futuro lugar do Steamworks. | nada |
-| App | `IdleIdle.App` | Inicialização (`GameBootstrap`): liga as camadas, roda o relógio, salva e carrega. | Core, Data, Save, Presentation, UI |
+| App | `IdleIdle.App` | Inicialização (`GameBootstrap`): liga as camadas, roda o relógio, salva e carrega. Pergunta à Platform só o que a UI precisa saber (ex.: mostrar as teclas 1 a 4 no PC). | Core, Data, Save, Presentation, UI, Platform |
 | EditorTools | `IdleIdle.EditorTools` | Só no editor: configuração de build das plataformas (`PlatformSetup`) e geração da cena do jogo (`TestSceneBuilder`). Não entra no jogo. | App, Core, Data, Platform, Presentation, UI |
 
 ```mermaid
@@ -52,6 +52,7 @@ graph TD
     App --> Save
     App --> Presentation
     App --> UI
+    App --> Platform
     Data --> Core
     Save --> Core
     Presentation --> Core
@@ -59,7 +60,7 @@ graph TD
 ```
 
 Como o Core conversa com o resto:
-- **Entrada**: só pela `GameSimulation` (`Tick`, `TryBuyAttributePoints`, `ChallengeBoss`, `TryRebirth`, `ApplyOfflineProgress`, `Restore`, `CreateSnapshot`).
+- **Entrada**: só pela `GameSimulation` (`Tick`, `TryBuyAttributePoints`, `ChallengeBoss`, `TryRebirth`, `TryCastSkill`, `SetSkillAutoCast`, `SetGameSpeed`, `CycleGameSpeed`, `ApplyOfflineProgress`, `Restore`, `CreateSnapshot`).
 - **Saída**: só pelos eventos de `GameEvents` (inimigo nasceu, flecha disparada, morreu, ouro mudou, mundo recentralizado…). Presentation e UI escutam.
 - **Leitura**: Presentation e UI podem ler `GameWorld`, nunca alterar.
 
@@ -73,10 +74,11 @@ Como o Core conversa com o resto:
 | `Enemies/` | `EnemyState`, `EnemyBuffer` (array fixo), `EnemySpawnSystem` (nascimento à frente do herói, tipo sorteado), `EnemyQueries` (mais próximo, alvo válido, por id) |
 | `Hero/` | `HeroState`, `HeroProgression` (XP e nível, compra de pontos de atributo com ouro) |
 | `Attributes/` | `HeroAttribute` (Força, Vida, Defesa, Velocidade), `AttributePoints` (pontos comprados), `AttributeSpendAmounts` |
-| `Formulas/` | **Todos os cálculos**, como funções puras: dano, escala dos inimigos, XP e nível do herói, atributos e preço dos atributos, roubo de vida, ouro da Ganância, bioma por fase, ganho offline, chefe, Almas e bônus permanente |
+| `Formulas/` | **Todos os cálculos**, como funções puras: dano, escala dos inimigos, XP e nível do herói, atributos e preço dos atributos, roubo de vida, ouro da Ganância, bioma por fase, ganho offline, chefe, Almas e bônus permanente, habilidades |
 | `Economy/` | `Wallet` (ouro) |
 | `Progression/` | `StageProgress` (fase atual, abates, chefe e modo treino), `BossSystem` (tempo do chefe) |
 | `Prestige/` | `PrestigeState` (Almas e quantas vezes renasceu) |
+| `Skills/` | `SkillState` (recargas, Foco, automático), `SkillSystem` (usa as habilidades ativas), `StatusEffectSystem` (queimadura e lentidão), `SkillEffects`; ver [habilidades](docs/regras/habilidades.md) |
 | `Achievements/` | `LifetimeStats` (estatísticas de todas as jornadas), `AchievementProgress`, `AchievementSystem` (conclui conquistas quando algo muda) |
 | `Offline/` | `OfflineProgressCalculator` (junta o estado atual e aplica a fórmula offline), `OfflineReport` (o que a tela Bem-vindo de volta mostra), `RealTimeGapDetector` (detecta tempo parado: celular em segundo plano, PC suspenso) |
 | `Config/` | Structs de balanceamento que o Core recebe (preenchidos pelo `GameBalance`) |
@@ -100,6 +102,9 @@ Como o Core conversa com o resto:
 | Chefe da fase, tempo e modo treino | `Core/Progression/StageProgress` + `BossSystem` + `Core/Formulas/BossFormula` + [docs/regras/chefes.md](docs/regras/chefes.md) |
 | Renascer e Almas | `Core/Simulation/GameSimulation.TryRebirth` + `Core/Formulas/PrestigeFormula` + `UI/RebirthPanel` + [docs/regras/renascer.md](docs/regras/renascer.md) |
 | Conquistas (lista, metas, bônus) | Asset `GameBalance` + `Core/Achievements/` + `UI/AchievementsPanel` + [docs/regras/conquistas.md](docs/regras/conquistas.md) |
+| Habilidades ativas (valores, botões, efeitos) | Asset `GameBalance` (`_skills`) + `Core/Skills/` + `Core/Formulas/SkillFormula` + `UI/SkillBar` + `Presentation/SkillEffectPlayer` + [docs/regras/habilidades.md](docs/regras/habilidades.md) |
+| Velocidade do jogo (1x, 2x, 3x) | `Core/Simulation/GameSpeed` + `App/GameBootstrap.ApplyGameSpeed` + `UI/SpeedButton` + [docs/regras/velocidade-do-jogo.md](docs/regras/velocidade-do-jogo.md) |
+| Força dos monstros nas primeiras fases | Asset `GameBalance` (`EarlyStagesEnd`, `EarlyStageWeakness`) + `Core/Formulas/EnemyScalingFormula.EarlyStageFactor` + [docs/regras/inimigos.md](docs/regras/inimigos.md) |
 | Tela Bem-vindo de volta | `UI/OfflinePanel` + `Core/Offline/OfflineReport` + [docs/regras/ganho-offline.md](docs/regras/ganho-offline.md) |
 | A ordem das coisas em cada tick | `Core/Simulation/GameSimulation.Tick` |
 | Aparência, animação, efeitos | `Presentation/` (prefabs em `Assets/_Project/Prefabs`, gerados pelo `TestSceneBuilder`); volume "3D" dos bonecos em `Shaders/Character3D.shader`; faíscas, clarões, rastro e tremida em `Presentation/CombatEffects` ([docs/regras/efeitos-de-combate.md](docs/regras/efeitos-de-combate.md)) |
@@ -136,7 +141,7 @@ Assets/_Project/
   Scripts/
     Core/         IdleIdle.Core — regras (C# puro)
       Achievements/ Attributes/ Combat/ Common/ Config/ Economy/ Enemies/ Formulas/
-      Hero/ Movement/ Offline/ Prestige/ Progression/ Simulation/ Stats/
+      Hero/ Movement/ Offline/ Prestige/ Progression/ Simulation/ Skills/ Stats/
     Data/         IdleIdle.Data — GameBalance
     Save/         IdleIdle.Save — save em JSON
     Presentation/ IdleIdle.Presentation — bonecos e animação
@@ -210,7 +215,9 @@ docs/
 | [Chefes e treino](docs/regras/chefes.md) | | [Pontos multiplicam](docs/decisoes/2026-12-19-pontos-multiplicam.md) | |
 | [Cenário](docs/regras/cenario.md) | | [Recursos pedidos pelos jogadores](docs/decisoes/2026-12-20-recursos-pedidos-pelos-jogadores.md) | |
 | [Renascer](docs/regras/renascer.md) | | [Atributos de crítico, roubo e ganância](docs/decisoes/2026-12-20-atributos-de-critico-roubo-e-ganancia.md) | |
-| [Conquistas](docs/regras/conquistas.md) | | | |
+| [Conquistas](docs/regras/conquistas.md) | | [Habilidades ativas](docs/decisoes/2026-12-20-habilidades-ativas.md) | |
+| [Habilidades](docs/regras/habilidades.md) | | [Velocidade e começo mais leve](docs/decisoes/2026-12-20-velocidade-e-comeco-mais-leve.md) | |
+| [Velocidade do jogo](docs/regras/velocidade-do-jogo.md) | | | |
 | [Arte](docs/regras/arte.md), [Pedido de arte para IA](docs/regras/arte-pedido-gpt.md), [Monstros e cenário animados](docs/regras/arte-pedido-monstros-cenario.md), [Arte de terceiros](docs/regras/arte-de-terceiros.md) | | | |
 | [Efeitos de combate](docs/regras/efeitos-de-combate.md) | | | |
 | [Números grandes e estresse](docs/regras/numeros-grandes.md) | | | |

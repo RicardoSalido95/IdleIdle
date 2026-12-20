@@ -5,6 +5,7 @@ using IdleIdle.Core.Enemies;
 using IdleIdle.Core.Formulas;
 using IdleIdle.Core.Hero;
 using IdleIdle.Core.Simulation;
+using IdleIdle.Core.Skills;
 using UnityEngine;
 
 namespace IdleIdle.Presentation
@@ -22,6 +23,13 @@ namespace IdleIdle.Presentation
 
         // Arco da flecha: altura máxima = distância × fator. Desenho apenas; o Core voa em linha reta.
         private const float ParabolaPeak = 4f;
+
+        // Chuva de flechas: quantas faíscas caem, o intervalo entre elas e a altura acima do chão.
+        // Desenho apenas; quem decide quem leva dano é o Core (raio em SkillConfig).
+        private const int RainDrops = 7;
+        private const float RainDropInterval = 0.06f;
+        private const float RainSparkHeight = 0.6f;
+        private const float GoldenRatioFraction = 0.618034f;
 
         [SerializeField]
         private HeroView _heroView;
@@ -43,6 +51,18 @@ namespace IdleIdle.Presentation
 
         [SerializeField, Min(0f), Tooltip("Altura do arco da flecha em fração da distância (0 = reta).")]
         private float _arrowArcFactor = 0.06f;
+
+        [SerializeField, Tooltip("Opcional. Explosões e brilhos das habilidades.")]
+        private SkillEffectPlayer _skillEffects;
+
+        [SerializeField, Tooltip("Cor do monstro queimando (Flecha de fogo).")]
+        private Color _burningTint = new Color(1f, 0.5f, 0.3f);
+
+        [SerializeField, Tooltip("Cor do monstro lento (Flecha de gelo).")]
+        private Color _slowedTint = new Color(0.45f, 0.7f, 1f);
+
+        [SerializeField, Tooltip("Cor do herói durante o Foco do caçador.")]
+        private Color _focusTint = new Color(1f, 0.92f, 0.6f);
 
         private readonly Dictionary<int, EnemyView> _activeEnemies = new Dictionary<int, EnemyView>(InitialEnemyCapacity);
         private readonly Dictionary<int, ArrowView> _activeArrows = new Dictionary<int, ArrowView>(InitialArrowCapacity);
@@ -68,6 +88,7 @@ namespace IdleIdle.Presentation
             events.StageChanged += OnStageChanged;
             events.WorldRecentered += OnWorldRecentered;
             events.HeroDefeated += OnHeroDefeated;
+            events.SkillCast += OnSkillCast;
 
             // Inimigos que já existiam antes do Bind também ganham boneco.
             EnemyBuffer enemies = simulation.World.Enemies;
@@ -98,6 +119,7 @@ namespace IdleIdle.Presentation
             events.ProjectileEnded -= OnProjectileEnded;
             events.StageChanged -= OnStageChanged;
             events.WorldRecentered -= OnWorldRecentered;
+            events.SkillCast -= OnSkillCast;
             events.HeroDefeated -= OnHeroDefeated;
 
             foreach (EnemyView view in _activeEnemies.Values)
@@ -144,8 +166,11 @@ namespace IdleIdle.Presentation
                 {
                     view.SetPosition(VectorConversions.Interpolate(enemy.PreviousPosition, enemy.Position, alpha));
                     view.SetHealth(enemy.Stats.MaxHealth > 0f ? enemy.Health / enemy.Stats.MaxHealth : 0f);
+                    view.SetStatusTint(StatusTint(enemy.IsBurning, enemy.IsSlowed));
                 }
             }
+
+            _heroView.SetStatusTint(world.Skills.IsFocusActive ? _focusTint : Color.white);
 
             RenderArrows(world.Projectiles, alpha);
         }
@@ -234,6 +259,13 @@ namespace IdleIdle.Presentation
         {
             if (_activeEnemies.TryGetValue(data.EnemyId, out EnemyView view))
             {
+                // Pulso da queimadura: só uma faísca de fogo, sem o tranco e o clarão de um golpe.
+                if (data.IsBurn)
+                {
+                    PlaySkillEffect(SkillEffectPlayer.Kind.BurnSpark, BodyCenter(view));
+                    return;
+                }
+
                 view.PlayHit();
                 if (_effects != null)
                 {
@@ -264,7 +296,7 @@ namespace IdleIdle.Presentation
         private void OnProjectileFired(ProjectileFiredEvent data)
         {
             ArrowView arrow = _arrowPool.Get();
-            arrow.Bind(data.ProjectileId);
+            arrow.Bind(data.ProjectileId, data.Effect);
             _activeArrows[data.ProjectileId] = arrow;
         }
 
@@ -272,8 +304,71 @@ namespace IdleIdle.Presentation
         {
             if (_activeArrows.Remove(data.ProjectileId, out ArrowView arrow))
             {
+                // Flecha de fogo ou gelo que acertou: explosão onde ela chegou.
+                if (data.HitTarget && arrow.Effect != ArrowEffect.None)
+                {
+                    var kind = arrow.Effect == ArrowEffect.Fire
+                        ? SkillEffectPlayer.Kind.FireExplosion
+                        : SkillEffectPlayer.Kind.FrostExplosion;
+                    PlaySkillEffect(kind, arrow.transform.position);
+                }
+
                 _arrowPool.Release(arrow);
             }
+        }
+
+        private void OnSkillCast(SkillCastEvent data)
+        {
+            switch (data.Skill)
+            {
+                case SkillId.ArrowRain:
+                    PlayArrowRain(data.X, data.Y);
+                    break;
+                case SkillId.HunterFocus:
+                    Vector2 chest = _heroView.ArrowLaunchOffset;
+                    PlaySkillEffect(SkillEffectPlayer.Kind.HolyBurst, _heroView.Position + new Vector3(0f, chest.y, 0f));
+                    break;
+            }
+
+            // Fogo e gelo explodem na chegada da flecha (OnProjectileEnded).
+        }
+
+        // Faíscas caindo uma após a outra, espalhadas pelo raio da chuva com a sequência da razão
+        // áurea (bem distribuídas e sem sorteio).
+        private void PlayArrowRain(float x, float y)
+        {
+            float radius = _simulation.Config.Skills.ArrowRainRadius;
+            for (int i = 0; i < RainDrops; i++)
+            {
+                float spread = Mathf.Repeat(i * GoldenRatioFraction, 1f) * 2f - 1f;
+                var position = new Vector3(x + spread * radius, y + RainSparkHeight, 0f);
+                PlaySkillEffect(SkillEffectPlayer.Kind.HitSpark, position, i * RainDropInterval);
+            }
+        }
+
+        private void PlaySkillEffect(SkillEffectPlayer.Kind kind, Vector3 position, float delay = 0f)
+        {
+            if (_skillEffects != null)
+            {
+                _skillEffects.Play(kind, position, delay);
+            }
+        }
+
+        // Queimando e lento ao mesmo tempo: as duas cores multiplicadas.
+        private Color StatusTint(bool burning, bool slowed)
+        {
+            Color tint = Color.white;
+            if (burning)
+            {
+                tint *= _burningTint;
+            }
+
+            if (slowed)
+            {
+                tint *= _slowedTint;
+            }
+
+            return tint;
         }
 
         private void OnStageChanged(int stage)
@@ -306,6 +401,11 @@ namespace IdleIdle.Presentation
             if (_effects != null)
             {
                 _effects.ShiftWorld(offset);
+            }
+
+            if (_skillEffects != null)
+            {
+                _skillEffects.ShiftWorld(offset);
             }
 
             if (_camera != null)

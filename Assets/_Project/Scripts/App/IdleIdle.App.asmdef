@@ -1,7 +1,7 @@
 {
     "name": "IdleIdle.App",
     "rootNamespace": "IdleIdle.App",
-    "references": ["IdleIdle.Core", "IdleIdle.Data", "IdleIdle.Save", "IdleIdle.Presentation", "IdleIdle.UI"],
+    "references": ["IdleIdle.Core", "IdleIdle.Data", "IdleIdle.Save", "IdleIdle.Presentation", "IdleIdle.UI", "IdleIdle.Platform"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

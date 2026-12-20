@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using IdleIdle.App;
 using IdleIdle.Core.Attributes;
+using IdleIdle.Core.Skills;
 using IdleIdle.Data;
 using IdleIdle.Platform;
 using IdleIdle.Presentation;
@@ -198,6 +199,7 @@ namespace IdleIdle.EditorTools
         private const float StripFontSize = 40f;
         private const float StripButtonFontSize = 34f;
         private static readonly Vector2 ChallengeButtonSize = new Vector2(460f, 96f);
+        private static readonly Vector2 SpeedButtonSize = new Vector2(140f, 84f);
         private static readonly Color StripBackColor = new Color(0f, 0f, 0f, 0.5f);
         private static readonly Color ChallengeButtonColor = new Color(0.9f, 0.3f, 0.2f);
 
@@ -225,6 +227,33 @@ namespace IdleIdle.EditorTools
         private static readonly Vector2 ChevronSize = new Vector2(56f, 40f);
 
         private static readonly Color TopBarColor = new Color(0f, 0f, 0f, 0.45f);
+        // Habilidades: efeitos (Free Pixel Effects, CC0) e barra de botões no cabeçalho da aba de atributos.
+        // A barra fica à direita do título, dentro da aba: sobe junto com ela e não cobre a luta.
+        private const string SkillArtFolder = ArtFolder + "/ThirdParty/FreePixelEffects/";
+        private const string SkillIconsPath = SkillArtFolder + "SkillIcons.png";
+        private const float SkillArtPixelsPerUnit = 48f; // o tamanho na tela é ajustado pelo SkillEffectPlayer
+        private const int SkillEffectPoolSize = 24;
+        private const float SkillButtonSize = 116f;
+        private const float SkillButtonGap = 10f;
+        private const float SkillAutoWidth = 96f;
+        private const float SkillActiveFrameBorder = 6f;
+        private const float SkillKeyFontSize = 26f;
+        private const float SkillAutoFontSize = 30f;
+
+        // Na ordem do enum SkillEffectPlayer.Kind: arquivo e quadros por segundo.
+        private static readonly string[] SkillEffectFiles = { "FireExplosion", "FrostExplosion", "HolyBurst", "HitSpark", "BurnSpark" };
+        private static readonly float[] SkillEffectFps = { 12f, 12f, 14f, 20f, 18f };
+
+        // Quantos quadros usar de cada folha (0 = todos). As explosões terminam em fumaça escura que
+        // cobriria o monstro: ficam só os 8 primeiros quadros (a parte clara), 8 / 12 fps ≈ 0,67 s.
+        private static readonly int[] SkillEffectFrames = { 8, 8, 0, 0, 0 };
+
+        // Na ordem das teclas 1 a 4 (e dos ícones em SkillIcons.png).
+        private static readonly SkillId[] SkillOrder = { SkillId.ArrowRain, SkillId.FireArrow, SkillId.FrostArrow, SkillId.HunterFocus };
+
+        private static readonly Color SkillSlotColor = new Color(0.12f, 0.09f, 0.07f, 1f);
+        private static readonly Color SkillCooldownColor = new Color(0f, 0f, 0f, 0.62f);
+
         private static readonly Color SheetColor = new Color(0.14f, 0.11f, 0.09f, 0.97f);
         private static readonly Color SheetHeaderColor = new Color(0.22f, 0.17f, 0.12f, 1f);
         private static readonly Color RowColor = new Color(1f, 1f, 1f, 0.04f);
@@ -376,6 +405,8 @@ namespace IdleIdle.EditorTools
             public Material StarEffect;
             public Material PuffEffect;
             public Material TrailEffect;
+            public FrameClip[] SkillEffects;
+            public Sprite[] SkillIcons;
         }
 
         private static void ImportArt(ArtSet art)
@@ -418,6 +449,30 @@ namespace IdleIdle.EditorTools
             art.StarEffect = CreateEffectMaterial("StarEffect.mat", AdditiveParticleShader, star.texture);
             art.PuffEffect = CreateEffectMaterial("PuffEffect.mat", AlphaParticleShader, spark.texture);
             art.TrailEffect = CreateEffectMaterial("TrailEffect.mat", AdditiveParticleShader, art.Solid.texture);
+            ImportSkillArt(art);
+        }
+
+        // Efeitos e ícones das habilidades, preparados pelo tools/art/ProcessThirdPartyArt.ps1 (CC0, no Git).
+        private static void ImportSkillArt(ArtSet art)
+        {
+            art.SkillEffects = new FrameClip[SkillEffectFiles.Length];
+            for (int i = 0; i < SkillEffectFiles.Length; i++)
+            {
+                Sprite[] frames = ThirdPartyArtImporter.ImportStrip(SkillArtFolder + SkillEffectFiles[i] + ".png", SkillArtPixelsPerUnit);
+                int used = SkillEffectFrames[i];
+                if (used > 0 && used < frames.Length)
+                {
+                    Array.Resize(ref frames, used);
+                }
+
+                art.SkillEffects[i] = new FrameClip { Frames = frames, FramesPerSecond = SkillEffectFps[i] };
+            }
+
+            art.SkillIcons = ThirdPartyArtImporter.ImportStrip(SkillIconsPath, SkillArtPixelsPerUnit);
+            if (art.SkillIcons.Length != SkillOrder.Length)
+            {
+                throw new InvalidOperationException("SkillIcons.png deveria ter um ícone por habilidade");
+            }
         }
 
         // Ponto de luz redondo e macio: alfa = (1 − r)², com r = distância ao centro (0 a 1).
@@ -719,9 +774,10 @@ namespace IdleIdle.EditorTools
         private static ArrowView CreateArrowPrefab(ArtSet art)
         {
             var arrow = new GameObject("Arrow");
-            AddSprite(arrow, art.Arrow, ArrowSortingOrder);
+            SpriteRenderer sprite = AddSprite(arrow, art.Arrow, ArrowSortingOrder);
             var view = arrow.AddComponent<ArrowView>();
             SetReference(view, "_trail", CreateArrowTrail(arrow, art));
+            SetReference(view, "_sprite", sprite);
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(arrow, PrefabFolder + "/Arrow.prefab");
             Object.DestroyImmediate(arrow);
             return prefab.GetComponent<ArrowView>();
@@ -895,6 +951,8 @@ namespace IdleIdle.EditorTools
             SetReference(bootstrap, "_achievementsPanel", hud.AchievementsPanel);
             SetReference(bootstrap, "_achievementToast", hud.Toast);
             SetReference(bootstrap, "_rebirthPanel", hud.RebirthPanel);
+            SetReference(bootstrap, "_skillBar", hud.SkillBar);
+            SetReference(bootstrap, "_speedButton", hud.SpeedButton);
             SetReference(bootstrap, "_offlinePanel", hud.OfflinePanel);
             SetReference(bootstrap, "_worldCamera", sideScroll);
             SetReference(bootstrap, "_topInsetProbe", hud.TopProbe);
@@ -907,7 +965,10 @@ namespace IdleIdle.EditorTools
                 worldPresenter.GetComponentInChildren<EnemyViewPool>(),
                 worldPresenter.GetComponentInChildren<ArrowViewPool>(),
                 worldPresenter.GetComponentInChildren<CombatEffects>(),
+                worldPresenter.GetComponentInChildren<SkillEffectPlayer>(),
                 arrowPrefab,
+                hud.SkillBar,
+                hud.SpeedButton,
                 hud.Presenter,
                 hud.DamageNumbers,
                 hud.AttributePanel,
@@ -1051,7 +1112,18 @@ namespace IdleIdle.EditorTools
             SetReference(presenter, "_camera", camera);
             SetReference(presenter, "_background", background);
             SetReference(presenter, "_effects", CreateCombatEffects(world.transform, art, camera));
+            SetReference(presenter, "_skillEffects", CreateSkillEffects(world.transform, art));
             return presenter;
+        }
+
+        // Tocador das explosões e brilhos das habilidades (pool de sprites, acima dos bonecos).
+        private static SkillEffectPlayer CreateSkillEffects(Transform parent, ArtSet art)
+        {
+            var player = CreateChild("Skill Effects", parent).gameObject.AddComponent<SkillEffectPlayer>();
+            SetPrivateField(player, "_clips", art.SkillEffects);
+            SetInt(player, "_poolSize", SkillEffectPoolSize);
+            SetInt(player, "_sortingOrder", EffectSortingOrder);
+            return player;
         }
 
         // ---------- HUD ----------
@@ -1073,6 +1145,8 @@ namespace IdleIdle.EditorTools
             public RebirthPanel RebirthPanel;
             public OverlayWindow RebirthWindow;
             public OfflinePanel OfflinePanel;
+            public SkillBar SkillBar;
+            public SpeedButton SpeedButton;
         }
 
         private static Hud CreateHud(Camera camera, ArtSet art)
@@ -1100,8 +1174,8 @@ namespace IdleIdle.EditorTools
 
             TMP_Text gold, stage, level, health;
             hud.TopProbe = CreateTopBar(safeArea, camera, art, out gold, out stage, out level, out health, out ExperienceBar experienceBar, out Button infoButton);
-            hud.AttributePanel = CreateAttributePanel(safeArea, camera, art, out hud.BottomProbe);
-            hud.StatusBar = CreateStageStatusBar(safeArea, art, out Button achievementsButton, out Button rebirthButton);
+            hud.AttributePanel = CreateAttributePanel(safeArea, camera, art, out hud.BottomProbe, out hud.SkillBar);
+            hud.StatusBar = CreateStageStatusBar(safeArea, art, out Button achievementsButton, out Button rebirthButton, out hud.SpeedButton);
             hud.Toast = CreateAchievementToast(safeArea, art);
 
             // Por último: os números de XP voam por cima da barra do topo e da aba.
@@ -1427,7 +1501,7 @@ namespace IdleIdle.EditorTools
 
         // Faixa da fase abaixo da barra do topo: [Conquistas] andamento [Renascer] e o "Enfrentar chefe"
         // embaixo (só aparece em treino). Os botões são do uGUI: toque e clique funcionam igual.
-        private static StageStatusBar CreateStageStatusBar(RectTransform safeArea, ArtSet art, out Button achievementsButton, out Button rebirthButton)
+        private static StageStatusBar CreateStageStatusBar(RectTransform safeArea, ArtSet art, out Button achievementsButton, out Button rebirthButton, out SpeedButton speedButton)
         {
             float top = -TopBarHeight - StatusStripGap;
             RectTransform strip = CreateRect("Stage Status", safeArea, new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, top), new Vector2(-HudMargin * 2f, StatusStripHeight));
@@ -1454,10 +1528,31 @@ namespace IdleIdle.EditorTools
             challengeLabel.text = "Enfrentar chefe";
             challengeRect.gameObject.SetActive(false); // só em treino
 
+            speedButton = CreateSpeedButton(strip, art);
+
             var bar = strip.gameObject.AddComponent<StageStatusBar>();
             SetReference(bar, "_statusText", status);
             SetReference(bar, "_challengeButton", challenge);
             return bar;
+        }
+
+        // Botão 1x/2x/3x logo abaixo de "Conquistas", no canto esquerdo do campo de batalha (céu e copas
+        // das árvores: não cobre o herói nem os monstros). O "Enfrentar chefe" fica no meio, sem encostar.
+        private static SpeedButton CreateSpeedButton(RectTransform strip, ArtSet art)
+        {
+            RectTransform rect = CreateRect("Speed", strip, Vector2.zero, Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, -StatusStripGap), SpeedButtonSize);
+            var background = rect.gameObject.AddComponent<Image>();
+            background.sprite = art.Solid;
+            var button = rect.gameObject.AddComponent<Button>();
+            TMP_Text label = CreateText("Label", rect, art.Font, new Vector2(0.5f, 0.5f), Vector2.zero, StripButtonFontSize, TextAlignmentOptions.Center);
+            label.rectTransform.sizeDelta = SpeedButtonSize;
+            label.text = "1x";
+
+            var speed = rect.gameObject.AddComponent<SpeedButton>();
+            SetReference(speed, "_button", button);
+            SetReference(speed, "_label", label);
+            SetReference(speed, "_background", background);
+            return speed;
         }
 
         private static Button CreateStripButton(RectTransform strip, ArtSet art, string labelText, Vector2 anchor, Vector2 pivot)
@@ -1499,7 +1594,7 @@ namespace IdleIdle.EditorTools
         }
 
         // Aba de atributos: cabeçalho (abre/fecha, ouro disponível) e uma linha por atributo.
-        private static AttributePanel CreateAttributePanel(RectTransform safeArea, Camera camera, ArtSet art, out ViewportInsetProbe probe)
+        private static AttributePanel CreateAttributePanel(RectTransform safeArea, Camera camera, ArtSet art, out ViewportInsetProbe probe, out SkillBar skillBar)
         {
             TMP_FontAsset font = art.Font;
             RectTransform sheet = CreateRect("Attribute Panel", safeArea, Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, SheetCollapsedHeight));
@@ -1527,6 +1622,9 @@ namespace IdleIdle.EditorTools
             TMP_Text goldText = CreateText("Gold", toggleRect, font, new Vector2(0f, 0.5f), new Vector2(textLeft, -SmallFontSize * 0.7f), SmallFontSize, TextAlignmentOptions.Left);
             goldText.rectTransform.pivot = new Vector2(0f, 0.5f);
             goldText.color = AccentTextColor;
+
+            // Criada depois do botão de abrir/fechar: fica por cima dele e recebe o toque primeiro.
+            skillBar = CreateSkillBar(header, art);
 
             // Corpo com as linhas; só recebe toque com a aba aberta (CanvasGroup controlado pela aba).
             RectTransform body = CreateRect("Body", sheet, Vector2.zero, Vector2.one, new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
@@ -1615,6 +1713,88 @@ namespace IdleIdle.EditorTools
             label.text = "Quantidade";
             label.color = new Color(1f, 1f, 1f, 0.8f);
             return row;
+        }
+
+        // Barra das habilidades na direita do cabeçalho: quatro botões quadrados e o botão Auto na ponta.
+        private static SkillBar CreateSkillBar(RectTransform header, ArtSet art)
+        {
+            float width = SkillOrder.Length * (SkillButtonSize + SkillButtonGap) + SkillAutoWidth;
+            RectTransform bar = CreateRect("Skill Bar", header, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-HudMargin, 0f), new Vector2(width, SkillButtonSize));
+            var skillBar = bar.gameObject.AddComponent<SkillBar>();
+            var serialized = new SerializedObject(skillBar);
+            SerializedProperty buttons = serialized.FindProperty("_buttons");
+            buttons.arraySize = SkillOrder.Length;
+            for (int i = 0; i < SkillOrder.Length; i++)
+            {
+                SerializedProperty item = buttons.GetArrayElementAtIndex(i);
+                CreateSkillButton(bar, art, i, item);
+            }
+
+            RectTransform autoRect = CreateRect("Auto", bar, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(SkillAutoWidth, SkillButtonSize));
+            var autoBackground = autoRect.gameObject.AddComponent<Image>();
+            var autoButton = autoRect.gameObject.AddComponent<Button>();
+            TMP_Text autoLabel = CreateText("Label", autoRect, art.Font, new Vector2(0.5f, 0.5f), Vector2.zero, SkillAutoFontSize, TextAlignmentOptions.Center);
+            autoLabel.rectTransform.sizeDelta = new Vector2(SkillAutoWidth, SkillButtonSize);
+            autoLabel.text = "Auto";
+            serialized.FindProperty("_autoButton").objectReferenceValue = autoButton;
+            serialized.FindProperty("_autoBackground").objectReferenceValue = autoBackground;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return skillBar;
+        }
+
+        private static void CreateSkillButton(RectTransform bar, ArtSet art, int index, SerializedProperty item)
+        {
+            float x = -SkillAutoWidth - SkillButtonGap - (SkillOrder.Length - 1 - index) * (SkillButtonSize + SkillButtonGap);
+            var size = new Vector2(SkillButtonSize, SkillButtonSize);
+            RectTransform rect = CreateRect(SkillOrder[index].ToString(), bar, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(x, 0f), size);
+
+            // Moldura dourada atrás do botão, acesa só enquanto o Foco do caçador vale.
+            RectTransform frameRect = CreateRect("Active", rect, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * (SkillActiveFrameBorder * 2f));
+            var frame = frameRect.gameObject.AddComponent<Image>();
+            frame.color = AccentTextColor;
+            frame.raycastTarget = false;
+            frame.enabled = false;
+
+            var slot = rect.gameObject.AddComponent<Image>();
+            slot.color = SkillSlotColor;
+            var button = rect.gameObject.AddComponent<Button>();
+
+            RectTransform iconRect = CreateRect("Icon", rect, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var icon = iconRect.gameObject.AddComponent<Image>();
+            icon.sprite = art.SkillIcons[index];
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+
+            // Sombra da recarga: some no sentido horário a partir do topo, como um relógio.
+            RectTransform fillRect = CreateRect("Cooldown", rect, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var fill = fillRect.gameObject.AddComponent<Image>();
+            fill.sprite = art.Solid;
+            fill.color = SkillCooldownColor;
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Radial360;
+            fill.fillOrigin = (int)Image.Origin360.Top;
+            fill.fillClockwise = false;
+            fill.fillAmount = 0f;
+            fill.raycastTarget = false;
+
+            TMP_Text label = CreateText("Label", rect, art.Font, new Vector2(0.5f, 0.5f), Vector2.zero, SmallFontSize, TextAlignmentOptions.Center);
+            label.rectTransform.sizeDelta = size;
+            label.text = string.Empty;
+
+            // Tecla do atalho (só no PC; o SkillBar esconde no celular).
+            TMP_Text key = CreateText("Key", rect, art.Font, new Vector2(1f, 0f), new Vector2(-6f, 2f), SkillKeyFontSize, TextAlignmentOptions.BottomRight);
+            key.rectTransform.pivot = new Vector2(1f, 0f);
+            key.rectTransform.sizeDelta = new Vector2(SkillButtonSize * 0.5f, SkillKeyFontSize * 1.3f);
+            key.color = AccentTextColor;
+            key.text = (index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+            item.FindPropertyRelative("Skill").intValue = (int)SkillOrder[index];
+            item.FindPropertyRelative("Button").objectReferenceValue = button;
+            item.FindPropertyRelative("Icon").objectReferenceValue = icon;
+            item.FindPropertyRelative("CooldownFill").objectReferenceValue = fill;
+            item.FindPropertyRelative("Label").objectReferenceValue = label;
+            item.FindPropertyRelative("KeyHint").objectReferenceValue = key;
+            item.FindPropertyRelative("ActiveFrame").objectReferenceValue = frame;
         }
 
         private static Button CreateAmountButton(RectTransform amountRow, TMP_FontAsset font, int index, out Image background)

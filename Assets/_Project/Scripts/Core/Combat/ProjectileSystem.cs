@@ -1,7 +1,9 @@
 using System;
 using System.Numerics;
 using IdleIdle.Core.Common;
+using IdleIdle.Core.Config;
 using IdleIdle.Core.Enemies;
+using IdleIdle.Core.Skills;
 using IdleIdle.Core.Simulation;
 
 namespace IdleIdle.Core.Combat
@@ -20,13 +22,22 @@ namespace IdleIdle.Core.Combat
 
         private readonly GameWorld _world;
         private readonly GameEvents _events;
+        private readonly SkillConfig _skills;
         private int _nextProjectileId = FirstProjectileId;
 
-        /// <summary>Cria o sistema de projéteis.</summary>
+        /// <summary>Cria o sistema de projéteis sem habilidades (flechas de fogo e gelo não fazem efeito).</summary>
         public ProjectileSystem(GameWorld world, GameEvents events)
+            : this(world, events, default)
+        {
+        }
+
+        /// <summary>Cria o sistema de projéteis.</summary>
+        /// <param name="skills">Balanceamento das habilidades, para o efeito das flechas de fogo e gelo.</param>
+        public ProjectileSystem(GameWorld world, GameEvents events, in SkillConfig skills)
         {
             _world = world;
             _events = events;
+            _skills = skills;
         }
 
         /// <summary>
@@ -35,6 +46,13 @@ namespace IdleIdle.Core.Combat
         /// </summary>
         /// <returns><c>false</c> se não coube (buffer cheio); quem chama aplica o dano na hora.</returns>
         public bool TryFire(Vector2 from, int targetIndex, float speed, float damage, bool isCritical)
+        {
+            return TryFire(from, targetIndex, speed, damage, isCritical, ArrowEffect.None);
+        }
+
+        /// <summary>Dispara uma flecha com efeito (fogo ou gelo); o efeito entra junto com o dano, na chegada.</summary>
+        /// <returns><c>false</c> se não coube (buffer cheio); quem chama aplica o dano e o efeito na hora.</returns>
+        public bool TryFire(Vector2 from, int targetIndex, float speed, float damage, bool isCritical, ArrowEffect effect)
         {
             if (_world.Projectiles.IsFull)
             {
@@ -53,12 +71,13 @@ namespace IdleIdle.Core.Combat
                 Speed = speed,
                 Damage = damage,
                 IsCritical = isCritical,
+                Effect = effect,
             };
 
             _world.Projectiles.TryAdd(projectile);
             // Soma saturada: com dano gigante, infinito − infinito daria NaN e o monstro nunca mais seria alvo.
             target.IncomingDamage = SaturatingMath.Add(target.IncomingDamage, damage);
-            _events.RaiseProjectileFired(new ProjectileFiredEvent(projectile.Id, target.Id));
+            _events.RaiseProjectileFired(new ProjectileFiredEvent(projectile.Id, target.Id, effect));
             return true;
         }
 
@@ -110,6 +129,7 @@ namespace IdleIdle.Core.Combat
             target.Health -= projectile.Damage;
             _events.RaiseEnemyHit(new EnemyHitEvent(target.Id, projectile.Damage, projectile.IsCritical, target.Position.X, target.Position.Y));
             LifeStealRule.Apply(_world.Hero, dealt, _events);
+            SkillEffects.Apply(ref target, projectile.Effect, _skills, _world.Hero.Stats.Attack);
             return true;
         }
     }

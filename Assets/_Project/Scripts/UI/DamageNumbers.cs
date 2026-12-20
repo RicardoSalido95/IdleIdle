@@ -58,6 +58,12 @@ namespace IdleIdle.UI
         [SerializeField]
         private Color _criticalColor = new Color(1f, 0.78f, 0.15f);
 
+        [SerializeField, Tooltip("Dano da queimadura (Flecha de fogo).")]
+        private Color _burnColor = new Color(1f, 0.55f, 0.2f);
+
+        [SerializeField, Min(0.1f), Tooltip("Tamanho do número da queimadura em relação ao normal.")]
+        private float _burnScale = 0.75f;
+
         [SerializeField]
         private Color _heroDamageColor = new Color(1f, 0.3f, 0.3f);
 
@@ -153,8 +159,9 @@ namespace IdleIdle.UI
                 _textBuffer.Append(CriticalSuffix);
             }
 
-            Color color = data.IsCritical ? _criticalColor : _normalColor;
-            float scale = data.IsCritical ? _criticalScale : 1f;
+            // Queimadura: número menor e laranja, para não competir com as flechas.
+            Color color = data.IsBurn ? _burnColor : data.IsCritical ? _criticalColor : _normalColor;
+            float scale = data.IsBurn ? _burnScale : data.IsCritical ? _criticalScale : 1f;
             Spawn(data.X, data.Y + _enemySpawnHeight, color, scale);
         }
 

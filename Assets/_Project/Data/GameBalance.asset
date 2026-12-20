@@ -47,6 +47,8 @@ MonoBehaviour:
     BaseExperienceReward: 2
     ExperienceGrowthPerStage: 1.1
     KindCount: 3
+    EarlyStagesEnd: 8
+    EarlyStageWeakness: 0.4
   _stage:
     KillsToAdvance: 10
     MaxAliveEnemies: 5

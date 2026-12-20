@@ -31,15 +31,37 @@ namespace IdleIdle.Core.Formulas
         }
 
         /// <summary>
-        /// Atributos de um inimigo na fase informada. Só vida e ataque crescem;
+        /// Atributos de um inimigo na fase informada. Só vida e ataque crescem (e, nas primeiras fases,
+        /// são reduzidos por <see cref="EarlyStageFactor"/>);
         /// velocidade, alcance e o resto ficam como na fase 1.
         /// </summary>
         public static CombatStats StatsForStage(in EnemyConfig config, int stage)
         {
             CombatStats stats = config.BaseStats;
-            stats.MaxHealth = Scale(config.BaseStats.MaxHealth, config.HealthGrowthPerStage, stage);
-            stats.Attack = Scale(config.BaseStats.Attack, config.AttackGrowthPerStage, stage);
+            float early = EarlyStageFactor(stage, config.EarlyStagesEnd, config.EarlyStageWeakness);
+            stats.MaxHealth = Scale(config.BaseStats.MaxHealth, config.HealthGrowthPerStage, stage) * early;
+            stats.Attack = Scale(config.BaseStats.Attack, config.AttackGrowthPerStage, stage) * early;
             return stats;
+        }
+
+        /// <summary>
+        /// Multiplicador de vida e ataque das primeiras fases, para o começo ser mais leve:
+        /// <c>fator = 1 − fraqueza × (fim − fase) / (fim − 1)</c> antes da fase <paramref name="endStage"/>,
+        /// e 1 dali em diante. Com fraqueza 0,4 e fim 8: fase 1 = 0,6; fase 4 ≈ 0,77; fase 8 = 1.
+        /// </summary>
+        /// <param name="stage">Fase atual (começa em 1).</param>
+        /// <param name="endStage">Fase em que a força volta ao normal (1 ou menos desliga).</param>
+        /// <param name="weakness">Quanto cai na fase 1, de 0 a 1 (0 desliga).</param>
+        public static float EarlyStageFactor(int stage, int endStage, float weakness)
+        {
+            if (endStage <= 1 || stage >= endStage || !(weakness > 0f))
+            {
+                return 1f;
+            }
+
+            float clampedWeakness = MathF.Min(weakness, 1f);
+            float remaining = (float)(endStage - Math.Max(stage, 1)) / (endStage - 1);
+            return 1f - clampedWeakness * remaining;
         }
 
         /// <summary>

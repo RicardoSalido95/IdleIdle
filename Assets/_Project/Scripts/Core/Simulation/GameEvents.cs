@@ -75,6 +75,15 @@ namespace IdleIdle.Core.Simulation
         /// <summary>O herói recuperou vida pelo Roubo de vida (valor = vida curada).</summary>
         public event Action<float> HeroHealed;
 
+        /// <summary>O herói usou uma habilidade ativa (a tela toca o efeito dela).</summary>
+        public event Action<SkillCastEvent> SkillCast;
+
+        /// <summary>Mudou a escolha de usar as habilidades sozinho (botão Auto).</summary>
+        public event Action SkillAutoCastChanged;
+
+        /// <summary>Mudou a velocidade do jogo (1x, 2x, 3x). O App ajusta o relógio; a UI, o botão.</summary>
+        public event Action<int> GameSpeedChanged;
+
         internal void RaiseEnemySpawned(EnemySpawnedEvent data) => EnemySpawned?.Invoke(data);
 
         internal void RaiseEnemyHit(EnemyHitEvent data) => EnemyHit?.Invoke(data);
@@ -112,5 +121,11 @@ namespace IdleIdle.Core.Simulation
         internal void RaiseReborn() => Reborn?.Invoke();
 
         internal void RaiseHeroHealed(float amount) => HeroHealed?.Invoke(amount);
+
+        internal void RaiseSkillCast(SkillCastEvent data) => SkillCast?.Invoke(data);
+
+        internal void RaiseSkillAutoCastChanged() => SkillAutoCastChanged?.Invoke();
+
+        internal void RaiseGameSpeedChanged(int speed) => GameSpeedChanged?.Invoke(speed);
     }
 }
