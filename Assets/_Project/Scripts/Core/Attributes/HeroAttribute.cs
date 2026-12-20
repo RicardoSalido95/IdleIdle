@@ -18,12 +18,24 @@ namespace IdleIdle.Core.Attributes
 
         /// <summary>Velocidade de ataque: mais ataques por segundo.</summary>
         AttackSpeed = 3,
+
+        /// <summary>Precisão: mais chance de acerto crítico.</summary>
+        Precision = 4,
+
+        /// <summary>Golpe fatal: crítico causa mais dano.</summary>
+        CritDamage = 5,
+
+        /// <summary>Roubo de vida: cura uma parte do dano causado.</summary>
+        LifeSteal = 6,
+
+        /// <summary>Ganância: mais ouro por monstro.</summary>
+        Greed = 7,
     }
 
     /// <summary>Informações gerais sobre <see cref="HeroAttribute"/>.</summary>
     public static class HeroAttributes
     {
         /// <summary>Quantos atributos existem. Tamanho do array de pontos.</summary>
-        public const int Count = 4;
+        public const int Count = 8;
     }
 }

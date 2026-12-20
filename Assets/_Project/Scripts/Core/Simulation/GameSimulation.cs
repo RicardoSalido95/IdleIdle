@@ -1,11 +1,15 @@
+using System;
+using IdleIdle.Core.Achievements;
 using IdleIdle.Core.Attributes;
 using IdleIdle.Core.Combat;
 using IdleIdle.Core.Common;
 using IdleIdle.Core.Config;
 using IdleIdle.Core.Enemies;
+using IdleIdle.Core.Formulas;
 using IdleIdle.Core.Hero;
 using IdleIdle.Core.Movement;
 using IdleIdle.Core.Offline;
+using IdleIdle.Core.Progression;
 
 namespace IdleIdle.Core.Simulation
 {
@@ -22,7 +26,9 @@ namespace IdleIdle.Core.Simulation
         private readonly CombatSystem _combatSystem;
         private readonly ProjectileSystem _projectileSystem;
         private readonly DeathSystem _deathSystem;
+        private readonly BossSystem _bossSystem;
         private readonly WorldRecenterSystem _recenterSystem;
+        private readonly AchievementSystem _achievementSystem;
 
         /// <summary>Cria a simulação num estado de jogo novo (nível 1, fase 1, sem ouro).</summary>
         /// <param name="config">Balanceamento.</param>
@@ -40,10 +46,16 @@ namespace IdleIdle.Core.Simulation
             _combatSystem = new CombatSystem(World, Events, random, _projectileSystem, config.Hero.ProjectileSpeed);
             HeroProgression = new HeroProgression(config.Hero, config.Attributes, World.Hero, World.Wallet, Events);
             _deathSystem = new DeathSystem(config, World, Events, HeroProgression);
+            _bossSystem = new BossSystem(World, Events);
             _recenterSystem = new WorldRecenterSystem(World, Events);
+            _achievementSystem = new AchievementSystem(World, Events);
 
             HeroProgression.SetLevel(World.Hero.Level);
             World.Hero.RestoreFullHealth();
+
+            // Herói mais forte (nível novo, ponto comprado, bônus permanente) tenta o chefe de novo
+            // sozinho: o jogo continua avançando sem o jogador, que é o que se espera de um idle.
+            Events.AttributesChanged += OnHeroGotStronger;
         }
 
         /// <summary>Balanceamento em uso.</summary>
@@ -58,10 +70,16 @@ namespace IdleIdle.Core.Simulation
         /// <summary>XP e nível do herói e compra de pontos de atributo.</summary>
         public HeroProgression HeroProgression { get; }
 
+        /// <summary>Almas que renascer agora rende (0 se ainda não chegou na fase mínima).</summary>
+        public double SoulsForRebirth => PrestigeFormula.SoulsForStage(Config.Prestige, World.Stage.HighestStage);
+
+        /// <summary>Se renascer agora rende alguma Alma.</summary>
+        public bool CanRebirth => SoulsForRebirth > 0d;
+
         /// <summary>
         /// Avança a simulação um tick. A ordem importa: nasce → anda → ataca → flechas voam → resolve
-        /// mortes → recentraliza o mundo se o herói foi longe. Assim quem morreu neste tick some antes
-        /// de a tela desenhar, e ninguém ataca parado longe.
+        /// mortes → relógio do chefe → recentraliza o mundo → contadores e conquistas. Assim quem
+        /// morreu neste tick some antes de a tela desenhar, e ninguém ataca parado longe.
         /// </summary>
         /// <param name="deltaTime">Duração do tick, em segundos (o passo fixo).</param>
         public void Tick(float deltaTime)
@@ -71,7 +89,9 @@ namespace IdleIdle.Core.Simulation
             _combatSystem.Tick(deltaTime);
             _projectileSystem.Tick(deltaTime);
             _deathSystem.Tick();
+            _bossSystem.Tick(deltaTime);
             _recenterSystem.Tick();
+            UpdateAchievements();
         }
 
         /// <summary>
@@ -84,34 +104,147 @@ namespace IdleIdle.Core.Simulation
             return HeroProgression.TryBuyAttributePoints(attribute, requested);
         }
 
-        /// <summary>Calcula e credita o ouro do tempo em que o jogo esteve fechado.</summary>
-        /// <param name="elapsedSeconds">Segundos desde o último save.</param>
-        /// <returns>Ouro creditado (para a UI mostrar "você ganhou X").</returns>
-        public double ApplyOfflineProgress(double elapsedSeconds)
+        /// <summary>
+        /// Ação do jogador: sair do modo treino e chamar o chefe da fase (assim que a meta de abates
+        /// estiver cumprida).
+        /// </summary>
+        /// <returns><c>true</c> se estava em treino.</returns>
+        public bool ChallengeBoss()
         {
-            double gold = OfflineProgressCalculator.CalculateGold(Config, World, elapsedSeconds);
-            World.Wallet.Add(gold);
-            return gold;
+            if (!World.Stage.SetFarming(false))
+            {
+                return false;
+            }
+
+            Events.RaiseStageProgressChanged();
+            return true;
+        }
+
+        /// <summary>
+        /// Ação do jogador: Renascer. Troca a jornada atual (fase, nível, XP, ouro e pontos de atributo)
+        /// por Almas, que dão bônus permanente de dano e ouro. Conquistas e contadores ficam.
+        /// </summary>
+        /// <returns><c>true</c> se renasceu; <c>false</c> se ainda não rende Almas.</returns>
+        public bool TryRebirth()
+        {
+            double souls = SoulsForRebirth;
+            if (!(souls > 0d))
+            {
+                return false;
+            }
+
+            RemoveAllEnemies();
+            World.Prestige.RegisterRebirth(souls);
+            World.Stage.ResetForRebirth();
+            World.Wallet.Restore(0d);
+            HeroProgression.ResetForRebirth();
+            World.Lifetime.MarkDirty(); // conquista de renascimentos
+            UpdateAchievements();
+            RefreshBonus();
+
+            Events.RaiseStageChanged(World.Stage.Number);
+            Events.RaiseStageProgressChanged();
+            Events.RaiseReborn();
+            return true;
+        }
+
+        /// <summary>Calcula e credita o ouro e o XP do tempo em que o jogo esteve fechado.</summary>
+        /// <param name="elapsedSeconds">Segundos desde o último save.</param>
+        /// <returns>Resumo do ganho (para a tela "Bem-vindo de volta").</returns>
+        public OfflineReport ApplyOfflineProgress(double elapsedSeconds)
+        {
+            OfflineProgressCalculator.Estimate estimate = OfflineProgressCalculator.Calculate(Config, World, elapsedSeconds);
+            World.Wallet.Add(estimate.Gold);
+            int levels = HeroProgression.AddExperience(estimate.Experience);
+            World.Lifetime.AddMonsters(estimate.Kills);
+            UpdateAchievements();
+            return new OfflineReport(Math.Max(0d, elapsedSeconds), estimate.EffectiveSeconds, estimate.Kills, estimate.Gold, estimate.Experience, levels);
         }
 
         /// <summary>Retrato do progresso para salvar.</summary>
         public GameSnapshot CreateSnapshot()
         {
             HeroState hero = World.Hero;
-            return new GameSnapshot(hero.Level, World.Stage.Number, World.Wallet.Gold, hero.Attributes.ToArray(), hero.Experience);
+            LifetimeStats lifetime = World.Lifetime;
+            return new GameSnapshot(
+                hero.Level,
+                World.Stage.Number,
+                World.Wallet.Gold,
+                hero.Attributes.ToArray(),
+                hero.Experience,
+                World.Stage.HighestStage,
+                World.Stage.IsFarming,
+                World.Prestige.Souls,
+                World.Prestige.Rebirths,
+                lifetime.MonstersDefeated,
+                lifetime.BossesDefeated,
+                lifetime.HighestStage,
+                lifetime.HighestLevel,
+                World.Achievements.ToArray());
         }
 
         /// <summary>Restaura o progresso de um save. Chamar logo depois de criar a simulação.</summary>
         public void Restore(in GameSnapshot snapshot)
         {
-            World.Stage.Restore(snapshot.Stage);
-            Events.RaiseStageChanged(World.Stage.Number);
+            World.Prestige.Restore(snapshot.Souls, snapshot.Rebirths);
+            World.Achievements.Restore(snapshot.Achievements);
 
             HeroProgression.SetLevel(snapshot.HeroLevel, snapshot.Experience);
             HeroProgression.RestoreAttributes(snapshot.AttributePoints);
+            RefreshBonus();
             World.Hero.RestoreFullHealth();
-
             World.Wallet.Restore(snapshot.Gold);
+
+            // Saves antigos não têm os recordes: no mínimo, o que o jogador tem agora.
+            int highestStage = Math.Max(snapshot.Stage, snapshot.HighestStage);
+            World.Lifetime.Restore(
+                snapshot.MonstersDefeated,
+                snapshot.BossesDefeated,
+                Math.Max(snapshot.HighestStageEver, highestStage),
+                Math.Max(snapshot.HighestLevelEver, World.Hero.Level));
+            UpdateAchievements();
+
+            // A fase vem por último: os eventos de atributo acima (nível, pontos, bônus de conquista
+            // nova) desligariam o modo treino (ver OnHeroGotStronger), e o treino salvo tem que valer.
+            World.Stage.Restore(snapshot.Stage, snapshot.HighestStage, snapshot.IsFarming, Config.Stage.KillsToAdvance);
+
+            Events.RaiseStageChanged(World.Stage.Number);
+            Events.RaiseStageProgressChanged();
+        }
+
+        // Atualiza o recorde de nível e confere as conquistas; uma conquista nova muda o bônus.
+        private void UpdateAchievements()
+        {
+            World.Lifetime.ReachLevel(World.Hero.Level);
+            if (_achievementSystem.Check() > 0)
+            {
+                RefreshBonus();
+            }
+        }
+
+        // Bônus permanente = Almas × conquistas. Entra no ataque do herói e no ouro dos próximos monstros.
+        private void RefreshBonus()
+        {
+            double soulMultiplier = PrestigeFormula.SoulMultiplier(Config.Prestige, World.Prestige.Souls);
+            double multiplier = BonusFormula.Total(soulMultiplier, World.Achievements.TotalBonus);
+            World.BonusMultiplier = multiplier;
+            HeroProgression.SetBonusMultiplier(multiplier);
+        }
+
+        private void OnHeroGotStronger()
+        {
+            ChallengeBoss();
+        }
+
+        private void RemoveAllEnemies()
+        {
+            EnemyBuffer enemies = World.Enemies;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                Events.RaiseEnemyDespawned(new EnemyDespawnedEvent(enemies[i].Id));
+            }
+
+            enemies.Clear();
         }
     }
 }

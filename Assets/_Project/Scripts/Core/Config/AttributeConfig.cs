@@ -40,6 +40,24 @@ namespace IdleIdle.Core.Config
         /// <summary>Teto de ataques por segundo, para a velocidade não crescer sem limite.</summary>
         public float MaxAttacksPerSecond;
 
+        /// <summary>Chance de crítico somada por ponto de Precisão (0,005 = +0,5 ponto percentual).</summary>
+        public float CritChancePerPrecision;
+
+        /// <summary>Teto da chance de crítico (0,6 = 60%), para o crítico continuar sendo surpresa.</summary>
+        public float MaxCritChance;
+
+        /// <summary>Multiplicador de crítico somado por ponto de Golpe fatal (0,05 = crítico +5% do dano).</summary>
+        public float CritDamagePerPoint;
+
+        /// <summary>Roubo de vida somado por ponto (0,002 = cura 0,2% do dano causado).</summary>
+        public float LifeStealPerPoint;
+
+        /// <summary>Teto do roubo de vida (0,25 = cura no máximo 25% do dano), senão o herói fica imortal.</summary>
+        public float MaxLifeSteal;
+
+        /// <summary>Ouro a mais por ponto de Ganância, em fração (0,05 = +5% de ouro por ponto).</summary>
+        public float GoldBonusPerGreed;
+
         /// <summary>Preço da Força.</summary>
         public AttributeCostConfig StrengthCost;
 
@@ -52,6 +70,18 @@ namespace IdleIdle.Core.Config
         /// <summary>Preço da Velocidade de ataque.</summary>
         public AttributeCostConfig AttackSpeedCost;
 
+        /// <summary>Preço da Precisão.</summary>
+        public AttributeCostConfig PrecisionCost;
+
+        /// <summary>Preço do Golpe fatal.</summary>
+        public AttributeCostConfig CritDamageCost;
+
+        /// <summary>Preço do Roubo de vida.</summary>
+        public AttributeCostConfig LifeStealCost;
+
+        /// <summary>Preço da Ganância.</summary>
+        public AttributeCostConfig GreedCost;
+
         /// <summary>Preço do atributo informado.</summary>
         public readonly AttributeCostConfig CostFor(HeroAttribute attribute)
         {
@@ -61,6 +91,10 @@ namespace IdleIdle.Core.Config
                 case HeroAttribute.Vitality: return VitalityCost;
                 case HeroAttribute.Defense: return DefenseCost;
                 case HeroAttribute.AttackSpeed: return AttackSpeedCost;
+                case HeroAttribute.Precision: return PrecisionCost;
+                case HeroAttribute.CritDamage: return CritDamageCost;
+                case HeroAttribute.LifeSteal: return LifeStealCost;
+                case HeroAttribute.Greed: return GreedCost;
                 default: throw new ArgumentOutOfRangeException(nameof(attribute), attribute, null);
             }
         }

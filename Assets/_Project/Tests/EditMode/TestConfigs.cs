@@ -1,3 +1,4 @@
+using IdleIdle.Core.Achievements;
 using IdleIdle.Core.Config;
 using IdleIdle.Core.Stats;
 
@@ -71,7 +72,7 @@ namespace IdleIdle.Tests
         };
 
         /// <summary>
-        /// Atributos de teste, valores redondos. Preço: Força, Vida e Velocidade começam em 10 e dobram a
+        /// Atributos de teste, valores redondos. Preço: todos menos a Defesa começam em 10 e dobram a
         /// cada ponto (10, 20, 40…); Defesa custa sempre 10 (crescimento 1, preço fixo).
         /// </summary>
         public static AttributeConfig Attributes() => new AttributeConfig
@@ -81,29 +82,81 @@ namespace IdleIdle.Tests
             DefensePerPoint = 3f,
             AttackSpeedPerPoint = 0.1f,
             MaxAttacksPerSecond = 2f,
+            CritChancePerPrecision = 0.1f,
+            MaxCritChance = 0.5f,
+            CritDamagePerPoint = 0.5f,
+            LifeStealPerPoint = 0.1f,
+            MaxLifeSteal = 0.5f,
+            GoldBonusPerGreed = 0.5f,
             StrengthCost = Doubling(),
             VitalityCost = Doubling(),
             DefenseCost = new AttributeCostConfig { BaseCost = 10d, Growth = 1d },
             AttackSpeedCost = Doubling(),
+            PrecisionCost = Doubling(),
+            CritDamageCost = Doubling(),
+            LifeStealCost = Doubling(),
+            GreedCost = Doubling(),
         };
 
         /// <summary>Preço que começa em 10 e dobra a cada ponto.</summary>
         public static AttributeCostConfig Doubling() => new AttributeCostConfig { BaseCost = 10d, Growth = 2d };
 
+        /// <summary>Ganho offline de teste: até 1 hora, metade do ganho ideal.</summary>
+        public static OfflineConfig Offline() => new OfflineConfig { MaxOfflineHours = 1f, Efficiency = 0.5f, MinGapSeconds = 5f };
+
+        /// <summary>Chefe de teste: 4× a vida, 2× o ataque, 10× a recompensa, 10 segundos de prazo.</summary>
+        public static BossConfig Boss() => new BossConfig
+        {
+            HealthMultiplier = 4f,
+            AttackMultiplier = 2f,
+            RewardMultiplier = 10d,
+            TimeLimitSeconds = 10f,
+        };
+
+        /// <summary>Renascer de teste: a partir da fase 5, 2 Almas lá, expoente 2, +10% por Alma.</summary>
+        public static PrestigeConfig Prestige() => new PrestigeConfig
+        {
+            UnlockStage = 5,
+            SoulsAtUnlock = 2d,
+            SoulsExponent = 2d,
+            BonusPerSoul = 0.1d,
+        };
+
+        /// <summary>Conquistas de teste: 1 abate (+10%), 1 chefe (+20%), fase 3 (+5%), nível 2 e 1 renascimento.</summary>
+        public static AchievementConfig Achievements() => new AchievementConfig
+        {
+            Definitions = new[]
+            {
+                new AchievementDefinition { Kind = AchievementKind.MonstersDefeated, Target = 1d, Bonus = 0.1d },
+                new AchievementDefinition { Kind = AchievementKind.BossesDefeated, Target = 1d, Bonus = 0.2d },
+                new AchievementDefinition { Kind = AchievementKind.StageReached, Target = 3d, Bonus = 0.05d },
+                new AchievementDefinition { Kind = AchievementKind.HeroLevel, Target = 2d, Bonus = 0.05d },
+                new AchievementDefinition { Kind = AchievementKind.Rebirths, Target = 1d, Bonus = 0.1d },
+            },
+        };
+
         /// <summary>Configuração completa de teste.</summary>
+        /// <param name="achievements">Conquistas; nulo = nenhuma (os bônus não atrapalham as contas dos outros testes).</param>
         public static GameConfig Game(
             HeroConfig? hero = null,
             EnemyConfig? enemy = null,
             StageConfig? stage = null,
-            AttributeConfig? attributes = null)
+            AttributeConfig? attributes = null,
+            OfflineConfig? offline = null,
+            BossConfig? boss = null,
+            PrestigeConfig? prestige = null,
+            AchievementConfig? achievements = null)
         {
             return new GameConfig(
                 new SimulationConfig { TicksPerSecond = 20, MaxTicksPerFrame = 5 },
                 hero ?? Hero(),
                 enemy ?? Enemy(),
                 stage ?? Stage(),
-                new OfflineConfig { MaxOfflineHours = 1f, Efficiency = 0.5f, MinGapSeconds = 5f },
-                attributes ?? Attributes());
+                offline ?? Offline(),
+                attributes ?? Attributes(),
+                boss ?? Boss(),
+                prestige ?? Prestige(),
+                achievements ?? new AchievementConfig { Definitions = new AchievementDefinition[0] });
         }
     }
 }

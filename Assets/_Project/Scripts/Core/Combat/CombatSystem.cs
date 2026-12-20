@@ -1,3 +1,4 @@
+using System;
 using IdleIdle.Core.Common;
 using IdleIdle.Core.Enemies;
 using IdleIdle.Core.Formulas;
@@ -78,8 +79,10 @@ namespace IdleIdle.Core.Combat
                 if (!fired)
                 {
                     // Sem flecha (ou sem espaço para mais uma): o dano entra na hora.
+                    float dealt = MathF.Min(damage, target.Health); // o excesso não conta para o roubo de vida
                     target.Health -= damage;
                     _events.RaiseEnemyHit(new EnemyHitEvent(target.Id, damage, isCritical, target.Position.X, target.Position.Y));
+                    LifeStealRule.Apply(hero, dealt, _events);
                 }
 
                 hero.AttackCooldown += hero.Stats.AttackInterval;

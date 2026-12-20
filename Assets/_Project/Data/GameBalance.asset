@@ -64,6 +64,12 @@ MonoBehaviour:
     DefensePerPoint: 4
     AttackSpeedPerPoint: 0.04
     MaxAttacksPerSecond: 5
+    CritChancePerPrecision: 0.005
+    MaxCritChance: 0.6
+    CritDamagePerPoint: 0.1
+    LifeStealPerPoint: 0.004
+    MaxLifeSteal: 0.25
+    GoldBonusPerGreed: 0.05
     StrengthCost:
       BaseCost: 10
       Growth: 1.13
@@ -76,3 +82,15 @@ MonoBehaviour:
     AttackSpeedCost:
       BaseCost: 12
       Growth: 1.18
+    PrecisionCost:
+      BaseCost: 25
+      Growth: 1.2
+    CritDamageCost:
+      BaseCost: 25
+      Growth: 1.2
+    LifeStealCost:
+      BaseCost: 30
+      Growth: 1.2
+    GreedCost:
+      BaseCost: 50
+      Growth: 1.25

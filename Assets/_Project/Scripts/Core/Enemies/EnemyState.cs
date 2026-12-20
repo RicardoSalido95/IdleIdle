@@ -42,6 +42,9 @@ namespace IdleIdle.Core.Enemies
         /// <summary>XP dado ao morrer.</summary>
         public double ExperienceReward;
 
+        /// <summary>Se é o chefe da fase. Derrotá-lo avança a fase; ver <c>docs/regras/chefes.md</c>.</summary>
+        public bool IsBoss;
+
         /// <summary>Se o inimigo ainda está vivo.</summary>
         public bool IsAlive => Health > 0f;
 

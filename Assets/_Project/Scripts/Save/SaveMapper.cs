@@ -10,7 +10,7 @@ namespace IdleIdle.Save
     public static class SaveMapper
     {
         /// <summary>Versão atual do formato do save.</summary>
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
 
         /// <summary>Monta o save a partir do retrato do jogo.</summary>
         public static SaveData ToSaveData(in GameSnapshot snapshot, DateTime savedAtUtc)
@@ -23,6 +23,15 @@ namespace IdleIdle.Save
                 Gold = snapshot.Gold,
                 AttributePoints = (int[])snapshot.AttributePoints.Clone(),
                 Experience = snapshot.Experience,
+                HighestStage = snapshot.HighestStage,
+                IsFarming = snapshot.IsFarming,
+                Souls = snapshot.Souls,
+                Rebirths = snapshot.Rebirths,
+                MonstersDefeated = snapshot.MonstersDefeated,
+                BossesDefeated = snapshot.BossesDefeated,
+                HighestStageEver = snapshot.HighestStageEver,
+                HighestLevelEver = snapshot.HighestLevelEver,
+                Achievements = (bool[])snapshot.Achievements.Clone(),
                 SavedAtUtcTicks = savedAtUtc.ToUniversalTime().Ticks,
             };
         }
@@ -33,7 +42,24 @@ namespace IdleIdle.Save
             // Versão 1 não tinha pontos de atributo (nulo vira zeros no GameSnapshot); versões 1 e 2
             // não tinham XP (o JsonUtility deixa 0). Os pontos de saves antigos continuam valendo,
             // mesmo tendo sido ganhos por nível: o jogador não perde o que já distribuiu.
-            return new GameSnapshot(data.HeroLevel, data.Stage, data.Gold, data.AttributePoints, data.Experience);
+            // Versões 1 a 3 não tinham chefes, Renascer nem conquistas: os campos chegam zerados, e a
+            // simulação deduz os recordes da fase e do nível atuais (as conquistas já batidas
+            // desbloqueiam sozinhas ao carregar).
+            return new GameSnapshot(
+                data.HeroLevel,
+                data.Stage,
+                data.Gold,
+                data.AttributePoints,
+                data.Experience,
+                data.HighestStage,
+                data.IsFarming,
+                data.Souls,
+                data.Rebirths,
+                data.MonstersDefeated,
+                data.BossesDefeated,
+                data.HighestStageEver,
+                data.HighestLevelEver,
+                data.Achievements);
         }
 
         /// <summary>

@@ -1,7 +1,7 @@
 # Tela "Como jogar" (ícone ⓘ)
 
 ## Objetivo
-Explicar ao jogador, dentro do jogo, como tudo funciona: fases, ouro, XP e nível, atributos, dano e crítico, ganho offline e os números abreviados.
+Explicar ao jogador, dentro do jogo, como tudo funciona: fases, ouro, XP e nível, atributos, dano e crítico, chefes, ganho offline, Renascer, conquistas e os números abreviados.
 
 ## Descrição
 - Um botão redondo **"i"** fica no canto direito da barra do topo, à esquerda dele o texto do nível.
@@ -18,22 +18,25 @@ Os números do texto (abates por fase, crescimento dos monstros, % por ponto de 
 | Seção | O que explica |
 |---|---|
 | O herói | luta sozinho; o jogador decide o ouro |
-| Fases | abates para avançar, quanto os monstros crescem, derrota não perde progresso |
+| Fases | abates e chefe para avançar, quanto os monstros crescem, derrota não perde progresso |
 | Ouro | de onde vem, onde gastar |
 | XP e nível | barra azul, nível sobe sozinho, bônus por nível |
-| Atributos | efeito de cada um (Força e Vida multiplicam), preço crescente, +1/+10/+100/Máx |
+| Atributos | efeito de cada um dos oito (Força e Vida multiplicam; tetos da Precisão e do Roubo de vida; Ganância vale offline), preço crescente, +1/+10/+100/Máx |
 | Dano e crítico | defesa, crítico, cores dos números |
-| Ganho offline | limite de horas, eficiência, só ouro |
+| Chefes | força, recompensa e prazo do chefe; modo treino e "Enfrentar chefe" |
+| Ganho offline | limite de horas, eficiência, ouro e XP, tela "Bem-vindo de volta" |
+| Renascer | fase mínima, o que zera, bônus por Alma |
+| Conquistas | o que desbloqueia e o bônus permanente |
 | Números grandes | K, M, B, T, aa, ab… |
 
 ## Onde está no código
 - `UI/Formatting/RulesText.cs`: monta o texto (rich text do TextMeshPro) a partir do `GameConfig`. Números sem depender da cultura do aparelho (ponto decimal).
 - `UI/RulesPanel.cs`: abre, fecha, Esc/Voltar; monta o texto uma vez no `Bind`.
 - `App/GameBootstrap.cs`: liga a tela à simulação.
-- `EditorTools/TestSceneBuilder.cs`: `CreateInfoButton` e `CreateRulesPanel` montam o botão e a janela (Canvas próprio com `GraphicRaycaster`, `ScrollRect`, `SafeAreaFitter`).
+- `EditorTools/TestSceneBuilder.cs`: `CreateInfoButton` e `CreateRulesPanel` montam o botão e a janela; a janela usa `CreateOverlay` + `CreateScrollText`, as mesmas peças das telas de conquistas, Renascer e "Bem-vindo de volta" (Canvas próprio com `GraphicRaycaster`, `ScrollRect`, `SafeAreaFitter`).
 - Testes: `Tests/EditMode/UI/RulesTextTests.cs`.
 
 ## Casos especiais
 - **Desempenho**: o texto é montado uma vez só. A janela tem Canvas próprio, então rolar não refaz o resto da HUD; fechada, a camada fica desligada.
 - **Esc com a janela fechada** não faz nada (fica livre para outros usos no futuro).
-- **Seção nova de regra** (ex.: prestígio): acrescentar em `RulesText` e no teste, puxando os números do `GameConfig`.
+- **Seção nova de regra**: acrescentar em `RulesText` e no teste, puxando os números do `GameConfig`.

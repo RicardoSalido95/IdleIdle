@@ -3,8 +3,9 @@ using UnityEngine;
 namespace IdleIdle.Presentation
 {
     /// <summary>
-    /// Boneco do herói arqueiro. Troca de desenho conforme a ação (parado, correndo, atirando, levando
-    /// golpe, caído) e soma animações procedurais por cima, com volume "3D":
+    /// Boneco do herói arqueiro. Com folha de animação (<see cref="HeroClips"/>), toca quadro a quadro
+    /// parado, correndo, puxando e soltando a flecha no ritmo dos disparos, levando golpe e caindo; sem
+    /// ela, troca entre desenhos soltos por ação. Nos dois casos soma animações procedurais por cima:
     /// <list type="bullet">
     /// <item>corrida: passada com pulinho, achata no apoio e estica no alto, corpo inclinado para frente;</item>
     /// <item>parado: respira, balança de leve e gira um pouco em Y, mostrando o volume da luz;</item>
@@ -18,6 +19,49 @@ namespace IdleIdle.Presentation
 
         // Acima deste peso de movimento (0 parado, 1 andando) o desenho de corrida entra.
         private const float RunPoseThreshold = 0.5f;
+
+        // Segue mirando enquanto o último disparo foi há menos que isto × o intervalo entre disparos;
+        // depois disso o combate acabou e ele volta a ficar parado.
+        private const float AimHoldIntervals = 1.6f;
+
+        // Parte do tempo até o próximo disparo usada para puxar a corda; o resto fica segurando a mira.
+        private const float DrawTimeFraction = 0.8f;
+
+        // Intervalos maiores que isto não são ritmo de combate (foi uma pausa): não entram na medida.
+        private const float MaxMeasuredIntervalSeconds = 3f;
+
+        /// <summary>
+        /// Animações quadro a quadro do herói (folha de pixel art). Com elas, os desenhos soltos
+        /// (<c>_idleSprite</c> etc.) deixam de ser usados.
+        /// </summary>
+        [System.Serializable]
+        public struct HeroClips
+        {
+            /// <summary>Parado (repete).</summary>
+            public FrameClip Idle;
+
+            /// <summary>Correndo (repete).</summary>
+            public FrameClip Run;
+
+            /// <summary>Disparo inteiro: descansa, encaixa a flecha, puxa, solta e acompanha.</summary>
+            public FrameClip Shoot;
+
+            /// <summary>Levando golpe (uma vez).</summary>
+            public FrameClip Hit;
+
+            /// <summary>Caindo derrotado (uma vez, para no último quadro).</summary>
+            public FrameClip Death;
+
+            /// <summary>Quadro do disparo em que a flecha sai do arco.</summary>
+            public int ShootReleaseFrame;
+
+            /// <summary>Se a folha foi carregada.</summary>
+            public bool HasFrames => Idle.HasFrames;
+        }
+
+        [Header("Animação quadro a quadro (opcional; substitui as poses)")]
+        [SerializeField]
+        private HeroClips _clips;
 
         [Header("Poses (opcionais; sem elas fica o desenho atual)")]
         [SerializeField]
@@ -110,6 +154,12 @@ namespace IdleIdle.Presentation
         private float _shootPoseAge = float.MaxValue;
         private float _hitPoseAge = float.MaxValue;
 
+        // Quadro a quadro: tempo das animações que repetem, tempo desde o último disparo e o intervalo
+        // medido entre disparos (a View não conhece a velocidade de ataque; mede pelo próprio ritmo).
+        private float _loopTime;
+        private float _timeSinceAttack = float.MaxValue;
+        private float _attackInterval = 1f;
+
         // Desenho que está na tela: comparado aqui para só trocar o sprite quando a pose muda.
         private Sprite _currentSprite;
 
@@ -129,7 +179,8 @@ namespace IdleIdle.Presentation
             _recoilAge = float.MaxValue;
             _shootPoseAge = float.MaxValue;
             _hitPoseAge = float.MaxValue;
-            bool showDown = _downSprite != null && _downSeconds > 0f;
+            _timeSinceAttack = float.MaxValue;
+            bool showDown = (_downSprite != null || _clips.Death.HasFrames) && _downSeconds > 0f;
             _downAge = showDown ? 0f : float.MaxValue;
             _respawnAge = showDown ? float.MaxValue : 0f;
             if (!showDown)
@@ -146,6 +197,7 @@ namespace IdleIdle.Presentation
             _downAge = float.MaxValue;
             _shootPoseAge = float.MaxValue;
             _hitPoseAge = float.MaxValue;
+            _timeSinceAttack = float.MaxValue;
             base.ResetVisuals();
         }
 
@@ -161,6 +213,12 @@ namespace IdleIdle.Presentation
         {
             _recoilAge = 0f;
             _shootPoseAge = 0f;
+            if (_timeSinceAttack < MaxMeasuredIntervalSeconds)
+            {
+                _attackInterval = _timeSinceAttack;
+            }
+
+            _timeSinceAttack = 0f;
         }
 
         /// <inheritdoc/>
@@ -179,6 +237,8 @@ namespace IdleIdle.Presentation
 
             _shootPoseAge += deltaTime;
             _hitPoseAge += deltaTime;
+            _timeSinceAttack += deltaTime;
+            _loopTime += deltaTime;
             if (AddDown(deltaTime, ref pose))
             {
                 return;
@@ -188,7 +248,52 @@ namespace IdleIdle.Presentation
             AddIdle(idle, ref pose);
             AddRecoil(deltaTime, ref pose);
             AddRespawn(deltaTime, ref pose);
-            ShowSprite(ChoosePoseSprite(run));
+            ShowSprite(_clips.HasFrames ? ChooseFrame(run) : ChoosePoseSprite(run));
+        }
+
+        // Quadro a quadro. Prioridade: mira (em combate e parado) > golpe > corrida > parado. A mira vem
+        // antes do golpe porque os monstros batem a toda hora; se o golpe mandasse, o arco travaria.
+        private Sprite ChooseFrame(float run)
+        {
+            if (IsAiming(run))
+            {
+                return AimFrame();
+            }
+
+            if (_hitPoseAge < _clips.Hit.Duration)
+            {
+                return _clips.Hit.FrameAt(_hitPoseAge, false);
+            }
+
+            FrameClip loop = run > RunPoseThreshold && _clips.Run.HasFrames ? _clips.Run : _clips.Idle;
+            return loop.FrameAt(_loopTime, true);
+        }
+
+        private bool IsAiming(float run)
+        {
+            return _clips.Shoot.HasFrames && run <= RunPoseThreshold && _timeSinceAttack < _attackInterval * AimHoldIntervals;
+        }
+
+        // Ciclo do arco preso ao ritmo real dos disparos: no disparo mostra a flecha saindo e o
+        // acompanhamento (do quadro de soltar até o fim), depois puxa a corda de novo (quadros 1 até o
+        // anterior ao de soltar) a tempo do próximo disparo e segura a mira no último.
+        private Sprite AimFrame()
+        {
+            Sprite[] frames = _clips.Shoot.Frames;
+            int release = Mathf.Clamp(_clips.ShootReleaseFrame, 2, frames.Length - 1);
+            // Ataque muito rápido: acelera os quadros para o ciclo inteiro caber no intervalo.
+            float frameTime = Mathf.Min(1f / _clips.Shoot.FramesPerSecond, _attackInterval / (frames.Length - 1));
+            int followFrames = frames.Length - release;
+            float followTime = followFrames * frameTime;
+            if (_timeSinceAttack < followTime)
+            {
+                return frames[release + Mathf.Min(followFrames - 1, (int)(_timeSinceAttack / frameTime))];
+            }
+
+            int drawFrames = release - 1;
+            float drawTime = Mathf.Max(frameTime, (_attackInterval - followTime) * DrawTimeFraction);
+            float progress = (_timeSinceAttack - followTime) / drawTime;
+            return frames[1 + Mathf.Min(drawFrames - 1, (int)(progress * drawFrames))];
         }
 
         // Prioridade: golpe > disparo > corrida > parado. Pose sem desenho cai para a seguinte.
@@ -220,6 +325,14 @@ namespace IdleIdle.Presentation
             }
 
             _currentSprite = sprite;
+            if (_clips.HasFrames && SpriteRenderer != null)
+            {
+                // Quadros da folha têm o mesmo tamanho e os pés no mesmo ponto: sombra e sombreado
+                // não mudam, então troca direto sem o recálculo de forma do SetSprite.
+                SpriteRenderer.sprite = sprite;
+                return;
+            }
+
             SetSprite(sprite);
         }
 
@@ -233,13 +346,13 @@ namespace IdleIdle.Presentation
             }
 
             _downAge += deltaTime;
-            ShowSprite(_downSprite);
+            ShowSprite(_clips.Death.HasFrames ? _clips.Death.FrameAt(_downAge, false) : _downSprite);
             float t = Mathf.Clamp01(_downAge / _downSeconds);
             pose.Alpha *= Mathf.Clamp01((1f - t) * 3f);
             if (_downAge >= _downSeconds)
             {
                 _respawnAge = 0f;
-                ShowSprite(_idleSprite);
+                ShowSprite(_clips.HasFrames ? _clips.Idle.Frames[0] : _idleSprite);
                 TriggerRespawnAnimation();
             }
 

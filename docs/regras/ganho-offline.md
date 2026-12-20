@@ -18,18 +18,29 @@ O segundo caso existe porque o Unity limita o tempo de um frame (~0,33 s), entã
 - **PC**: o jogo continua rodando sem foco ou minimizado (`runInBackground`), então só há buraco se o computador dormir.
 
 ### Fórmula
-O tempo vira ouro estimando quantos inimigos da fase atual o herói teria derrotado:
+O tempo vira ouro e XP estimando quantos inimigos da fase atual o herói teria derrotado:
 
 ```
 tempoEfetivo = min(tempoFora, horasMáximas × 3600)
-dpsHerói     = dano médio por segundo do herói contra o inimigo da fase atual (ver combate)
+dpsHerói     = dano médio por segundo do herói contra o inimigo da fase atual (ver combate; já inclui o bônus permanente)
 abates       = piso(tempoEfetivo × dpsHerói / vidaDoInimigoDaFase)
-ouro         = abates × ouroDoInimigoDaFase × eficiência
+ouro         = abates × ouroDoInimigoDaFase × bônusPermanente × multiplicadorGanância × eficiência
+xp           = abates × xpDoInimigoDaFase × eficiência
 ```
 
 - A estimativa ignora o tempo andando e o dano recebido, por isso é otimista; a **eficiência** (menor que 1) compensa.
-- Só ouro é ganho offline: a fase e o nível não mudam.
+- Ouro e XP são ganhos offline: o XP pode subir o herói de nível. A fase não muda e o chefe não é simulado.
+- Os abates entram no contador de monstros das [conquistas](conquistas.md).
+- O bônus permanente vem do [Renascer](renascer.md) e das conquistas. A [Ganância](atributos.md) multiplica o ouro offline do mesmo jeito que o ouro jogando.
 - Depois de creditar, o jogo **salva na hora**, para o mesmo tempo não ser pago duas vezes.
+
+### Tela "Bem-vindo de volta"
+Depois de creditar, se o tempo fora passou de 1 minuto e houve ganho, abre a janela **Bem-vindo de volta!** com:
+- quanto tempo o jogador ficou fora (e o aviso "contam até 8 horas" se passou do limite);
+- quantos monstros o herói derrotou;
+- o ouro e o XP ganhos, e quantos níveis subiu.
+
+O ganho já foi creditado antes da janela abrir: **Coletar** só fecha, então fechar o jogo com ela aberta não perde nada. Ao abrir o jogo, a janela espera as telas ficarem prontas (o save é lido no `Awake`, a janela abre no `Start`). Voltas rápidas (menos de 1 minuto, campo `_minSecondsToShow` do `OfflinePanel`) não interrompem o jogador.
 
 ### Valores iniciais (GameBalance)
 | Campo | Valor |
@@ -39,13 +50,15 @@ ouro         = abates × ouroDoInimigoDaFase × eficiência
 | Buraco mínimo com o jogo aberto (`MinGapSeconds`) | 5 s |
 
 ## Onde está no código
-- `Core/Formulas/OfflineFormula.cs` — a fórmula.
-- `Core/Offline/OfflineProgressCalculator.cs` — junta herói, fase e config e chama a fórmula.
+- `Core/Formulas/OfflineFormula.cs` — a fórmula (`CalculateKills`, `CalculateReward`).
+- `Core/Offline/OfflineProgressCalculator.cs` — junta herói, fase, bônus e config e chama a fórmula.
+- `Core/Offline/OfflineReport.cs` — resumo para a tela.
 - `Core/Offline/RealTimeGapDetector.cs` — detecta o buraco de tempo com o jogo aberto.
-- `Core/Simulation/GameSimulation.ApplyOfflineProgress` — credita o ouro.
-- `App/GameBootstrap.cs` — mede o tempo ao abrir (`DateTime.UtcNow` − hora do save), consulta o detector a cada frame e salva depois de pagar.
+- `Core/Simulation/GameSimulation.ApplyOfflineProgress` — credita ouro e XP, soma os abates e devolve o `OfflineReport`.
+- `App/GameBootstrap.cs` — mede o tempo ao abrir (`DateTime.UtcNow` − hora do save), consulta o detector a cada frame e salva depois de pagar. Passa o resumo para o `OfflinePanel`.
+- `UI/OfflinePanel.cs` + `UI/Formatting/ProgressText.BuildOfflineReport` — a janela.
 - Fluxo em [inicialização e save](../fluxos/inicializacao-e-save.md).
-- Testes: `Tests/EditMode/Formulas/OfflineFormulaTests.cs`, `Tests/EditMode/Offline/RealTimeGapDetectorTests.cs`.
+- Testes: `Tests/EditMode/Formulas/OfflineFormulaTests.cs`, `Tests/EditMode/Offline/RealTimeGapDetectorTests.cs`, `Tests/EditMode/Simulation/GameSimulationTests.cs` (ouro, XP, abates e limite).
 
 ## Casos especiais
 - **Relógio do aparelho voltou no tempo** (tempo fora negativo): ganho zero.
@@ -54,4 +67,4 @@ ouro         = abates × ouroDoInimigoDaFase × eficiência
 - **No editor**, pausar o Play ou parar num breakpoint por mais de 5 s também conta como buraco e dá ouro. Só acontece em desenvolvimento.
 - **Herói sem dano** (dps zero): ganho zero.
 - **Primeira vez que abre o jogo** (sem save): não há ganho offline.
-- A UI ainda não mostra um aviso "você ganhou X enquanto esteve fora"; o valor creditado é devolvido por `ApplyOfflineProgress` para essa tela futura.
+- **Em treino** (o chefe venceu): o offline usa os monstros comuns da fase, igual ao treino com o jogo aberto.

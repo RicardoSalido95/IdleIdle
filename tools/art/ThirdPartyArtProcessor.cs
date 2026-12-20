@@ -125,6 +125,73 @@ namespace IdleIdleArt
             Console.WriteLine(name + ": " + files.Count + " quadros, célula " + cellW + "x" + cellH + ", folha " + sheetW + "x" + sheetH);
         }
 
+        // ---- Herói (GandalfHardcore Archer, pixel art) ---------------------------------------------
+
+        // A folha do pacote já vem pronta: células de 64×64, uma animação por linha, na ordem abaixo.
+        // Só copiamos a folha e escrevemos o manifesto (com os pés e as animações medidos na imagem).
+        private const int HeroCellSize = 64;
+        private static readonly string[] HeroClipNames = { "Idle", "Shoot", "Run", "Hit", "Death" };
+        private const string HeroSheetFile = "GandalfHardcore Archer\\GandalfHardcore Archer sheet.png";
+
+        public static void ProcessHero(string packFolder, string outFolder)
+        {
+            Directory.CreateDirectory(outFolder);
+            Image32 sheet = Image32.Load(Path.Combine(packFolder, HeroSheetFile));
+            int columns = sheet.Width / HeroCellSize;
+            if (sheet.Height / HeroCellSize < HeroClipNames.Length)
+            {
+                throw new InvalidOperationException("Herói: a folha tem menos linhas que animações");
+            }
+
+            // Pés e altura medidos no primeiro quadro parado.
+            Rectangle idleBox = AlphaBounds(sheet.Crop(new Rectangle(0, 0, HeroCellSize, HeroCellSize)), MeasureMinAlpha);
+            int feetX = FeetCenter(sheet.Crop(new Rectangle(0, 0, HeroCellSize, HeroCellSize)), idleBox);
+            var manifest = new StringBuilder();
+            manifest.AppendLine("# Folha do herói gerada por tools/art/ProcessThirdPartyArt.ps1. Não editar à mão.");
+            manifest.AppendLine("cell " + HeroCellSize + " " + HeroCellSize + " " + columns);
+            manifest.AppendLine("pivot " + F((feetX + 0.5f) / HeroCellSize) + " " + F((HeroCellSize - idleBox.Bottom) / (float)HeroCellSize));
+            manifest.AppendLine("idleHeight " + idleBox.Height);
+            for (int row = 0; row < HeroClipNames.Length; row++)
+            {
+                manifest.AppendLine("clip " + HeroClipNames[row] + " " + row * columns + " " + FilledCells(sheet, row, columns));
+            }
+
+            sheet.Save(Path.Combine(outFolder, "Hero.png"));
+            File.WriteAllText(Path.Combine(outFolder, "Hero.txt"), manifest.ToString());
+            Console.WriteLine("Herói: folha " + sheet.Width + "x" + sheet.Height + ", altura parado " + idleBox.Height + " px");
+        }
+
+        // Quadros de uma linha: células com desenho, da esquerda até a primeira vazia.
+        private static int FilledCells(Image32 sheet, int row, int columns)
+        {
+            int count = 0;
+            while (count < columns)
+            {
+                var cell = new Rectangle(count * HeroCellSize, row * HeroCellSize, HeroCellSize, HeroCellSize);
+                if (!HasPixels(sheet.Crop(cell)))
+                {
+                    break;
+                }
+
+                count++;
+            }
+
+            return count;
+        }
+
+        private static bool HasPixels(Image32 image)
+        {
+            for (int i = 0; i < image.Pixels.Length; i++)
+            {
+                if (Alpha(image.Pixels[i]) >= MeasureMinAlpha)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private static int FeetCenter(Image32 image, Rectangle box)
         {
             int bandTop = box.Bottom - Math.Max(1, (int)(box.Height * FeetBandFraction));

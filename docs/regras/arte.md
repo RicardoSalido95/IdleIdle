@@ -56,7 +56,7 @@ A arte de terceiros é importada **comprimida**, com cerca de 1 byte por pixel: 
 Também gera, em `Art/Generated/`: flecha, seta da aba, quadrados de cor (barra de vida, terra) e as texturas e materiais dos efeitos de combate (faísca, estrela).
 
 ### Animação com volume "3D"
-O herói tem **uma imagem por pose** e os monstros têm **animação quadro a quadro**. Os movimentos por código (`CharacterView` e filhas) somam-se ao desenho, e o volume vem de um shader próprio. Nenhum pacote extra.
+O herói e os monstros têm **animação quadro a quadro** (o herói só volta às poses soltas se a folha de pixel art não estiver na máquina). Os movimentos por código (`CharacterView` e filhas) somam-se ao desenho, e o volume vem de um shader próprio. Nenhum pacote extra.
 
 **Quadros dos monstros** (`EnemyView` + `FrameClip`):
 - **Prioridade**: golpe > dano > andar/parado. O dano chega a cada flecha; se ele mandasse, o golpe quase não apareceria.
@@ -73,7 +73,23 @@ O herói tem **uma imagem por pose** e os monstros têm **animação quadro a qu
 - **Custo**: todos os quadros têm o mesmo tamanho, então trocar de quadro é só trocar o sprite, sem recalcular sombra nem sombreado. O sombreado leva em conta que o quadro ocupa só um pedaço da folha.
 - **Sem quadros**: uma aparência sem quadros (`Idle` vazio) volta ao comportamento antigo, com imagem única e movimento todo por código.
 
-**Poses do herói** (`HeroView`): o desenho troca conforme a ação, com prioridade golpe > disparo > corrida > parado:
+**Quadros do herói** (`HeroView.HeroClips`, folha GandalfHardcore Archer, ver [arte de terceiros](arte-de-terceiros.md)):
+- **Prioridade**: mira > golpe > corrida > parado. A mira vem antes do golpe porque os monstros batem a toda hora; se o golpe mandasse, o arco travaria no meio.
+- **Disparo no ritmo do ataque**: a View mede o tempo entre um disparo e o seguinte (não conhece a velocidade de ataque). A cada flecha mostra o quadro 8 (a flecha saindo) e o acompanhamento até o fim do disparo. Depois puxa a corda de novo (quadros 1 a 7) em 80% do tempo que falta até o próximo disparo e segura a mira no quadro 7. Com ataque muito rápido, os quadros aceleram para o ciclo caber no intervalo. Intervalos acima de 3 s não contam (foi uma pausa).
+- **Fim do combate**: sem disparo por 1,6 intervalo, ou andando, volta a ficar parado ou a correr.
+- **Velocidades**:
+  | Animação | Quadros | Quadros por segundo | Repete |
+  |---|---|---|---|
+  | Parado | 5 | 6 | sim |
+  | Correr | 8 | 12 | sim |
+  | Atirar | 11 | até 16 (segue o ritmo do ataque) | ciclo de mira |
+  | Golpe | 5 | 16 | não |
+  | Morte | 6 | 10 | não; fica no último quadro durante o tempo caído |
+- **Pixel art**: importada com filtro Point e sem compressão, para os pixels ficarem nítidos. O corpo parado mede 2 unidades. Os balanços por código ficam bem leves (pulinho de 0,03, respiração de 0,8%, recuo pequeno, sem giro nem inclinação), porque esticar ou girar pixel art fica feio.
+- **Flecha**: sai do pixel (50, 37) da célula, a ponta da flecha no quadro de mira (`HeroSheetArrowLaunchPixel` no `TestSceneBuilder`).
+- **Custo**: os quadros têm o mesmo tamanho e os pés no mesmo ponto, então a troca é só do sprite, sem recalcular sombra nem sombreado.
+
+**Poses do herói** (sem a folha, `HeroView` com desenhos soltos): o desenho troca conforme a ação, com prioridade golpe > disparo > corrida > parado:
 | Pose | Quando aparece |
 |---|---|
 | Parado | Sem andar nem atirar |

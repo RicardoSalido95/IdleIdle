@@ -39,7 +39,7 @@ comparação. Sem a saturação aconteceria isto:
 | `OfflineFormula` | ouro offline |
 
 ### Limites de `int`
-- **Pontos por atributo**: no máximo `AttributePoints.MaxPerAttribute` (int máximo ÷ 4 atributos), para que a soma de todos também caiba num `int`. O "Máx" com ouro gigante compra até esse limite.
+- **Pontos por atributo**: no máximo `AttributePoints.MaxPerAttribute` (int máximo ÷ 8 atributos), para que a soma de todos também caiba num `int`. O "Máx" com ouro gigante compra até esse limite.
 - **Nível**: para em `HeroLevelFormula.MaxLevel`. Na prática o XP necessário vira infinito bem antes.
 - **Fase**: na última fase possível (int máximo) os abates continuam contando, mas a fase não avança.
 

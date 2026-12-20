@@ -1,3 +1,4 @@
+using IdleIdle.Core.Achievements;
 using IdleIdle.Core.Config;
 using IdleIdle.Core.Simulation;
 using IdleIdle.Core.Stats;
@@ -71,11 +72,56 @@ namespace IdleIdle.Tests.Stress
                 DefensePerPoint = 4f,
                 AttackSpeedPerPoint = 0.04f,
                 MaxAttacksPerSecond = 5f,
+                CritChancePerPrecision = 0.005f,
+                MaxCritChance = 0.6f,
+                CritDamagePerPoint = 0.1f,
+                LifeStealPerPoint = 0.004f,
+                MaxLifeSteal = 0.25f,
+                GoldBonusPerGreed = 0.05f,
                 StrengthCost = new AttributeCostConfig { BaseCost = 10d, Growth = 1.13d },
                 VitalityCost = new AttributeCostConfig { BaseCost = 10d, Growth = 1.13d },
                 DefenseCost = new AttributeCostConfig { BaseCost = 8d, Growth = 1.14d },
                 AttackSpeedCost = new AttributeCostConfig { BaseCost = 12d, Growth = 1.18d },
-            });
+                PrecisionCost = new AttributeCostConfig { BaseCost = 25d, Growth = 1.2d },
+                CritDamageCost = new AttributeCostConfig { BaseCost = 25d, Growth = 1.2d },
+                LifeStealCost = new AttributeCostConfig { BaseCost = 30d, Growth = 1.2d },
+                GreedCost = new AttributeCostConfig { BaseCost = 50d, Growth = 1.25d },
+            },
+            new BossConfig { HealthMultiplier = 6f, AttackMultiplier = 1.5f, RewardMultiplier = 5d, TimeLimitSeconds = 30f },
+            new PrestigeConfig { UnlockStage = 25, SoulsAtUnlock = 3d, SoulsExponent = 2d, BonusPerSoul = 0.1d },
+            ProductionAchievements());
+
+        /// <summary>Conquistas iguais às do jogo.</summary>
+        public static AchievementConfig ProductionAchievements() => new AchievementConfig
+        {
+            Definitions = new[]
+            {
+                Achievement(AchievementKind.MonstersDefeated, 100d, 0.02d),
+                Achievement(AchievementKind.MonstersDefeated, 1000d, 0.03d),
+                Achievement(AchievementKind.MonstersDefeated, 10000d, 0.05d),
+                Achievement(AchievementKind.MonstersDefeated, 100000d, 0.1d),
+                Achievement(AchievementKind.BossesDefeated, 1d, 0.02d),
+                Achievement(AchievementKind.BossesDefeated, 10d, 0.03d),
+                Achievement(AchievementKind.BossesDefeated, 50d, 0.05d),
+                Achievement(AchievementKind.BossesDefeated, 200d, 0.1d),
+                Achievement(AchievementKind.StageReached, 10d, 0.02d),
+                Achievement(AchievementKind.StageReached, 25d, 0.03d),
+                Achievement(AchievementKind.StageReached, 50d, 0.05d),
+                Achievement(AchievementKind.StageReached, 100d, 0.1d),
+                Achievement(AchievementKind.HeroLevel, 10d, 0.02d),
+                Achievement(AchievementKind.HeroLevel, 25d, 0.03d),
+                Achievement(AchievementKind.HeroLevel, 50d, 0.05d),
+                Achievement(AchievementKind.HeroLevel, 100d, 0.1d),
+                Achievement(AchievementKind.Rebirths, 1d, 0.05d),
+                Achievement(AchievementKind.Rebirths, 5d, 0.1d),
+                Achievement(AchievementKind.Rebirths, 20d, 0.2d),
+            },
+        };
+
+        private static AchievementDefinition Achievement(AchievementKind kind, double target, double bonus)
+        {
+            return new AchievementDefinition { Kind = kind, Target = target, Bonus = bonus };
+        }
 
         /// <summary>Ticks equivalentes a <paramref name="hours"/> horas de jogo.</summary>
         public static long TicksFor(double hours) => (long)(hours * SecondsPerHour * TicksPerSecond);

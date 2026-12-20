@@ -7,7 +7,8 @@ namespace IdleIdle.Save
     /// </summary>
     /// <remarks>
     /// Ao mudar os campos, subir <see cref="SaveMapper.CurrentVersion"/> e tratar saves antigos
-    /// no <see cref="SaveMapper"/>. Fluxo em <c>docs/fluxos/inicializacao-e-save.md</c>.
+    /// no <see cref="SaveMapper"/>. Campo que não existe no arquivo chega com o valor padrão (0, false,
+    /// nulo). Fluxo em <c>docs/fluxos/inicializacao-e-save.md</c>.
     /// </remarks>
     [Serializable]
     public sealed class SaveData
@@ -34,6 +35,33 @@ namespace IdleIdle.Save
         /// XP acumulado dentro do nível atual (desde a versão 3). Saves antigos não têm o campo: chega 0.
         /// </summary>
         public double Experience;
+
+        /// <summary>Maior fase da jornada atual (desde a versão 4; 0 = deduzir da fase atual).</summary>
+        public int HighestStage;
+
+        /// <summary>Se a fase estava em modo treino (desde a versão 4).</summary>
+        public bool IsFarming;
+
+        /// <summary>Almas do Renascer (desde a versão 4).</summary>
+        public double Souls;
+
+        /// <summary>Quantas vezes renasceu (desde a versão 4).</summary>
+        public int Rebirths;
+
+        /// <summary>Monstros derrotados no total (desde a versão 4).</summary>
+        public double MonstersDefeated;
+
+        /// <summary>Chefes derrotados no total (desde a versão 4).</summary>
+        public int BossesDefeated;
+
+        /// <summary>Maior fase de todas as jornadas (desde a versão 4; 0 = deduzir).</summary>
+        public int HighestStageEver;
+
+        /// <summary>Maior nível de todas as jornadas (desde a versão 4; 0 = deduzir).</summary>
+        public int HighestLevelEver;
+
+        /// <summary>Conquistas desbloqueadas, na ordem do balanceamento (desde a versão 4).</summary>
+        public bool[] Achievements;
 
         /// <summary>Quando foi salvo, em ticks de <see cref="DateTime"/> UTC. Base do ganho offline.</summary>
         public long SavedAtUtcTicks;

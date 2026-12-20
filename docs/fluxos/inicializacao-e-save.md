@@ -12,14 +12,14 @@ Mostrar como o jogo começa, quando salva e como paga o tempo em que não foi si
 3. Cria o armazenamento `JsonFileSaveStorage`.
 4. Tenta carregar o save:
    - **Teste do zero pedido** (`TestLaunchOptions.StartFresh`): nem lê o save; começa jogo novo, sem ganho offline. O próximo save grava por cima do anterior. Ver "Começar do zero (testes)" abaixo.
-   - **Existe**: restaura nível, XP, pontos de atributo, fase e ouro (`GameSimulation.Restore`) e paga o ganho offline de "agora − hora do save" (que salva em seguida).
+   - **Existe**: restaura nível, XP, pontos de atributo, fase (com treino e maior fase), ouro, Almas, conquistas e estatísticas (`GameSimulation.Restore`) e paga o ganho offline de "agora − hora do save" (que salva em seguida). O relatório (`OfflineReport`) fica guardado para a tela **Bem-vindo de volta**.
    - **Não existe ou está ilegível**: começa jogo novo.
 
 **Start**
-5. Liga o `WorldPresenter`, o `HudPresenter` e a `AttributePanel` à simulação (eles mostram o estado atual e passam a escutar os eventos) e liga as medidas da UI (`ViewportInsetProbe` da barra do topo e da aba) à câmera do mundo.
+5. Liga o `WorldPresenter`, o `HudPresenter`, a `AttributePanel`, a faixa da fase (`StageStatusBar`), as janelas de conquistas e de renascer e o aviso de conquista à simulação (eles mostram o estado atual e passam a escutar os eventos) e liga as medidas da UI (`ViewportInsetProbe` da barra do topo e da aba) à câmera do mundo. Se a carga gerou ganho offline de pelo menos 1 minuto, abre a tela **Bem-vindo de volta** (`OfflinePanel`) com ouro, XP, níveis e abates.
 
 **Update (todo frame)**
-6. Pergunta ao `RealTimeGapDetector` se houve um buraco de tempo real desde o frame anterior (≥ 5 s). Se houve, paga como ganho offline e salva.
+6. Pergunta ao `RealTimeGapDetector` se houve um buraco de tempo real desde o frame anterior (≥ 5 s). Se houve, paga como ganho offline, salva e mostra a tela **Bem-vindo de volta** (se o buraco tiver pelo menos 1 minuto).
 7. Roda os ticks, desenha e conta o autosave (ver [tick da simulação](tick-da-simulacao.md)).
 
 ### Quando salva
@@ -43,13 +43,17 @@ flowchart TD
     T -- Sim --> I
     T -- Não --> D{Existe save legível?}
     D -- Não --> I
-    D -- Sim --> F[Restore: nível, fase, ouro]
+    D -- Sim --> F[Restore: nível, fase, ouro, Almas, conquistas]
     F --> G[Ganho offline: agora − hora do save]
     G --> H[Salva]
-    H --> I[Start: liga WorldPresenter, HudPresenter, AttributePanel e câmera]
-    I --> J[Update]
+    H --> I[Start: liga presenters, painéis e câmera]
+    I --> W{Houve ganho offline na carga?}
+    W -- Sim --> X[Tela Bem-vindo de volta]
+    W -- Não --> J
+    X --> J
+    J[Update]
     J --> K{Buraco de tempo ≥ 5 s?}
-    K -- Sim --> L[Ganho offline do buraco + salva]
+    K -- Sim --> L[Ganho offline do buraco + salva + tela Bem-vindo de volta]
     K -- Não --> M[Ticks + render + autosave]
     L --> M
     M --> J
@@ -70,12 +74,16 @@ Sem o pedido, o jogo carrega o save normalmente; assim o jogador nunca perde pro
 ### O que é salvo (`SaveData`, JSON)
 | Campo | Conteúdo |
 |---|---|
-| `Version` | Versão do formato (hoje 3) |
+| `Version` | Versão do formato (hoje 4) |
 | `HeroLevel` | Nível do herói |
 | `Stage` | Fase atual |
 | `Gold` | Ouro |
 | `AttributePoints` | Pontos comprados em cada atributo, na ordem de `HeroAttribute` (desde a versão 2) |
 | `Experience` | XP acumulado dentro do nível atual (desde a versão 3) |
+| `HighestStage`, `IsFarming` | Maior fase alcançada nesta jornada e se a fase está em treino (desde a versão 4) |
+| `Souls`, `Rebirths` | Almas e quantas vezes renasceu (desde a versão 4) |
+| `MonstersDefeated`, `BossesDefeated`, `HighestStageEver`, `HighestLevelEver` | Estatísticas de todas as jornadas, base das conquistas (desde a versão 4) |
+| `Achievements` | Uma posição por conquista: concluída ou não (desde a versão 4) |
 | `SavedAtUtcTicks` | Data/hora UTC do save, base do ganho offline |
 
 Arquivo: `save.json` em `Application.persistentDataPath` — no PC, `%USERPROFILE%\AppData\LocalLow\IdleIdle\IdleIdle\` (pronto para o Steam Auto-Cloud, ver [PC/Steam](../plataformas/pc-steam.md)).
@@ -84,6 +92,7 @@ Arquivo: `save.json` em `Application.persistentDataPath` — no PC, `%USERPROFIL
 - `App/GameBootstrap.cs` — todo o fluxo.
 - `App/TestLaunchOptions.cs` — opção de teste "começar do zero"; `EditorTools/TestLaunchMenu.cs` — o menu do editor.
 - `Core/Simulation/GameSnapshot.cs` — o que o Core entrega para salvar.
+- `Core/Offline/OfflineReport.cs` — resumo do ganho offline; `UI/OfflinePanel.cs` — a tela Bem-vindo de volta.
 - `Save/SaveData.cs`, `Save/SaveMapper.cs` — formato e conversão.
 - `Save/ISaveStorage.cs`, `Save/JsonFileSaveStorage.cs` — gravação.
 - Testes: `Tests/EditMode/Save/SaveMapperTests.cs`, `Tests/EditMode/Simulation/GameSimulationTests.cs`, `Tests/EditMode/Offline/RealTimeGapDetectorTests.cs`.
@@ -95,4 +104,5 @@ Arquivo: `save.json` em `Application.persistentDataPath` — no PC, `%USERPROFIL
 - **Mudar o formato do save**: subir `SaveMapper.CurrentVersion` e tratar a versão antiga no `SaveMapper`.
 - **Save da versão 1** (antes dos atributos): carrega com zero pontos.
 - **Save das versões 1 e 2** (antes do XP): carrega com o nível que tinha e XP 0. Os pontos de atributo, que antes vinham do nível, continuam valendo (agora pontos novos se compram com ouro).
+- **Save das versões 1 a 3** (antes de chefes, Renascer e conquistas): carrega sem Almas, sem conquistas e fora do treino; a maior fase vira a fase atual. As conquistas que o progresso já cumpre são concluídas na primeira checagem.
 - **O que não é salvo**: inimigos vivos, flechas, vida atual e posição (o herói volta em X = 0; o cenário é infinito, então não faz diferença). Ao voltar, a fase recomeça com o herói de vida cheia.

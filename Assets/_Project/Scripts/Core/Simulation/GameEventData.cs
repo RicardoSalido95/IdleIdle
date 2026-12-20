@@ -7,10 +7,11 @@ namespace IdleIdle.Core.Simulation
     public readonly struct EnemySpawnedEvent
     {
         /// <summary>Cria o evento.</summary>
-        public EnemySpawnedEvent(int enemyId, int kind)
+        public EnemySpawnedEvent(int enemyId, int kind, bool isBoss = false)
         {
             EnemyId = enemyId;
             Kind = kind;
+            IsBoss = isBoss;
         }
 
         /// <summary>Identificador único do inimigo.</summary>
@@ -18,6 +19,9 @@ namespace IdleIdle.Core.Simulation
 
         /// <summary>Tipo do monstro, para a Presentation escolher a aparência.</summary>
         public int Kind { get; }
+
+        /// <summary>Se é o chefe da fase (mais forte; a Presentation aumenta o boneco).</summary>
+        public bool IsBoss { get; }
     }
 
     /// <summary>O herói disparou um ataque (com ou sem flecha). Serve para tocar a animação de ataque.</summary>

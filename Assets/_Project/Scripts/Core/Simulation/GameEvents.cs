@@ -60,6 +60,21 @@ namespace IdleIdle.Core.Simulation
         /// <summary>O XP do herói mudou (abate, nível novo ou save carregado). A barra de XP escuta.</summary>
         public event Action ExperienceChanged;
 
+        /// <summary>
+        /// O andamento da fase mudou: abate contado, chefe entrou, venceu ou perdeu, modo treino ligado
+        /// ou desligado. A faixa da fase na HUD escuta.
+        /// </summary>
+        public event Action StageProgressChanged;
+
+        /// <summary>Uma conquista foi desbloqueada. Recebe o índice dela no balanceamento.</summary>
+        public event Action<int> AchievementUnlocked;
+
+        /// <summary>O jogador renasceu: Almas e renascimentos mudaram e a jornada recomeçou.</summary>
+        public event Action Reborn;
+
+        /// <summary>O herói recuperou vida pelo Roubo de vida (valor = vida curada).</summary>
+        public event Action<float> HeroHealed;
+
         internal void RaiseEnemySpawned(EnemySpawnedEvent data) => EnemySpawned?.Invoke(data);
 
         internal void RaiseEnemyHit(EnemyHitEvent data) => EnemyHit?.Invoke(data);
@@ -89,5 +104,13 @@ namespace IdleIdle.Core.Simulation
         internal void RaiseAttributesChanged() => AttributesChanged?.Invoke();
 
         internal void RaiseExperienceChanged() => ExperienceChanged?.Invoke();
+
+        internal void RaiseStageProgressChanged() => StageProgressChanged?.Invoke();
+
+        internal void RaiseAchievementUnlocked(int index) => AchievementUnlocked?.Invoke(index);
+
+        internal void RaiseReborn() => Reborn?.Invoke();
+
+        internal void RaiseHeroHealed(float amount) => HeroHealed?.Invoke(amount);
     }
 }

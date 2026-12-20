@@ -1,6 +1,8 @@
 using System;
 using System.Text;
 using IdleIdle.Core.Attributes;
+using IdleIdle.Core.Formulas;
+using IdleIdle.Core.Hero;
 using IdleIdle.Core.Simulation;
 using IdleIdle.Core.Stats;
 using IdleIdle.UI.Formatting;
@@ -14,7 +16,7 @@ namespace IdleIdle.UI
     /// <summary>
     /// Aba de atributos na parte de baixo da tela. Fechada mostra só o cabeçalho (título e ouro
     /// disponível); tocada, cresce até a metade da tela e mostra a escolha de quantidade
-    /// (+1, +10, +100, Máx) e Força, Vida, Defesa e Velocidade de ataque, cada um com o valor atual e
+    /// (+1, +10, +100, Máx) e uma linha por atributo (oito, numa lista que rola), cada uma com o valor atual e
     /// um botão que compra a quantidade escolhida com ouro, mostrando quantos pontos e o preço.
     /// </summary>
     /// <remarks>
@@ -33,6 +35,11 @@ namespace IdleIdle.UI
         private const string HealthPrefix = "Vida máx. ";
         private const string DefensePrefix = "Defesa ";
         private const string SpeedSuffix = " ataques/s";
+        private const string CritChancePrefix = "Crítico ";
+        private const string CritDamagePrefix = "Dano crítico x";
+        private const string LifeStealPrefix = "Cura ";
+        private const string LifeStealSuffix = " do dano";
+        private const string GreedPrefix = "Ouro +";
         private const char SpentPrefix = '+';
         private const float ChevronOpenDegrees = 180f;
         private const float SnapThreshold = 0.5f;
@@ -285,7 +292,7 @@ namespace IdleIdle.UI
             for (int i = 0; i < _rows.Length; i++)
             {
                 AttributeRow row = _rows[i];
-                WriteValue(row.Attribute, hero.Stats);
+                WriteValue(row.Attribute, hero);
                 row.ValueText.SetText(_textBuffer);
 
                 _textBuffer.Clear().Append(SpentPrefix);
@@ -323,8 +330,9 @@ namespace IdleIdle.UI
         private void OnGoldChanged(double gold) => Refresh();
 
         // Escreve no buffer o valor do atributo de combate que o ponto melhora.
-        private void WriteValue(HeroAttribute attribute, in CombatStats stats)
+        private void WriteValue(HeroAttribute attribute, HeroState hero)
         {
+            CombatStats stats = hero.Stats;
             _textBuffer.Clear();
             switch (attribute)
             {
@@ -343,6 +351,24 @@ namespace IdleIdle.UI
                 case HeroAttribute.AttackSpeed:
                     NumberFormatter.AppendTwoDecimals(_textBuffer, stats.AttacksPerSecond);
                     _textBuffer.Append(SpeedSuffix);
+                    break;
+                case HeroAttribute.Precision:
+                    _textBuffer.Append(CritChancePrefix);
+                    RulesText.AppendPercent(_textBuffer, stats.CritChance);
+                    break;
+                case HeroAttribute.CritDamage:
+                    _textBuffer.Append(CritDamagePrefix);
+                    NumberFormatter.AppendTwoDecimals(_textBuffer, stats.CritMultiplier);
+                    break;
+                case HeroAttribute.LifeSteal:
+                    _textBuffer.Append(LifeStealPrefix);
+                    RulesText.AppendPercent(_textBuffer, stats.LifeSteal);
+                    _textBuffer.Append(LifeStealSuffix);
+                    break;
+                case HeroAttribute.Greed:
+                    // Só mostra: o multiplicador vem da fórmula do Core.
+                    _textBuffer.Append(GreedPrefix);
+                    RulesText.AppendPercent(_textBuffer, AttributeFormula.GoldMultiplier(hero.Attributes, _simulation.Config.Attributes) - 1d);
                     break;
             }
         }

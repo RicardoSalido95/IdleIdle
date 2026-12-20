@@ -1,3 +1,4 @@
+using IdleIdle.Core.Achievements;
 using IdleIdle.Core.Config;
 using IdleIdle.Core.Stats;
 using UnityEngine;
@@ -17,6 +18,9 @@ namespace IdleIdle.Data
     {
         // Mínimo para contagens que não podem ser zero (ticks, inimigos, abates).
         private const int MinimumCount = 1;
+
+        // Chefe nunca mais fraco que o monstro comum da fase.
+        private const float MinimumBossMultiplier = 1f;
 
         [SerializeField]
         private SimulationConfig _simulation = new SimulationConfig
@@ -88,10 +92,20 @@ namespace IdleIdle.Data
             DefensePerPoint = 4f,
             AttackSpeedPerPoint = 0.04f,
             MaxAttacksPerSecond = 5f,
+            CritChancePerPrecision = 0.005f,
+            MaxCritChance = 0.6f,
+            CritDamagePerPoint = 0.1f,
+            LifeStealPerPoint = 0.004f,
+            MaxLifeSteal = 0.25f,
+            GoldBonusPerGreed = 0.05f,
             StrengthCost = new AttributeCostConfig { BaseCost = 10d, Growth = 1.13d },
             VitalityCost = new AttributeCostConfig { BaseCost = 10d, Growth = 1.13d },
             DefenseCost = new AttributeCostConfig { BaseCost = 8d, Growth = 1.14d },
             AttackSpeedCost = new AttributeCostConfig { BaseCost = 12d, Growth = 1.18d },
+            PrecisionCost = new AttributeCostConfig { BaseCost = 25d, Growth = 1.2d },
+            CritDamageCost = new AttributeCostConfig { BaseCost = 25d, Growth = 1.2d },
+            LifeStealCost = new AttributeCostConfig { BaseCost = 30d, Growth = 1.2d },
+            GreedCost = new AttributeCostConfig { BaseCost = 50d, Growth = 1.25d },
         };
 
         [SerializeField]
@@ -102,10 +116,65 @@ namespace IdleIdle.Data
             MinGapSeconds = 5f,
         };
 
+        // Chefe = 6 monstros comuns de vida, bate 50% mais forte e vale 5 monstros; 30 s para vencer.
+        // Ver docs/regras/chefes.md.
+        [SerializeField]
+        private BossConfig _boss = new BossConfig
+        {
+            HealthMultiplier = 6f,
+            AttackMultiplier = 1.5f,
+            RewardMultiplier = 5d,
+            TimeLimitSeconds = 30f,
+        };
+
+        // Renascer a partir da fase 25 (3 Almas lá, 12 na fase 50), cada Alma +10% de dano e ouro.
+        // Ver docs/regras/renascer.md.
+        [SerializeField]
+        private PrestigeConfig _prestige = new PrestigeConfig
+        {
+            UnlockStage = 25,
+            SoulsAtUnlock = 3d,
+            SoulsExponent = 2d,
+            BonusPerSoul = 0.1d,
+        };
+
+        // Ordem = ordem do save: acrescentar sempre no fim. Ver docs/regras/conquistas.md.
+        [SerializeField]
+        private AchievementConfig _achievements = new AchievementConfig
+        {
+            Definitions = new[]
+            {
+                Achievement(AchievementKind.MonstersDefeated, 100d, 0.02d),
+                Achievement(AchievementKind.MonstersDefeated, 1000d, 0.03d),
+                Achievement(AchievementKind.MonstersDefeated, 10000d, 0.05d),
+                Achievement(AchievementKind.MonstersDefeated, 100000d, 0.1d),
+                Achievement(AchievementKind.BossesDefeated, 1d, 0.02d),
+                Achievement(AchievementKind.BossesDefeated, 10d, 0.03d),
+                Achievement(AchievementKind.BossesDefeated, 50d, 0.05d),
+                Achievement(AchievementKind.BossesDefeated, 200d, 0.1d),
+                Achievement(AchievementKind.StageReached, 10d, 0.02d),
+                Achievement(AchievementKind.StageReached, 25d, 0.03d),
+                Achievement(AchievementKind.StageReached, 50d, 0.05d),
+                Achievement(AchievementKind.StageReached, 100d, 0.1d),
+                Achievement(AchievementKind.HeroLevel, 10d, 0.02d),
+                Achievement(AchievementKind.HeroLevel, 25d, 0.03d),
+                Achievement(AchievementKind.HeroLevel, 50d, 0.05d),
+                Achievement(AchievementKind.HeroLevel, 100d, 0.1d),
+                Achievement(AchievementKind.Rebirths, 1d, 0.05d),
+                Achievement(AchievementKind.Rebirths, 5d, 0.1d),
+                Achievement(AchievementKind.Rebirths, 20d, 0.2d),
+            },
+        };
+
         /// <summary>Converte o asset na configuração que o Core usa.</summary>
         public GameConfig ToConfig()
         {
-            return new GameConfig(_simulation, _hero, _enemy, _stage, _offline, _attributes);
+            return new GameConfig(_simulation, _hero, _enemy, _stage, _offline, _attributes, _boss, _prestige, _achievements);
+        }
+
+        private static AchievementDefinition Achievement(AchievementKind kind, double target, double bonus)
+        {
+            return new AchievementDefinition { Kind = kind, Target = target, Bonus = bonus };
         }
 
         // Impede no Inspector valores que travariam a simulação (divisão por zero, buffer vazio).
@@ -123,6 +192,21 @@ namespace IdleIdle.Data
             _offline.MinGapSeconds = Mathf.Max(MinimumCount, _offline.MinGapSeconds);
             _hero.BaseStats.CritChance = Mathf.Clamp01(_hero.BaseStats.CritChance);
             _enemy.BaseStats.CritChance = Mathf.Clamp01(_enemy.BaseStats.CritChance);
+            // Chefe com vida zero morreria ao nascer; prazo zero acabaria na hora.
+            _boss.HealthMultiplier = Mathf.Max(MinimumBossMultiplier, _boss.HealthMultiplier);
+            _boss.AttackMultiplier = Mathf.Max(0f, _boss.AttackMultiplier);
+            _boss.RewardMultiplier = System.Math.Max(0d, _boss.RewardMultiplier);
+            _boss.TimeLimitSeconds = Mathf.Max(MinimumCount, _boss.TimeLimitSeconds);
+            _prestige.UnlockStage = Mathf.Max(MinimumCount, _prestige.UnlockStage);
+            _prestige.SoulsAtUnlock = System.Math.Max(0d, _prestige.SoulsAtUnlock);
+            _prestige.BonusPerSoul = System.Math.Max(0d, _prestige.BonusPerSoul);
+            // Chances e frações vão de 0 a 1; roubo de vida de 100% deixaria o herói imortal.
+            _attributes.MaxCritChance = Mathf.Clamp01(_attributes.MaxCritChance);
+            _attributes.MaxLifeSteal = Mathf.Clamp01(_attributes.MaxLifeSteal);
+            _attributes.CritChancePerPrecision = Mathf.Max(0f, _attributes.CritChancePerPrecision);
+            _attributes.CritDamagePerPoint = Mathf.Max(0f, _attributes.CritDamagePerPoint);
+            _attributes.LifeStealPerPoint = Mathf.Max(0f, _attributes.LifeStealPerPoint);
+            _attributes.GoldBonusPerGreed = Mathf.Max(0f, _attributes.GoldBonusPerGreed);
         }
     }
 }

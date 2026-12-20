@@ -1,14 +1,18 @@
+using IdleIdle.Core.Achievements;
 using IdleIdle.Core.Combat;
 using IdleIdle.Core.Config;
 using IdleIdle.Core.Economy;
 using IdleIdle.Core.Enemies;
+using IdleIdle.Core.Formulas;
 using IdleIdle.Core.Hero;
+using IdleIdle.Core.Prestige;
 using IdleIdle.Core.Progression;
 
 namespace IdleIdle.Core.Simulation
 {
     /// <summary>
-    /// Todo o estado do jogo em andamento: herói, inimigos, flechas, ouro e fase.
+    /// Todo o estado do jogo em andamento: herói, inimigos, flechas, ouro, fase, e o que dura entre
+    /// jornadas (Almas do Renascer, contadores e conquistas).
     /// Os sistemas leem e alteram este objeto; a Presentation e a UI só leem.
     /// </summary>
     public sealed class GameWorld
@@ -27,6 +31,9 @@ namespace IdleIdle.Core.Simulation
             Projectiles = new ProjectileBuffer(ProjectileCapacity);
             Wallet = new Wallet(events);
             Stage = new StageProgress();
+            Prestige = new PrestigeState();
+            Lifetime = new LifetimeStats();
+            Achievements = new AchievementProgress(config.Achievements);
         }
 
         /// <summary>O herói.</summary>
@@ -41,7 +48,22 @@ namespace IdleIdle.Core.Simulation
         /// <summary>Ouro do jogador.</summary>
         public Wallet Wallet { get; }
 
-        /// <summary>Fase atual.</summary>
+        /// <summary>Fase atual, chefe e modo treino.</summary>
         public StageProgress Stage { get; }
+
+        /// <summary>Almas e renascimentos (não zeram ao renascer).</summary>
+        public PrestigeState Prestige { get; }
+
+        /// <summary>Contadores da conta inteira (não zeram ao renascer).</summary>
+        public LifetimeStats Lifetime { get; }
+
+        /// <summary>Conquistas desbloqueadas (não zeram ao renascer).</summary>
+        public AchievementProgress Achievements { get; }
+
+        /// <summary>
+        /// Bônus permanente atual (Almas × conquistas), aplicado ao dano do herói e ao ouro dos monstros.
+        /// 1 = sem bônus. Ver <see cref="BonusFormula"/>.
+        /// </summary>
+        public double BonusMultiplier { get; internal set; } = BonusFormula.None;
     }
 }

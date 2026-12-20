@@ -1,3 +1,4 @@
+using IdleIdle.Core.Offline;
 using IdleIdle.Core.Simulation;
 using NUnit.Framework;
 
@@ -151,17 +152,47 @@ namespace IdleIdle.Tests.Simulation
         {
             var simulation = new GameSimulation(TestConfigs.Game(), Seed);
 
-            double gold = simulation.ApplyOfflineProgress(600d);
+            OfflineReport report = simulation.ApplyOfflineProgress(600d);
 
-            Assert.That(gold, Is.GreaterThan(0d));
-            Assert.That(simulation.World.Wallet.Gold, Is.EqualTo(gold));
+            Assert.That(report.Gold, Is.GreaterThan(0d));
+            Assert.That(simulation.World.Wallet.Gold, Is.EqualTo(report.Gold));
+        }
+
+        [Test]
+        public void ApplyOfflineProgress_GivesExperienceAndCountsKills()
+        {
+            var simulation = new GameSimulation(TestConfigs.Game(), Seed);
+
+            // 600 s × 10 de dano/s ÷ 20 de vida = 300 abates; XP 4 × 300 × 0,5 = 600.
+            OfflineReport report = simulation.ApplyOfflineProgress(600d);
+
+            Assert.That(report.Kills, Is.EqualTo(300d));
+            Assert.That(report.Experience, Is.EqualTo(600d));
+            Assert.That(report.LevelsGained, Is.GreaterThan(0));
+            Assert.That(simulation.World.Hero.Level, Is.EqualTo(1 + report.LevelsGained));
+            Assert.That(simulation.World.Lifetime.MonstersDefeated, Is.EqualTo(300d));
+        }
+
+        [Test]
+        public void ApplyOfflineProgress_LongAbsence_IsCappedAndReportsIt()
+        {
+            var simulation = new GameSimulation(TestConfigs.Game(), Seed);
+
+            // Limite de teste: 1 hora.
+            OfflineReport report = simulation.ApplyOfflineProgress(5d * 3600d);
+
+            Assert.That(report.EffectiveSeconds, Is.EqualTo(3600d));
+            Assert.That(report.WasCapped, Is.True);
         }
 
         [Test]
         public void ApplyOfflineProgress_NegativeTime_CreditsNothing()
         {
             var simulation = new GameSimulation(TestConfigs.Game(), Seed);
-            Assert.That(simulation.ApplyOfflineProgress(-600d), Is.EqualTo(0d));
+            OfflineReport report = simulation.ApplyOfflineProgress(-600d);
+
+            Assert.That(report.Gold, Is.EqualTo(0d));
+            Assert.That(report.HasRewards, Is.False);
         }
     }
 }

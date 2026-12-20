@@ -17,17 +17,20 @@ A ordem é fixa e importa:
 
 | # | Sistema | O que faz |
 |---|---|---|
-| 1 | `EnemySpawnSystem` | Faz nascer um inimigo, se for a hora e houver vaga |
+| 1 | `EnemySpawnSystem` | Faz nascer um inimigo, se for a hora e houver vaga; com a meta da fase cumprida, faz nascer o chefe (e ninguém mais enquanto ele luta) |
 | 2 | `MovementSystem` | Guarda as posições anteriores; herói corre para a direita (ou até o monstro entrar no alcance), inimigos andam até o herói |
 | 3 | `CombatSystem` | Herói dispara (flecha ou golpe instantâneo); depois os inimigos atacam |
 | 4 | `ProjectileSystem` | Flechas voam; as que chegam aplicam o dano |
-| 5 | `DeathSystem` | Remove inimigos mortos (ouro, XP — que pode subir o nível —, abate, fase); se o herói caiu, reinicia a fase |
-| 6 | `WorldRecenterSystem` | Se o herói passou de 1000 unidades, desloca o mundo todo de volta para perto da origem |
+| 5 | `DeathSystem` | Remove inimigos mortos (ouro, XP — que pode subir o nível —, abate; chefe derrotado sobe a fase); se o herói caiu, o chefe vence (treino) ou a fase recomeça |
+| 6 | `BossSystem` | Desconta o prazo do chefe; se acabou, o chefe sai e a fase entra em treino |
+| 7 | `WorldRecenterSystem` | Se o herói passou de 1000 unidades, desloca o mundo todo de volta para perto da origem |
 
 Motivos da ordem:
 - Movimento antes do combate: quem acabou de chegar ao alcance já pode atacar.
 - Flechas depois do combate: a flecha disparada neste tick já começa a voar.
 - Mortes depois das flechas: quem morreu neste tick some antes de a tela desenhar, e nenhum sistema precisa checar "morreu no meio do tick" além do próprio combate.
+- Prazo do chefe depois das mortes: se o chefe morre no mesmo tick em que o prazo acaba, vale a vitória.
+- Por último, `UpdateAchievements`: atualiza o recorde de nível e, só se algum contador mudou, confere as [conquistas](../regras/conquistas.md) (conquista nova recalcula o bônus permanente).
 
 Durante o tick os sistemas disparam eventos em `GameEvents`; a Presentation e a UI reagem a eles (criar boneco, tocar animação, atualizar texto).
 
@@ -45,7 +48,7 @@ sequenceDiagram
     R-->>B: n ticks
     loop n vezes
         B->>S: Tick(passoFixo)
-        S->>S: Spawn → Movement → Combat → Projectiles → Death → Recenter
+        S->>S: Spawn → Movement → Combat → Projectiles → Death → Boss → Recenter → Conquistas
         S-->>E: eventos (nasceu, acertou, morreu, ouro, XP…)
         E-->>P: reage (pool, animação, texto)
     end

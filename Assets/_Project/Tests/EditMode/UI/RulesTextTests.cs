@@ -48,8 +48,7 @@ namespace IdleIdle.Tests.UI
             AttributeConfig attributes = TestConfigs.Attributes();
             attributes.AttackGrowthPerStrength = 0.075f;
             OfflineConfig offline = new OfflineConfig { MaxOfflineHours = 8f, Efficiency = 0.25f, MinGapSeconds = 5f };
-            GameConfig baseConfig = TestConfigs.Game(attributes: attributes);
-            var config = new GameConfig(baseConfig.Simulation, baseConfig.Hero, baseConfig.Enemy, baseConfig.Stage, offline, baseConfig.Attributes);
+            GameConfig config = TestConfigs.Game(attributes: attributes, offline: offline);
 
             string text = Build(config);
 

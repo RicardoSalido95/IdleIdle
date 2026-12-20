@@ -73,7 +73,7 @@ namespace IdleIdle.Presentation
             EnemyBuffer enemies = simulation.World.Enemies;
             for (int i = 0; i < enemies.Count; i++)
             {
-                ShowEnemy(enemies[i].Id, enemies[i].Kind);
+                ShowEnemy(enemies[i].Id, enemies[i].Kind, enemies[i].IsBoss);
             }
 
             OnStageChanged(simulation.World.Stage.Number);
@@ -200,7 +200,7 @@ namespace IdleIdle.Presentation
             return new Vector2(value.X, value.Y);
         }
 
-        private void OnEnemySpawned(EnemySpawnedEvent data) => ShowEnemy(data.EnemyId, data.Kind);
+        private void OnEnemySpawned(EnemySpawnedEvent data) => ShowEnemy(data.EnemyId, data.Kind, data.IsBoss);
 
         private void OnEnemyDied(EnemyDiedEvent data)
         {
@@ -320,10 +320,10 @@ namespace IdleIdle.Presentation
             return view.Position + new Vector3(0f, view.HitHeight, 0f);
         }
 
-        private void ShowEnemy(int enemyId, int kind)
+        private void ShowEnemy(int enemyId, int kind, bool isBoss)
         {
             EnemyView view = _enemyPool.Get();
-            view.Bind(enemyId, kind);
+            view.Bind(enemyId, kind, isBoss);
             _activeEnemies[enemyId] = view;
         }
     }

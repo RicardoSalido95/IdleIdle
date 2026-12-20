@@ -766,6 +766,7 @@ MonoBehaviour:
       - {fileID: 1964334206, guid: d6c8d859f38ea9342a9c59b6fd38e885, type: 3}
       - {fileID: -1812998827, guid: d6c8d859f38ea9342a9c59b6fd38e885, type: 3}
       FramesPerSecond: 20
+  _bossScale: 1.6
   _spawnSeconds: 0.35
   _spawnHopHeight: 0.25
   _walkRockDegrees: 6

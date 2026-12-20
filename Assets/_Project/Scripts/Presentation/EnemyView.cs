@@ -62,6 +62,9 @@ namespace IdleIdle.Presentation
         [SerializeField, Tooltip("Uma aparência por tipo de monstro (índice = tipo do Core).")]
         private EnemyLook[] _looks = Array.Empty<EnemyLook>();
 
+        [SerializeField, Min(1f), Tooltip("Quanto o chefe de fase é maior que o monstro comum do mesmo tipo (1,6 = 60% maior).")]
+        private float _bossScale = 1.6f;
+
         [Header("Entrada")]
         [SerializeField, Min(0.01f)]
         private float _spawnSeconds = 0.35f;
@@ -176,11 +179,12 @@ namespace IdleIdle.Presentation
         protected override float HitPushDirection => _flipped ? -1f : 1f;
 
         /// <summary>Liga o boneco a um inimigo do Core (ao sair do pool) e aplica a aparência do tipo.</summary>
-        public void Bind(int enemyId, int kind)
+        /// <param name="isBoss">Chefe de fase: o mesmo desenho, maior.</param>
+        public void Bind(int enemyId, int kind, bool isBoss = false)
         {
             EnemyId = enemyId;
             _onDeathFinished = null;
-            ApplyLook(kind);
+            ApplyLook(kind, isBoss);
             ResetVisuals(); // pode ter voltado ao pool no meio de um efeito
             SetHealth(1f);
 
@@ -433,7 +437,7 @@ namespace IdleIdle.Presentation
             }
         }
 
-        private void ApplyLook(int kind)
+        private void ApplyLook(int kind, bool isBoss)
         {
             _deathDuration = _deathSeconds;
             if (_looks.Length == 0)
@@ -448,7 +452,7 @@ namespace IdleIdle.Presentation
             _animated = look.Idle.HasFrames;
             _flipped = look.FacesRight;
             _deathDuration = _animated && look.Death.HasFrames ? look.Death.Duration + _deathFadeSeconds : _deathSeconds;
-            float scale = look.Scale > 0f ? look.Scale : 1f;
+            float scale = (look.Scale > 0f ? look.Scale : 1f) * (isBoss ? _bossScale : 1f);
             _hoverHeight = look.HoverHeight;
 
             float height = 1f;

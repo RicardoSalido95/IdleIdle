@@ -105,8 +105,11 @@ namespace IdleIdle.Core.Combat
                 return false;
             }
 
+            // Dano que realmente tirou vida: o excesso num monstro quase morto não conta para o roubo de vida.
+            float dealt = MathF.Min(projectile.Damage, target.Health);
             target.Health -= projectile.Damage;
             _events.RaiseEnemyHit(new EnemyHitEvent(target.Id, projectile.Damage, projectile.IsCritical, target.Position.X, target.Position.Y));
+            LifeStealRule.Apply(_world.Hero, dealt, _events);
             return true;
         }
     }

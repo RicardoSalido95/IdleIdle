@@ -37,6 +37,9 @@ namespace IdleIdle.Core.Stats
         /// <summary>Multiplicador de dano do crítico (2 = dano dobrado).</summary>
         public float CritMultiplier;
 
+        /// <summary>Fração do dano causado que volta como vida (0,05 = cura 5% do dano). Vem do Roubo de vida.</summary>
+        public float LifeSteal;
+
         /// <summary>
         /// Tempo em segundos entre dois ataques. Infinito quando <see cref="AttacksPerSecond"/>
         /// é zero, ou seja, o personagem nunca ataca.

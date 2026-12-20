@@ -40,7 +40,7 @@ namespace IdleIdle.Tests.Save
 
             GameSnapshot snapshot = SaveMapper.ToSnapshot(data);
 
-            Assert.That(snapshot.AttributePoints, Is.EqualTo(new[] { 0, 0, 0, 0 }));
+            Assert.That(snapshot.AttributePoints, Is.EqualTo(new int[IdleIdle.Core.Attributes.HeroAttributes.Count]));
         }
 
         [Test]
@@ -48,6 +48,49 @@ namespace IdleIdle.Tests.Save
         {
             var data = new SaveData { SavedAtUtcTicks = long.MaxValue };
             Assert.That(SaveMapper.GetSavedAtUtc(data), Is.EqualTo(DateTime.MaxValue));
+        }
+
+        [Test]
+        public void RoundTrip_KeepsBossPrestigeAndAchievements()
+        {
+            var snapshot = new GameSnapshot(
+                heroLevel: 3,
+                stage: 7,
+                gold: 2d,
+                highestStage: 9,
+                isFarming: true,
+                souls: 12d,
+                rebirths: 2,
+                monstersDefeated: 1500d,
+                bossesDefeated: 40,
+                highestStageEver: 60,
+                highestLevelEver: 80,
+                achievements: new[] { true, false, true });
+
+            GameSnapshot loaded = SaveMapper.ToSnapshot(SaveMapper.ToSaveData(snapshot, DateTime.UtcNow));
+
+            Assert.That(loaded.HighestStage, Is.EqualTo(9));
+            Assert.That(loaded.IsFarming, Is.True);
+            Assert.That(loaded.Souls, Is.EqualTo(12d));
+            Assert.That(loaded.Rebirths, Is.EqualTo(2));
+            Assert.That(loaded.MonstersDefeated, Is.EqualTo(1500d));
+            Assert.That(loaded.BossesDefeated, Is.EqualTo(40));
+            Assert.That(loaded.HighestStageEver, Is.EqualTo(60));
+            Assert.That(loaded.HighestLevelEver, Is.EqualTo(80));
+            Assert.That(loaded.Achievements, Is.EqualTo(new[] { true, false, true }));
+        }
+
+        [Test]
+        public void ToSnapshot_VersionThreeSave_HasNoPrestigeOrAchievements()
+        {
+            var data = new SaveData { Version = 3, HeroLevel = 4, Stage = 12, Gold = 10d, Experience = 3d };
+
+            GameSnapshot snapshot = SaveMapper.ToSnapshot(data);
+
+            Assert.That(snapshot.Stage, Is.EqualTo(12));
+            Assert.That(snapshot.Souls, Is.EqualTo(0d));
+            Assert.That(snapshot.IsFarming, Is.False);
+            Assert.That(snapshot.Achievements, Is.Empty);
         }
     }
 }

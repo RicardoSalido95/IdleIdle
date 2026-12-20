@@ -59,7 +59,7 @@ graph TD
 ```
 
 Como o Core conversa com o resto:
-- **Entrada**: só pela `GameSimulation` (`Tick`, `TryBuyAttributePoints`, `ApplyOfflineProgress`, `Restore`, `CreateSnapshot`).
+- **Entrada**: só pela `GameSimulation` (`Tick`, `TryBuyAttributePoints`, `ChallengeBoss`, `TryRebirth`, `ApplyOfflineProgress`, `Restore`, `CreateSnapshot`).
 - **Saída**: só pelos eventos de `GameEvents` (inimigo nasceu, flecha disparada, morreu, ouro mudou, mundo recentralizado…). Presentation e UI escutam.
 - **Leitura**: Presentation e UI podem ler `GameWorld`, nunca alterar.
 
@@ -73,10 +73,12 @@ Como o Core conversa com o resto:
 | `Enemies/` | `EnemyState`, `EnemyBuffer` (array fixo), `EnemySpawnSystem` (nascimento à frente do herói, tipo sorteado), `EnemyQueries` (mais próximo, alvo válido, por id) |
 | `Hero/` | `HeroState`, `HeroProgression` (XP e nível, compra de pontos de atributo com ouro) |
 | `Attributes/` | `HeroAttribute` (Força, Vida, Defesa, Velocidade), `AttributePoints` (pontos comprados), `AttributeSpendAmounts` |
-| `Formulas/` | **Todos os cálculos**, como funções puras: dano, escala dos inimigos, XP e nível do herói, atributos e preço dos atributos, bioma por fase, ganho offline |
+| `Formulas/` | **Todos os cálculos**, como funções puras: dano, escala dos inimigos, XP e nível do herói, atributos e preço dos atributos, roubo de vida, ouro da Ganância, bioma por fase, ganho offline, chefe, Almas e bônus permanente |
 | `Economy/` | `Wallet` (ouro) |
-| `Progression/` | `StageProgress` (fase atual e abates) |
-| `Offline/` | `OfflineProgressCalculator` (junta o estado atual e aplica a fórmula offline), `RealTimeGapDetector` (detecta tempo parado: celular em segundo plano, PC suspenso) |
+| `Progression/` | `StageProgress` (fase atual, abates, chefe e modo treino), `BossSystem` (tempo do chefe) |
+| `Prestige/` | `PrestigeState` (Almas e quantas vezes renasceu) |
+| `Achievements/` | `LifetimeStats` (estatísticas de todas as jornadas), `AchievementProgress`, `AchievementSystem` (conclui conquistas quando algo muda) |
+| `Offline/` | `OfflineProgressCalculator` (junta o estado atual e aplica a fórmula offline), `OfflineReport` (o que a tela Bem-vindo de volta mostra), `RealTimeGapDetector` (detecta tempo parado: celular em segundo plano, PC suspenso) |
 | `Config/` | Structs de balanceamento que o Core recebe (preenchidos pelo `GameBalance`) |
 | `Stats/` | `CombatStats` (vida, ataque, velocidade, alcance, defesa, crítico) |
 | `Common/` | `DeterministicRandom` (sorteio reproduzível) |
@@ -95,6 +97,10 @@ Como o Core conversa com o resto:
 | Arte (recorte, importação, trocar por 3D, boneco com ossos) | `tools/art/` + `EditorTools/TestSceneBuilder` + `EditorTools/CharacterAnimatorBuilder` + [docs/regras/arte.md](docs/regras/arte.md), [docs/fluxos/boneco-com-ossos.md](docs/fluxos/boneco-com-ossos.md) e o pedido para IA [docs/regras/arte-pedido-gpt.md](docs/regras/arte-pedido-gpt.md) |
 | O que acontece quando alguém morre | `Core/Combat/DeathSystem` |
 | Como os inimigos nascem | `Core/Enemies/EnemySpawnSystem` |
+| Chefe da fase, tempo e modo treino | `Core/Progression/StageProgress` + `BossSystem` + `Core/Formulas/BossFormula` + [docs/regras/chefes.md](docs/regras/chefes.md) |
+| Renascer e Almas | `Core/Simulation/GameSimulation.TryRebirth` + `Core/Formulas/PrestigeFormula` + `UI/RebirthPanel` + [docs/regras/renascer.md](docs/regras/renascer.md) |
+| Conquistas (lista, metas, bônus) | Asset `GameBalance` + `Core/Achievements/` + `UI/AchievementsPanel` + [docs/regras/conquistas.md](docs/regras/conquistas.md) |
+| Tela Bem-vindo de volta | `UI/OfflinePanel` + `Core/Offline/OfflineReport` + [docs/regras/ganho-offline.md](docs/regras/ganho-offline.md) |
 | A ordem das coisas em cada tick | `Core/Simulation/GameSimulation.Tick` |
 | Aparência, animação, efeitos | `Presentation/` (prefabs em `Assets/_Project/Prefabs`, gerados pelo `TestSceneBuilder`); volume "3D" dos bonecos em `Shaders/Character3D.shader`; faíscas, clarões, rastro e tremida em `Presentation/CombatEffects` ([docs/regras/efeitos-de-combate.md](docs/regras/efeitos-de-combate.md)) |
 | Tela "Como jogar" (ícone ⓘ) | `UI/RulesPanel` + `UI/Formatting/RulesText` (texto gerado do balanceamento) + [docs/regras/tela-de-regras.md](docs/regras/tela-de-regras.md) |
@@ -111,7 +117,8 @@ Como o Core conversa com o resto:
 - **Core testável**: tudo do Core tem teste em `Tests/EditMode`, rodando sem abrir cena.
 - **Balanceamento em dados**: ajustar números não exige mexer em código.
 - **Números grandes**: o ouro é `double`, mostrado abreviado (1.23K, 4.56M, 7.89aa); ver [números na tela](docs/regras/numeros-na-tela.md). Contas que crescem sem fim saturam no maior valor finito em vez de virar infinito ou NaN (`Core/Common/SaturatingMath`). Os limites de hoje e os resultados dos testes de estresse estão em [números grandes](docs/regras/numeros-grandes.md).
-- **Ganho offline**: ao abrir ou voltar ao jogo, o tempo desde o último save vira ouro ([regra](docs/regras/ganho-offline.md)).
+- **Ganho offline**: ao abrir ou voltar ao jogo, o tempo desde o último save vira ouro e XP, mostrados na tela Bem-vindo de volta ([regra](docs/regras/ganho-offline.md)).
+- **Metas de longo prazo**: chefe a cada fase com modo treino ([chefes](docs/regras/chefes.md)), Renascer com Almas ([renascer](docs/regras/renascer.md)) e conquistas com bônus permanente ([conquistas](docs/regras/conquistas.md)).
 
 ## Estrutura de pastas
 
@@ -128,8 +135,8 @@ Assets/_Project/
   Shaders/        Character3D.shader (volume "3D" dos bonecos)
   Scripts/
     Core/         IdleIdle.Core — regras (C# puro)
-      Attributes/ Combat/ Common/ Config/ Economy/ Enemies/ Formulas/
-      Hero/ Movement/ Offline/ Progression/ Simulation/ Stats/
+      Achievements/ Attributes/ Combat/ Common/ Config/ Economy/ Enemies/ Formulas/
+      Hero/ Movement/ Offline/ Prestige/ Progression/ Simulation/ Stats/
     Data/         IdleIdle.Data — GameBalance
     Save/         IdleIdle.Save — save em JSON
     Presentation/ IdleIdle.Presentation — bonecos e animação
@@ -143,7 +150,7 @@ Assets/_Project/
 
 ## Rodar a cena
 
-A cena `Game.unity` é jogável com a arte enviada: o **arqueiro** corre para a direita, o cenário (campo, montanhas, deserto, trocando a cada 5 fases) rola com paralaxe, e 6 tipos de **monstro** aparecem aleatoriamente à frente. Os bonecos têm animação com volume "3D" feita por código (luz de borda, sombra no chão, giro em Y, achatar e esticar). O arqueiro para e atira flechas com o tranco da corda; os monstros dão o bote, piscam e tremem ao serem atingidos, mostram barra de vida, pulam girando ao morrer e dão ouro e XP; um número "+X XP" voa do monstro até a **barra de XP** no topo, que enche e sobe o nível sozinha; a fase avança a cada 10 abates. Embaixo, a aba **Atributos** (toque ou clique no título) abre até a metade da tela com Força, Vida, Defesa e Velocidade de ataque, comprados com ouro, e a escolha de quantos pontos cada botão compra (+1, +10, +100 ou Máx). A câmera sobe quando a aba abre, para a batalha nunca ficar coberta.
+A cena `Game.unity` é jogável com a arte enviada: o **arqueiro** corre para a direita, o cenário (campo, montanhas, deserto, trocando a cada 5 fases) rola com paralaxe, e 6 tipos de **monstro** aparecem aleatoriamente à frente. Os bonecos têm animação com volume "3D" feita por código (luz de borda, sombra no chão, giro em Y, achatar e esticar). O arqueiro para e atira flechas com o tranco da corda; os monstros dão o bote, piscam e tremem ao serem atingidos, mostram barra de vida, pulam girando ao morrer e dão ouro e XP; um número "+X XP" voa do monstro até a **barra de XP** no topo, que enche e sobe o nível sozinha; a fase avança a cada 10 abates. Embaixo, a aba **Atributos** (toque ou clique no título) abre até a metade da tela com oito atributos comprados com ouro (Força, Vida, Defesa, Velocidade de ataque, Precisão, Golpe fatal, Roubo de vida e Ganância), numa lista que rola, e a escolha de quantos pontos cada botão compra (+1, +10, +100 ou Máx). A câmera sobe quando a aba abre, para a batalha nunca ficar coberta.
 
 **No editor (Play):** abra `Assets/_Project/Scenes/Game.unity` e aperte **Play**. Para ver como no celular ou no PC, escolha no Game view uma resolução retrato (1080×2340 ou 540×960).
 
@@ -195,13 +202,15 @@ docs/
 |---|---|---|---|
 | [Combate](docs/regras/combate.md) | [Tick da simulação](docs/fluxos/tick-da-simulacao.md) | [Unity, C#, Android](docs/decisoes/2026-12-18-unity-csharp-android.md) | [Android](docs/plataformas/android.md) |
 | [Movimentação](docs/regras/movimentacao.md) | [Inicialização e save](docs/fluxos/inicializacao-e-save.md) | [Arquitetura em camadas](docs/decisoes/2026-12-18-arquitetura-em-camadas.md) | [PC / Steam](docs/plataformas/pc-steam.md) |
-| [Inimigos](docs/regras/inimigos.md) | | [Tick fixo próprio](docs/decisoes/2026-12-18-tick-fixo-proprio.md) | [Tela e entrada](docs/plataformas/tela-e-entrada.md) |
+| [Inimigos](docs/regras/inimigos.md) | [Renascer](docs/fluxos/renascer.md) | [Tick fixo próprio](docs/decisoes/2026-12-18-tick-fixo-proprio.md) | [Tela e entrada](docs/plataformas/tela-e-entrada.md) |
 | [Progressão](docs/regras/progressao.md) | | [Celular e PC (Steam)](docs/decisoes/2026-12-19-celular-e-pc-steam.md) | |
 | [Ganho offline](docs/regras/ganho-offline.md) | | [Mundo horizontal e flechas](docs/decisoes/2026-12-19-mundo-horizontal-e-flechas.md) | |
 | [Números na tela](docs/regras/numeros-na-tela.md) | [Boneco com ossos](docs/fluxos/boneco-com-ossos.md) | [Animação 2D com ossos](docs/decisoes/2026-12-19-animacao-2d-com-ossos.md) | |
 | [Atributos](docs/regras/atributos.md) | | [Saturar números grandes](docs/decisoes/2026-12-19-saturar-numeros-grandes.md) | |
-| | | [Pontos multiplicam](docs/decisoes/2026-12-19-pontos-multiplicam.md) | |
-| [Cenário](docs/regras/cenario.md) | | | |
+| [Chefes e treino](docs/regras/chefes.md) | | [Pontos multiplicam](docs/decisoes/2026-12-19-pontos-multiplicam.md) | |
+| [Cenário](docs/regras/cenario.md) | | [Recursos pedidos pelos jogadores](docs/decisoes/2026-12-20-recursos-pedidos-pelos-jogadores.md) | |
+| [Renascer](docs/regras/renascer.md) | | [Atributos de crítico, roubo e ganância](docs/decisoes/2026-12-20-atributos-de-critico-roubo-e-ganancia.md) | |
+| [Conquistas](docs/regras/conquistas.md) | | | |
 | [Arte](docs/regras/arte.md), [Pedido de arte para IA](docs/regras/arte-pedido-gpt.md), [Monstros e cenário animados](docs/regras/arte-pedido-monstros-cenario.md), [Arte de terceiros](docs/regras/arte-de-terceiros.md) | | | |
 | [Efeitos de combate](docs/regras/efeitos-de-combate.md) | | | |
 | [Números grandes e estresse](docs/regras/numeros-grandes.md) | | | |

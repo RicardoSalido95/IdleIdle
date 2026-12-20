@@ -24,6 +24,9 @@ namespace IdleIdle.Core.Hero
         private readonly Wallet _wallet;
         private readonly GameEvents _events;
 
+        // Bônus permanente (Almas × conquistas) que multiplica o ataque. Ver BonusFormula.
+        private double _bonusMultiplier = BonusFormula.None;
+
         /// <summary>Cria a progressão ligada ao herói e à carteira.</summary>
         public HeroProgression(HeroConfig config, AttributeConfig attributeConfig, HeroState hero, Wallet wallet, GameEvents events)
         {
@@ -158,12 +161,39 @@ namespace IdleIdle.Core.Hero
             _events.RaiseAttributesChanged();
         }
 
-        // Atributos = (iniciais + pontos comprados) × bônus do nível.
+        /// <summary>
+        /// Troca o bônus permanente (Almas × conquistas) e recalcula os atributos. Avisa a tela só se mudou.
+        /// </summary>
+        internal void SetBonusMultiplier(double multiplier)
+        {
+            if (multiplier == _bonusMultiplier)
+            {
+                return;
+            }
+
+            _bonusMultiplier = multiplier;
+            RecalculateStats();
+            _events.RaiseAttributesChanged();
+        }
+
+        /// <summary>
+        /// Jornada nova (Renascer): nível 1, XP zerado e nenhum ponto de atributo. O bônus permanente fica.
+        /// </summary>
+        internal void ResetForRebirth()
+        {
+            _hero.Attributes.Clear();
+            SetLevel(HeroLevelFormula.FirstLevel);
+            _hero.RestoreFullHealth();
+            _events.RaiseAttributesChanged();
+        }
+
+        // Atributos = (iniciais + pontos comprados) × bônus do nível × bônus permanente (só ataque).
         private void RecalculateStats()
         {
             float previousMaxHealth = _hero.Stats.MaxHealth;
             var withPoints = AttributeFormula.Apply(_config.BaseStats, _hero.Attributes, _attributeConfig);
-            _hero.Stats = HeroLevelFormula.ApplyLevelBonus(withPoints, _config, _hero.Level);
+            var withLevel = HeroLevelFormula.ApplyLevelBonus(withPoints, _config, _hero.Level);
+            _hero.Stats = BonusFormula.ApplyToHero(withLevel, _bonusMultiplier);
 
             // A vida ganha (nível ou ponto em Vida) entra na vida atual também; assim melhorar o
             // herói no meio da luta ajuda na hora, em vez de só aumentar o teto.

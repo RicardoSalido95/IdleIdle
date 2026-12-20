@@ -37,6 +37,68 @@ namespace IdleIdle.Tests.Formulas
         }
 
         [Test]
+        public void Apply_PrecisionAddsCritChance_UpToTheCap()
+        {
+            var points = new AttributePoints();
+            points.Restore(new[] { 0, 0, 0, 0, 3 }); // 3 de Precisão: 0 + 3 × 0,1
+
+            var stats = AttributeFormula.Apply(TestConfigs.HeroStats(), points, TestConfigs.Attributes());
+            Assert.That(stats.CritChance, Is.EqualTo(0.3f).Within(Tolerance));
+
+            points.Restore(new[] { 0, 0, 0, 0, 100 });
+            stats = AttributeFormula.Apply(TestConfigs.HeroStats(), points, TestConfigs.Attributes());
+            Assert.That(stats.CritChance, Is.EqualTo(0.5f).Within(Tolerance), "teto de 50%");
+        }
+
+        [Test]
+        public void Apply_CritDamageAddsToTheMultiplier_WithoutCap()
+        {
+            var points = new AttributePoints();
+            points.Restore(new[] { 0, 0, 0, 0, 0, 4 }); // 2 + 4 × 0,5
+
+            var stats = AttributeFormula.Apply(TestConfigs.HeroStats(), points, TestConfigs.Attributes());
+
+            Assert.That(stats.CritMultiplier, Is.EqualTo(4f).Within(Tolerance));
+        }
+
+        [Test]
+        public void Apply_LifeStealAddsPerPoint_UpToTheCap()
+        {
+            var points = new AttributePoints();
+            points.Restore(new[] { 0, 0, 0, 0, 0, 0, 2 });
+
+            var stats = AttributeFormula.Apply(TestConfigs.HeroStats(), points, TestConfigs.Attributes());
+            Assert.That(stats.LifeSteal, Is.EqualTo(0.2f).Within(Tolerance));
+
+            points.Restore(new[] { 0, 0, 0, 0, 0, 0, 1000 });
+            stats = AttributeFormula.Apply(TestConfigs.HeroStats(), points, TestConfigs.Attributes());
+            Assert.That(stats.LifeSteal, Is.EqualTo(0.5f).Within(Tolerance), "teto de 50%");
+        }
+
+        [Test]
+        public void GoldMultiplier_AddsPerGreedPoint()
+        {
+            var points = new AttributePoints();
+            Assert.That(AttributeFormula.GoldMultiplier(points, TestConfigs.Attributes()), Is.EqualTo(1d).Within(GoldTolerance));
+
+            points.Restore(new[] { 0, 0, 0, 0, 0, 0, 0, 3 }); // 1 + 3 × 0,5
+            Assert.That(AttributeFormula.GoldMultiplier(points, TestConfigs.Attributes()), Is.EqualTo(2.5d).Within(GoldTolerance));
+        }
+
+        [Test]
+        public void Apply_NewAttributesAtMaximumPoints_StayFinite()
+        {
+            int max = AttributePoints.MaxPerAttribute;
+            var points = new AttributePoints();
+            points.Restore(new[] { 0, 0, 0, 0, max, max, max, max });
+
+            var stats = AttributeFormula.Apply(TestConfigs.HeroStats(), points, TestConfigs.Attributes());
+
+            Assert.That(float.IsFinite(stats.CritChance) && float.IsFinite(stats.CritMultiplier) && float.IsFinite(stats.LifeSteal), Is.True);
+            Assert.That(double.IsFinite(AttributeFormula.GoldMultiplier(points, TestConfigs.Attributes())), Is.True);
+        }
+
+        [Test]
         public void Restore_NegativeAndShortArrays_AreSafe()
         {
             var points = new AttributePoints();

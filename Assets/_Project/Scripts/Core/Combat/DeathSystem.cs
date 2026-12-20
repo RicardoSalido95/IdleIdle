@@ -1,14 +1,15 @@
 using IdleIdle.Core.Config;
 using IdleIdle.Core.Enemies;
 using IdleIdle.Core.Hero;
+using IdleIdle.Core.Progression;
 using IdleIdle.Core.Simulation;
 
 namespace IdleIdle.Core.Combat
 {
     /// <summary>
-    /// Resolve as mortes depois do combate: recompensa e remoção dos inimigos derrotados,
-    /// e reinício da fase quando o herói cai. Regras em <c>docs/regras/inimigos.md</c> e
-    /// <c>docs/regras/progressao.md</c>.
+    /// Resolve as mortes depois do combate: recompensa e remoção dos inimigos derrotados (o chefe
+    /// avança a fase) e o que acontece quando o herói cai (chefe vence ou a fase recomeça).
+    /// Regras em <c>docs/regras/inimigos.md</c>, <c>docs/regras/progressao.md</c> e <c>docs/regras/chefes.md</c>.
     /// </summary>
     public sealed class DeathSystem
     {
@@ -54,6 +55,7 @@ namespace IdleIdle.Core.Combat
                 int enemyId = enemy.Id;
                 double gold = enemy.GoldReward;
                 double experience = enemy.ExperienceReward;
+                bool isBoss = enemy.IsBoss;
                 float x = enemy.Position.X;
                 float y = enemy.Position.Y;
                 enemies.RemoveAt(i);
@@ -62,15 +64,35 @@ namespace IdleIdle.Core.Combat
                 // Morte antes do XP: a tela solta o "+X XP" do monstro e depois a barra (e o nível) mudam.
                 _events.RaiseEnemyDied(new EnemyDiedEvent(enemyId, gold, experience, x, y));
                 _progression.AddExperience(experience);
+                _world.Lifetime.AddMonsters(1d);
 
-                if (_world.Stage.RegisterKill(_config.Stage.KillsToAdvance))
+                if (isBoss)
                 {
-                    _events.RaiseStageChanged(_world.Stage.Number);
+                    ResolveBossDefeat();
+                }
+                else if (_world.Stage.RegisterKill(_config.Stage.KillsToAdvance))
+                {
+                    _events.RaiseStageProgressChanged();
                 }
             }
         }
 
-        // O herói caiu: a fase recomeça do zero (mesma fase, abates zerados, inimigos removidos).
+        private void ResolveBossDefeat()
+        {
+            StageProgress stage = _world.Stage;
+            _world.Lifetime.AddBoss();
+            if (stage.CompleteBoss())
+            {
+                _world.Lifetime.ReachStage(stage.Number);
+                _events.RaiseStageChanged(stage.Number);
+            }
+
+            _events.RaiseStageProgressChanged();
+        }
+
+        // O herói caiu: todos os inimigos saem e a vida enche. Se era a luta contra o chefe, o chefe
+        // vence e a fase entra em treino; se caiu para monstros comuns, os abates da fase zeram e ele
+        // tenta de novo (o ouro e o XP ganhos ficam, e compram mais força).
         private void ResolveHeroDefeat()
         {
             EnemyBuffer enemies = _world.Enemies;
@@ -80,12 +102,22 @@ namespace IdleIdle.Core.Combat
             }
 
             enemies.Clear();
-            _world.Stage.ResetKills();
+
+            StageProgress stage = _world.Stage;
+            if (stage.IsBossFight)
+            {
+                stage.FailBoss();
+            }
+            else
+            {
+                stage.ResetKills();
+            }
 
             HeroState hero = _world.Hero;
             hero.RestoreFullHealth();
             hero.AttackCooldown = 0f;
             _events.RaiseHeroDefeated();
+            _events.RaiseStageProgressChanged();
         }
     }
 }

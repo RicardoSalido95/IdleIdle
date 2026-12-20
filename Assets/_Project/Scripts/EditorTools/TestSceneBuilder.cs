@@ -50,6 +50,30 @@ namespace IdleIdle.EditorTools
         // Ponta da flecha no desenho de disparo, em fração da imagem (medido na arte: mão do arco).
         private static readonly Vector2 HeroArrowLaunchFraction = new Vector2(0.79f, 0.52f);
 
+        // Herói em pixel art animado quadro a quadro (pacote GandalfHardcore Archer; fora do Git, ver
+        // docs/regras/arte-de-terceiros.md). Sem a folha, a cena usa as poses soltas acima.
+        private const string HeroSheetPath = ArtFolder + "/ThirdParty/GandalfHardcore/Hero/Hero";
+        private const float HeroSheetBodyHeight = 2f;
+
+        // Velocidade de cada animação (corrida: 8 quadros em ~0,67 s). O disparo segue o ritmo dos
+        // ataques (HeroView); este valor é só o máximo, para soltar a flecha sem pressa.
+        private static readonly string[] HeroClipNames = { "Idle", "Run", "Shoot", "Hit", "Death" };
+        private static readonly float[] HeroClipFps = { 6f, 12f, 16f, 16f, 10f };
+
+        // No disparo, o quadro 8 é o primeiro com a flecha saindo do arco (medido na folha).
+        private const int HeroShootReleaseFrame = 8;
+
+        // Ponta da flecha no quadro de mira, em pixels da célula a partir do canto de cima à esquerda.
+        private static readonly Vector2 HeroSheetArrowLaunchPixel = new Vector2(50f, 37f);
+
+        // A folha já se mexe sozinha: os balanços procedurais ficam bem mais leves que nas poses soltas,
+        // para não brigar com o desenho (pixel art esticada ou girada fica feia).
+        private const float HeroSheetRunBobHeight = 0.03f;
+        private const float HeroSheetBreathScale = 0.008f;
+        private const float HeroSheetRecoilDistance = 0.05f;
+        private const float HeroSheetRecoilBend = 0.03f;
+        private const float HeroSheetRecoilSquash = 0.02f;
+
         // Monstros animados (pacote Orc/Ogre/Goblin, OGA-BY): uma folha por monstro com manifesto
         // (tools/art/ProcessThirdPartyArt.ps1). Altura do corpo parado no mundo (o herói tem 2,4).
         private const string MonsterSheetFolder = ArtFolder + "/ThirdParty/OpenGameArt/Monsters/";
@@ -166,6 +190,28 @@ namespace IdleIdle.EditorTools
         private static readonly Color RulesCloseColor = new Color(1f, 1f, 1f, 0.08f);
         private static readonly Color InfoButtonColor = new Color(0.22f, 0.17f, 0.12f, 0.95f);
 
+        // Faixa da fase, logo abaixo da barra do topo: [Conquistas] andamento [Renascer] e, em treino,
+        // o botão "Enfrentar chefe" numa segunda linha. Cobre só o céu, nunca o chão da batalha.
+        private const float StatusStripGap = 16f;
+        private const float StatusStripHeight = 96f;
+        private const float StripButtonWidth = 250f;
+        private const float StripFontSize = 40f;
+        private const float StripButtonFontSize = 34f;
+        private static readonly Vector2 ChallengeButtonSize = new Vector2(460f, 96f);
+        private static readonly Color StripBackColor = new Color(0f, 0f, 0f, 0.5f);
+        private static readonly Color ChallengeButtonColor = new Color(0.9f, 0.3f, 0.2f);
+
+        // Aviso de conquista, abaixo da faixa.
+        private const float ToastHeight = 84f;
+        private const float ToastFontSize = 36f;
+        private static readonly Color ToastBackColor = new Color(0.1f, 0.08f, 0.05f, 0.9f);
+
+        // Janelas novas: Renascer, conquistas e "Bem-vindo de volta" (esta por cima de todas).
+        private const int OfflineSortingOrder = 110;
+        private const float WindowButtonHeight = 140f;
+        private const float WindowFontSize = 44f;
+        private static readonly Vector2 SmallWindowMarginFraction = new Vector2(0.06f, 0.22f);
+
         // Barra de XP, no pé da barra do topo, e os números "+X XP".
         private const float ExperienceBarHeight = 46f;
         private const float ExperienceBarBottomMargin = 22f;
@@ -198,9 +244,13 @@ namespace IdleIdle.EditorTools
         private static readonly int[] AttributeAmounts = { 1, 10, 100, AttributeSpendAmounts.All };
         private static readonly string[] AttributeAmountLabels = { "+1", "+10", "+100", "Máx" };
 
-        private static readonly string[] AttributeNames = { "Força", "Vida", "Defesa", "Vel. de ataque" };
+        private static readonly string[] AttributeNames =
+            { "Força", "Vida", "Defesa", "Vel. de ataque", "Precisão", "Golpe fatal", "Roubo de vida", "Ganância" };
         private static readonly HeroAttribute[] AttributeOrder =
-            { HeroAttribute.Strength, HeroAttribute.Vitality, HeroAttribute.Defense, HeroAttribute.AttackSpeed };
+        {
+            HeroAttribute.Strength, HeroAttribute.Vitality, HeroAttribute.Defense, HeroAttribute.AttackSpeed,
+            HeroAttribute.Precision, HeroAttribute.CritDamage, HeroAttribute.LifeSteal, HeroAttribute.Greed,
+        };
 
         /// <summary>
         /// Importa as fontes padrão do TextMeshPro (uma vez por projeto).
@@ -312,6 +362,7 @@ namespace IdleIdle.EditorTools
             public Sprite HeroShoot;
             public Sprite HeroHit;
             public Sprite HeroDown;
+            public HeroView.HeroClips HeroClips;
             public EnemyView.EnemyLook[] MonsterLooks;
             public ParallaxBackground.BiomeLook[] Biomes;
             public Sprite Solid;
@@ -337,6 +388,10 @@ namespace IdleIdle.EditorTools
             art.HeroShoot = ImportHeroPose("Shoot", heroPixelsPerUnit);
             art.HeroHit = ImportHeroPose("Hit", heroPixelsPerUnit);
             art.HeroDown = ImportHeroPose("Down", heroPixelsPerUnit);
+            if (File.Exists(HeroSheetPath + ".png"))
+            {
+                art.HeroClips = ThirdPartyArtImporter.ImportHero(HeroSheetPath, HeroSheetBodyHeight, HeroClipNames, HeroClipFps, HeroShootReleaseFrame);
+            }
 
             art.MonsterLooks = new EnemyView.EnemyLook[MonsterNames.Length];
             for (int i = 0; i < MonsterNames.Length; i++)
@@ -836,6 +891,11 @@ namespace IdleIdle.EditorTools
             SetReference(bootstrap, "_hudPresenter", hud.Presenter);
             SetReference(bootstrap, "_attributePanel", hud.AttributePanel);
             SetReference(bootstrap, "_rulesPanel", hud.RulesPanel);
+            SetReference(bootstrap, "_stageStatusBar", hud.StatusBar);
+            SetReference(bootstrap, "_achievementsPanel", hud.AchievementsPanel);
+            SetReference(bootstrap, "_achievementToast", hud.Toast);
+            SetReference(bootstrap, "_rebirthPanel", hud.RebirthPanel);
+            SetReference(bootstrap, "_offlinePanel", hud.OfflinePanel);
             SetReference(bootstrap, "_worldCamera", sideScroll);
             SetReference(bootstrap, "_topInsetProbe", hud.TopProbe);
             SetReference(bootstrap, "_bottomInsetProbe", hud.BottomProbe);
@@ -852,6 +912,13 @@ namespace IdleIdle.EditorTools
                 hud.DamageNumbers,
                 hud.AttributePanel,
                 hud.RulesPanel,
+                hud.StatusBar,
+                hud.Toast,
+                hud.AchievementsPanel,
+                hud.AchievementsWindow,
+                hud.RebirthPanel,
+                hud.RebirthWindow,
+                hud.OfflinePanel, // a janela dele não tem botão de abrir (abre sozinha): fica fora da checagem
                 hud.ExperienceBar,
                 hud.ExperienceFlyout,
                 hud.TopProbe,
@@ -909,19 +976,35 @@ namespace IdleIdle.EditorTools
         {
             var hero = new GameObject("Hero");
             Transform visual = CreateChild("Visual", hero.transform);
-            SpriteRenderer renderer = AddCharacterSprite(hero, visual, art, art.HeroIdle, HeroSortingOrder, out SpriteRenderer shadow);
+            bool animated = art.HeroClips.HasFrames;
+            Sprite firstSprite = animated ? art.HeroClips.Idle.Frames[0] : art.HeroIdle;
+            SpriteRenderer renderer = AddCharacterSprite(hero, visual, art, firstSprite, HeroSortingOrder, out SpriteRenderer shadow);
             var view = hero.AddComponent<HeroView>();
             SetReference(view, "_visual", visual);
             SetReference(view, "_spriteRenderer", renderer);
             SetReference(view, "_shadow", shadow);
 
-            // Ponta da flecha em relação aos pés, medida no desenho de disparo.
-            Bounds bounds = art.HeroShoot.bounds;
-            var launch = new Vector2(
-                bounds.min.x + bounds.size.x * HeroArrowLaunchFraction.x,
-                bounds.min.y + bounds.size.y * HeroArrowLaunchFraction.y);
+            if (animated)
+            {
+                SetPrivateField(view, "_clips", art.HeroClips);
+            }
+
             var serialized = new SerializedObject(view);
-            serialized.FindProperty("_arrowLaunchOffset").vector2Value = launch;
+            serialized.FindProperty("_arrowLaunchOffset").vector2Value = animated ? SheetArrowLaunch(firstSprite) : PoseArrowLaunch(art.HeroShoot);
+            if (animated)
+            {
+                serialized.FindProperty("_runBobHeight").floatValue = HeroSheetRunBobHeight;
+                serialized.FindProperty("_runSquash").floatValue = 0f;
+                serialized.FindProperty("_runLeanDegrees").floatValue = 0f;
+                serialized.FindProperty("_runBend").floatValue = 0f;
+                serialized.FindProperty("_breathScale").floatValue = HeroSheetBreathScale;
+                serialized.FindProperty("_idleSwayBend").floatValue = 0f;
+                serialized.FindProperty("_idleTurnDegrees").floatValue = 0f;
+                serialized.FindProperty("_recoilDistance").floatValue = HeroSheetRecoilDistance;
+                serialized.FindProperty("_recoilBend").floatValue = HeroSheetRecoilBend;
+                serialized.FindProperty("_recoilSquash").floatValue = HeroSheetRecoilSquash;
+            }
+
             serialized.FindProperty("_idleSprite").objectReferenceValue = art.HeroIdle;
             serialized.FindProperty("_runSprite").objectReferenceValue = art.HeroRun;
             serialized.FindProperty("_shootSprite").objectReferenceValue = art.HeroShoot;
@@ -930,6 +1013,23 @@ namespace IdleIdle.EditorTools
             serialized.FindProperty("_shadowWidthFactor").floatValue = HeroShadowWidthFactor;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return view;
+        }
+
+        // Ponta da flecha em relação aos pés, medida no desenho de disparo (fração da imagem).
+        private static Vector2 PoseArrowLaunch(Sprite shoot)
+        {
+            Bounds bounds = shoot.bounds;
+            return new Vector2(
+                bounds.min.x + bounds.size.x * HeroArrowLaunchFraction.x,
+                bounds.min.y + bounds.size.y * HeroArrowLaunchFraction.y);
+        }
+
+        // Ponta da flecha em relação aos pés na folha: pixel da célula (Y de cima) menos o pivô (Y de baixo).
+        private static Vector2 SheetArrowLaunch(Sprite frame)
+        {
+            float cellHeight = frame.rect.height;
+            var pixel = new Vector2(HeroSheetArrowLaunchPixel.x, cellHeight - HeroSheetArrowLaunchPixel.y);
+            return (pixel - frame.pivot) / frame.pixelsPerUnit;
         }
 
         private static WorldPresenter CreateWorld(ArtSet art, HeroView heroView, EnemyView enemyPrefab, ArrowView arrowPrefab, SideScrollCamera camera, ParallaxBackground background)
@@ -966,6 +1066,13 @@ namespace IdleIdle.EditorTools
             public ExperienceFlyout ExperienceFlyout;
             public DamageNumbers DamageNumbers;
             public RulesPanel RulesPanel;
+            public StageStatusBar StatusBar;
+            public AchievementToast Toast;
+            public AchievementsPanel AchievementsPanel;
+            public OverlayWindow AchievementsWindow;
+            public RebirthPanel RebirthPanel;
+            public OverlayWindow RebirthWindow;
+            public OfflinePanel OfflinePanel;
         }
 
         private static Hud CreateHud(Camera camera, ArtSet art)
@@ -994,13 +1101,18 @@ namespace IdleIdle.EditorTools
             TMP_Text gold, stage, level, health;
             hud.TopProbe = CreateTopBar(safeArea, camera, art, out gold, out stage, out level, out health, out ExperienceBar experienceBar, out Button infoButton);
             hud.AttributePanel = CreateAttributePanel(safeArea, camera, art, out hud.BottomProbe);
+            hud.StatusBar = CreateStageStatusBar(safeArea, art, out Button achievementsButton, out Button rebirthButton);
+            hud.Toast = CreateAchievementToast(safeArea, art);
 
             // Por último: os números de XP voam por cima da barra do topo e da aba.
             ExperienceFlyout flyout = CreateExperienceFlyout(safeArea, canvas, camera, art.Font, experienceBar);
             SetReference(experienceBar, "_flyout", flyout);
 
-            // Por cima de tudo: a tela "Como jogar", aberta pelo ⓘ.
+            // Por cima de tudo: as janelas ("Como jogar" pelo ⓘ, conquistas, Renascer, "Bem-vindo de volta").
             hud.RulesPanel = CreateRulesPanel(canvasObject.transform, camera, art, infoButton);
+            hud.AchievementsPanel = CreateAchievementsPanel(canvasObject.transform, camera, art, achievementsButton, out hud.AchievementsWindow);
+            hud.RebirthPanel = CreateRebirthPanel(canvasObject.transform, camera, art, rebirthButton, out hud.RebirthWindow);
+            hud.OfflinePanel = CreateOfflinePanel(canvasObject.transform, camera, art);
 
             hud.Presenter = canvasObject.AddComponent<HudPresenter>();
             SetReference(hud.Presenter, "_goldText", gold);
@@ -1117,28 +1229,39 @@ namespace IdleIdle.EditorTools
             return button;
         }
 
-        // Tela "Como jogar": fundo escuro na tela inteira (tocar fecha) e, dentro da área segura, a
-        // janela com título, X e o texto com rolagem. Canvas próprio: rolar não refaz o resto da HUD.
-        private static RulesPanel CreateRulesPanel(Transform canvasRoot, Camera camera, ArtSet art, Button openButton)
+        // Peças de uma janela por cima do jogo, devolvidas pelo CreateOverlay.
+        private struct OverlayParts
         {
-            RectTransform root = CreateRect("Rules", canvasRoot, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-            RectTransform overlay = CreateRect("Overlay", root, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-            var overlayCanvas = overlay.gameObject.AddComponent<Canvas>();
-            overlayCanvas.overrideSorting = true;
-            overlayCanvas.sortingOrder = RulesSortingOrder;
-            overlay.gameObject.AddComponent<GraphicRaycaster>(); // Canvas filho precisa do seu para receber toque
+            public RectTransform Root;
+            public RectTransform Overlay;
+            public RectTransform Body;
+            public Button Close;
+            public Button Backdrop;
+        }
 
-            RectTransform backdrop = CreateRect("Backdrop", overlay, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        // Janela por cima de tudo: fundo escuro na tela inteira (tocar fecha) e, dentro da área segura, a
+        // janela com título, X e o corpo (Body) livre para o conteúdo. Canvas próprio: abrir, fechar e
+        // rolar não refazem o resto da HUD. Começa fechada.
+        private static OverlayParts CreateOverlay(Transform canvasRoot, Camera camera, ArtSet art, string name, string titleText, Vector2 margin, int sortingOrder)
+        {
+            var parts = new OverlayParts();
+            parts.Root = CreateRect(name, canvasRoot, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            parts.Overlay = CreateRect("Overlay", parts.Root, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var overlayCanvas = parts.Overlay.gameObject.AddComponent<Canvas>();
+            overlayCanvas.overrideSorting = true;
+            overlayCanvas.sortingOrder = sortingOrder;
+            parts.Overlay.gameObject.AddComponent<GraphicRaycaster>(); // Canvas filho precisa do seu para receber toque
+
+            RectTransform backdrop = CreateRect("Backdrop", parts.Overlay, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             var backdropImage = backdrop.gameObject.AddComponent<Image>();
             backdropImage.sprite = art.Solid;
             backdropImage.color = RulesBackdropColor;
-            var backdropButton = backdrop.gameObject.AddComponent<Button>();
-            backdropButton.transition = Selectable.Transition.None;
+            parts.Backdrop = backdrop.gameObject.AddComponent<Button>();
+            parts.Backdrop.transition = Selectable.Transition.None;
 
-            RectTransform safe = CreateRect("Safe Area", overlay, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            RectTransform safe = CreateRect("Safe Area", parts.Overlay, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             SetReference(safe.gameObject.AddComponent<SafeAreaFitter>(), "_canvasCamera", camera);
 
-            Vector2 margin = RulesWindowMarginFraction;
             RectTransform window = CreateRect("Window", safe, margin, Vector2.one - margin, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             window.gameObject.AddComponent<Image>().color = SheetColor; // a janela segura o toque: só o fundo fecha
 
@@ -1147,20 +1270,42 @@ namespace IdleIdle.EditorTools
             TMP_Text title = CreateText("Title", header, art.Font, new Vector2(0f, 0.5f), new Vector2(RulesPadding, 0f), MediumFontSize, TextAlignmentOptions.Left);
             title.rectTransform.pivot = new Vector2(0f, 0.5f);
             title.color = AccentTextColor;
-            title.text = "Como jogar";
+            title.text = titleText;
 
             float closeInset = (RulesHeaderHeight - RulesCloseSize) * 0.5f;
             RectTransform close = CreateRect("Close", header, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-closeInset, 0f), new Vector2(RulesCloseSize, RulesCloseSize));
             close.gameObject.AddComponent<Image>().color = RulesCloseColor;
-            var closeButton = close.gameObject.AddComponent<Button>();
+            parts.Close = close.gameObject.AddComponent<Button>();
             TMP_Text closeLabel = CreateText("Label", close, art.Font, new Vector2(0.5f, 0.5f), Vector2.zero, LargeFontSize, TextAlignmentOptions.Center);
             closeLabel.rectTransform.sizeDelta = new Vector2(RulesCloseSize, RulesCloseSize);
             closeLabel.text = "X";
 
-            // Área com rolagem: arrastar com o dedo ou o mouse, ou a roda do mouse no PC.
-            RectTransform viewport = CreateRect("Viewport", window, Vector2.zero, Vector2.one, new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
-            viewport.offsetMax = new Vector2(0f, -RulesHeaderHeight);
-            viewport.offsetMin = Vector2.zero;
+            parts.Body = CreateRect("Body", window, Vector2.zero, Vector2.one, new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
+            parts.Body.offsetMax = new Vector2(0f, -RulesHeaderHeight);
+            parts.Body.offsetMin = Vector2.zero;
+            parts.Overlay.gameObject.SetActive(false); // começa fechada
+            return parts;
+        }
+
+        // Componente que abre e fecha a janela (X, toque fora, Esc/Voltar); o botão de abrir é opcional.
+        private static OverlayWindow AddOverlayWindow(in OverlayParts parts, Button openButton)
+        {
+            var window = parts.Root.gameObject.AddComponent<OverlayWindow>();
+            if (openButton != null)
+            {
+                SetReference(window, "_openButton", openButton);
+            }
+
+            SetReference(window, "_closeButton", parts.Close);
+            SetReference(window, "_backdropButton", parts.Backdrop);
+            SetReference(window, "_overlay", parts.Overlay.gameObject);
+            return window;
+        }
+
+        // Texto com rolagem ocupando a área informada: arrastar com o dedo ou o mouse, ou a roda do mouse no PC.
+        private static ScrollRect CreateScrollText(RectTransform area, ArtSet art, out TMP_Text body)
+        {
+            RectTransform viewport = CreateRect("Viewport", area, Vector2.zero, Vector2.one, new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
             viewport.gameObject.AddComponent<Image>().color = Color.clear; // recebe o arrasto
             viewport.gameObject.AddComponent<RectMask2D>();
 
@@ -1173,29 +1318,184 @@ namespace IdleIdle.EditorTools
             layout.childForceExpandHeight = false;
             content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            TMP_Text body = CreateText("Text", content, art.Font, new Vector2(0f, 1f), Vector2.zero, RulesFontSize, TextAlignmentOptions.TopLeft);
+            body = CreateText("Text", content, art.Font, new Vector2(0f, 1f), Vector2.zero, RulesFontSize, TextAlignmentOptions.TopLeft);
             body.fontStyle = FontStyles.Normal;
             body.textWrappingMode = TextWrappingModes.Normal;
             body.richText = true;
             body.lineSpacing = RulesLineSpacing;
 
-            var scroll = window.gameObject.AddComponent<ScrollRect>();
+            var scroll = area.gameObject.AddComponent<ScrollRect>();
             scroll.viewport = viewport;
             scroll.content = content;
             scroll.horizontal = false;
             scroll.vertical = true;
             scroll.movementType = ScrollRect.MovementType.Clamped;
             scroll.scrollSensitivity = RulesScrollSensitivity;
+            return scroll;
+        }
 
-            var panel = root.gameObject.AddComponent<RulesPanel>();
+        // Texto fixo (sem rolagem) preenchendo a parte de cima da área, acima do botão do rodapé.
+        private static TMP_Text CreateWindowText(RectTransform area, ArtSet art)
+        {
+            TMP_Text text = CreateText("Text", area, art.Font, new Vector2(0f, 1f), Vector2.zero, WindowFontSize, TextAlignmentOptions.TopLeft);
+            RectTransform rect = text.rectTransform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.offsetMin = new Vector2(RulesPadding, WindowButtonHeight + RulesPadding * 2f);
+            rect.offsetMax = new Vector2(-RulesPadding, -RulesPadding);
+            text.fontStyle = FontStyles.Normal;
+            text.textWrappingMode = TextWrappingModes.Normal;
+            text.richText = true;
+            text.lineSpacing = RulesLineSpacing;
+            return text;
+        }
+
+        // Botão largo no rodapé da janela (Renascer, Coletar).
+        private static Button CreateWindowButton(RectTransform area, ArtSet art, string labelText, Color color, out TMP_Text label)
+        {
+            RectTransform rect = CreateRect("Button", area, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, RulesPadding), new Vector2(-RulesPadding * 2f, WindowButtonHeight));
+            rect.gameObject.AddComponent<Image>().color = color;
+            var button = rect.gameObject.AddComponent<Button>();
+            label = CreateText("Label", rect, art.Font, new Vector2(0.5f, 0.5f), Vector2.zero, MediumFontSize, TextAlignmentOptions.Center);
+            label.rectTransform.sizeDelta = new Vector2(ReferenceResolution.x, WindowButtonHeight);
+            label.color = ButtonTextColor;
+            label.text = labelText;
+            return button;
+        }
+
+        // Tela "Como jogar": janela com o texto das regras, com rolagem.
+        private static RulesPanel CreateRulesPanel(Transform canvasRoot, Camera camera, ArtSet art, Button openButton)
+        {
+            OverlayParts parts = CreateOverlay(canvasRoot, camera, art, "Rules", "Como jogar", RulesWindowMarginFraction, RulesSortingOrder);
+            ScrollRect scroll = CreateScrollText(parts.Body, art, out TMP_Text body);
+
+            var panel = parts.Root.gameObject.AddComponent<RulesPanel>();
             SetReference(panel, "_openButton", openButton);
-            SetReference(panel, "_closeButton", closeButton);
-            SetReference(panel, "_backdropButton", backdropButton);
-            SetReference(panel, "_overlay", overlay.gameObject);
+            SetReference(panel, "_closeButton", parts.Close);
+            SetReference(panel, "_backdropButton", parts.Backdrop);
+            SetReference(panel, "_overlay", parts.Overlay.gameObject);
             SetReference(panel, "_content", body);
             SetReference(panel, "_scroll", scroll);
-            overlay.gameObject.SetActive(false); // começa fechada
             return panel;
+        }
+
+        // Tela de conquistas: lista com rolagem, aberta pelo botão "Conquistas" da faixa da fase.
+        private static AchievementsPanel CreateAchievementsPanel(Transform canvasRoot, Camera camera, ArtSet art, Button openButton, out OverlayWindow window)
+        {
+            OverlayParts parts = CreateOverlay(canvasRoot, camera, art, "Achievements", "Conquistas", RulesWindowMarginFraction, RulesSortingOrder);
+            window = AddOverlayWindow(parts, openButton);
+            ScrollRect scroll = CreateScrollText(parts.Body, art, out TMP_Text body);
+
+            var panel = parts.Root.gameObject.AddComponent<AchievementsPanel>();
+            SetReference(panel, "_window", window);
+            SetReference(panel, "_content", body);
+            SetReference(panel, "_scroll", scroll);
+            return panel;
+        }
+
+        // Tela do Renascer: Almas, ganho e o botão (que pede confirmação).
+        private static RebirthPanel CreateRebirthPanel(Transform canvasRoot, Camera camera, ArtSet art, Button openButton, out OverlayWindow window)
+        {
+            OverlayParts parts = CreateOverlay(canvasRoot, camera, art, "Rebirth", "Renascer", SmallWindowMarginFraction, RulesSortingOrder);
+            window = AddOverlayWindow(parts, openButton);
+            TMP_Text text = CreateWindowText(parts.Body, art);
+            Button button = CreateWindowButton(parts.Body, art, "Renascer", ButtonColor, out TMP_Text label);
+
+            var panel = parts.Root.gameObject.AddComponent<RebirthPanel>();
+            SetReference(panel, "_window", window);
+            SetReference(panel, "_content", text);
+            SetReference(panel, "_rebirthButton", button);
+            SetReference(panel, "_rebirthButtonLabel", label);
+            return panel;
+        }
+
+        // Tela "Bem-vindo de volta": abre sozinha com o resumo offline, por cima das outras janelas.
+        private static OfflinePanel CreateOfflinePanel(Transform canvasRoot, Camera camera, ArtSet art)
+        {
+            OverlayParts parts = CreateOverlay(canvasRoot, camera, art, "Offline Report", "Bem-vindo de volta!", SmallWindowMarginFraction, OfflineSortingOrder);
+            OverlayWindow window = AddOverlayWindow(parts, null);
+            TMP_Text text = CreateWindowText(parts.Body, art);
+            Button collect = CreateWindowButton(parts.Body, art, "Coletar", PlusButtonColor, out _);
+
+            var panel = parts.Root.gameObject.AddComponent<OfflinePanel>();
+            SetReference(panel, "_window", window);
+            SetReference(panel, "_content", text);
+            SetReference(panel, "_collectButton", collect);
+            return panel;
+        }
+
+        // Faixa da fase abaixo da barra do topo: [Conquistas] andamento [Renascer] e o "Enfrentar chefe"
+        // embaixo (só aparece em treino). Os botões são do uGUI: toque e clique funcionam igual.
+        private static StageStatusBar CreateStageStatusBar(RectTransform safeArea, ArtSet art, out Button achievementsButton, out Button rebirthButton)
+        {
+            float top = -TopBarHeight - StatusStripGap;
+            RectTransform strip = CreateRect("Stage Status", safeArea, new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, top), new Vector2(-HudMargin * 2f, StatusStripHeight));
+
+            achievementsButton = CreateStripButton(strip, art, "Conquistas", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f));
+            rebirthButton = CreateStripButton(strip, art, "Renascer", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f));
+
+            float statusInset = StripButtonWidth + StatusStripGap;
+            RectTransform statusBack = CreateRect("Status", strip, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            statusBack.offsetMin = new Vector2(statusInset, 0f);
+            statusBack.offsetMax = new Vector2(-statusInset, 0f);
+            var back = statusBack.gameObject.AddComponent<Image>();
+            back.sprite = art.Solid;
+            back.color = StripBackColor;
+            back.raycastTarget = false;
+            TMP_Text status = CreateText("Text", statusBack, art.Font, new Vector2(0.5f, 0.5f), Vector2.zero, StripFontSize, TextAlignmentOptions.Center);
+            status.richText = true;
+
+            RectTransform challengeRect = CreateRect("Challenge Boss", strip, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 1f), new Vector2(0f, -StatusStripGap), ChallengeButtonSize);
+            challengeRect.gameObject.AddComponent<Image>().color = ChallengeButtonColor;
+            var challenge = challengeRect.gameObject.AddComponent<Button>();
+            TMP_Text challengeLabel = CreateText("Label", challengeRect, art.Font, new Vector2(0.5f, 0.5f), Vector2.zero, StripFontSize, TextAlignmentOptions.Center);
+            challengeLabel.rectTransform.sizeDelta = ChallengeButtonSize;
+            challengeLabel.text = "Enfrentar chefe";
+            challengeRect.gameObject.SetActive(false); // só em treino
+
+            var bar = strip.gameObject.AddComponent<StageStatusBar>();
+            SetReference(bar, "_statusText", status);
+            SetReference(bar, "_challengeButton", challenge);
+            return bar;
+        }
+
+        private static Button CreateStripButton(RectTransform strip, ArtSet art, string labelText, Vector2 anchor, Vector2 pivot)
+        {
+            RectTransform rect = CreateRect(labelText, strip, anchor, anchor, pivot, Vector2.zero, new Vector2(StripButtonWidth, StatusStripHeight));
+            rect.gameObject.AddComponent<Image>().color = InfoButtonColor;
+            var button = rect.gameObject.AddComponent<Button>();
+            TMP_Text label = CreateText("Label", rect, art.Font, new Vector2(0.5f, 0.5f), Vector2.zero, StripButtonFontSize, TextAlignmentOptions.Center);
+            label.rectTransform.sizeDelta = new Vector2(StripButtonWidth, StatusStripHeight);
+            label.color = AccentTextColor;
+            label.text = labelText;
+            return button;
+        }
+
+        // Aviso de conquista: faixa escura abaixo da faixa da fase, transparente até uma conquista sair.
+        // Não recebe toque (não atrapalha nada embaixo).
+        private static AchievementToast CreateAchievementToast(RectTransform safeArea, ArtSet art)
+        {
+            float top = -TopBarHeight - StatusStripGap * 3f - StatusStripHeight - ChallengeButtonSize.y;
+            RectTransform rect = CreateRect("Achievement Toast", safeArea, new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, top), new Vector2(-HudMargin * 2f, ToastHeight));
+            var back = rect.gameObject.AddComponent<Image>();
+            back.sprite = art.Solid;
+            back.color = ToastBackColor;
+            back.raycastTarget = false;
+            var group = rect.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0f;
+            group.blocksRaycasts = false;
+            group.interactable = false;
+
+            TMP_Text text = CreateText("Text", rect, art.Font, new Vector2(0.5f, 0.5f), Vector2.zero, ToastFontSize, TextAlignmentOptions.Center);
+            text.rectTransform.sizeDelta = new Vector2(ReferenceResolution.x - HudMargin * 4f, ToastHeight);
+            text.richText = true;
+            text.textWrappingMode = TextWrappingModes.Normal;
+
+            var toast = rect.gameObject.AddComponent<AchievementToast>();
+            SetReference(toast, "_group", group);
+            SetReference(toast, "_text", text);
+            return toast;
         }
 
         // Aba de atributos: cabeçalho (abre/fecha, ouro disponível) e uma linha por atributo.
@@ -1238,9 +1538,10 @@ namespace IdleIdle.EditorTools
             var serialized = new SerializedObject(panel);
             SerializedProperty rows = serialized.FindProperty("_rows");
             rows.arraySize = AttributeOrder.Length;
+            RectTransform rowsContent = CreateAttributeScroll(body);
             for (int i = 0; i < AttributeOrder.Length; i++)
             {
-                CreateAttributeRow(body, font, i, out TMP_Text value, out TMP_Text spent, out Button plus, out TMP_Text count, out TMP_Text cost);
+                CreateAttributeRow(rowsContent, font, i, out TMP_Text value, out TMP_Text spent, out Button plus, out TMP_Text count, out TMP_Text cost);
                 SerializedProperty row = rows.GetArrayElementAtIndex(i);
                 row.FindPropertyRelative("Attribute").intValue = (int)AttributeOrder[i];
                 row.FindPropertyRelative("ValueText").objectReferenceValue = value;
@@ -1280,6 +1581,30 @@ namespace IdleIdle.EditorTools
             return panel;
         }
 
+        // Área das linhas de atributo, abaixo da linha de quantidade, com rolagem vertical: com oito
+        // atributos as linhas passam da altura da aba aberta. Rola arrastando (toque ou mouse) e com a
+        // roda do mouse; os botões "+" continuam funcionando porque o ScrollRect só rouba o toque depois
+        // que o dedo se move além do limite de arrasto do EventSystem.
+        private static RectTransform CreateAttributeScroll(RectTransform body)
+        {
+            RectTransform viewport = CreateRect("Rows Viewport", body, Vector2.zero, Vector2.one, new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
+            viewport.offsetMax = new Vector2(0f, -AmountRowHeight);
+            viewport.offsetMin = Vector2.zero;
+            viewport.gameObject.AddComponent<Image>().color = Color.clear; // recebe o arrasto entre as linhas
+            viewport.gameObject.AddComponent<RectMask2D>();
+
+            RectTransform content = CreateRect("Rows", viewport, new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, AttributeOrder.Length * RowHeight));
+
+            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewport;
+            scroll.content = content;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = RulesScrollSensitivity;
+            return content;
+        }
+
         // Linha no topo do corpo da aba: "Quantidade" e os botões +1/+10/+100/Máx, alinhados à direita
         // (na coluna dos "+", para o polegar ir direto de um para o outro).
         private static RectTransform CreateAmountRow(RectTransform body, TMP_FontAsset font)
@@ -1310,8 +1635,8 @@ namespace IdleIdle.EditorTools
 
         private static void CreateAttributeRow(RectTransform body, TMP_FontAsset font, int index, out TMP_Text value, out TMP_Text spent, out Button plus, out TMP_Text count, out TMP_Text cost)
         {
-            // As linhas começam abaixo da linha de quantidade.
-            float top = -AmountRowHeight - index * RowHeight;
+            // Linhas uma embaixo da outra dentro do conteúdo que rola.
+            float top = -index * RowHeight;
             RectTransform row = CreateRect(AttributeNames[index], body, new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, top), new Vector2(0f, RowHeight));
             if (index % 2 == 0)
             {

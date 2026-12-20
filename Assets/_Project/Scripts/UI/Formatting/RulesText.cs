@@ -18,7 +18,7 @@ namespace IdleIdle.UI.Formatting
     public static class RulesText
     {
         /// <summary>Capacidade inicial sugerida para o <see cref="StringBuilder"/> do texto.</summary>
-        public const int SuggestedCapacity = 3000;
+        public const int SuggestedCapacity = 5200;
 
         private const double Percent = 100d;
         private const int TenthsPerUnit = 10;
@@ -34,8 +34,46 @@ namespace IdleIdle.UI.Formatting
             AppendExperience(builder, config.Hero);
             AppendAttributes(builder, config.Attributes);
             AppendDamage(builder, config.Hero);
+            AppendBosses(builder, config.Boss);
             AppendOffline(builder, config.Offline);
+            AppendRebirth(builder, config.Prestige);
+            AppendAchievements(builder);
             AppendNumbers(builder);
+        }
+
+        private static void AppendBosses(StringBuilder b, in BossConfig boss)
+        {
+            Title(b, "Chefes");
+            b.Append("Com a meta de monstros cumprida aparece o <b>chefe</b> da fase: ");
+            AppendNumber(b, boss.HealthMultiplier);
+            b.Append("× a vida e ");
+            AppendNumber(b, boss.AttackMultiplier);
+            b.Append("× o ataque de um monstro comum, e vale ");
+            AppendNumber(b, boss.RewardMultiplier);
+            b.Append("× o ouro e o XP. Você tem <b>");
+            AppendNumber(b, boss.TimeLimitSeconds);
+            b.Append(" segundos</b> para derrotá-lo.\n");
+            b.Append("Se o tempo acabar ou o herói cair, a fase entra em <b>treino</b>: o herói continua ganhando ouro e XP ");
+            b.Append("na mesma fase. Ele tenta o chefe de novo sozinho quando ficar mais forte (nível ou atributo novo), ");
+            b.Append("ou na hora em que você tocar em <b>Enfrentar chefe</b>.\n");
+        }
+
+        private static void AppendRebirth(StringBuilder b, in PrestigeConfig prestige)
+        {
+            Title(b, "Renascer");
+            b.Append("A partir da <b>fase ").Append(prestige.UnlockStage).Append("</b> você pode renascer: a jornada volta à fase 1, ");
+            b.Append("nível 1, sem ouro e sem pontos de atributo, e você ganha <b>Almas</b>. Quanto mais longe chegar, mais Almas. ");
+            b.Append("Cada Alma dá <b>+");
+            AppendPercent(b, prestige.BonusPerSoul);
+            b.Append("</b> de dano e de ouro para sempre, então a jornada seguinte vai mais rápido e mais longe. ");
+            b.Append("Renascer é opcional: só faça quando o herói empacar.\n");
+        }
+
+        private static void AppendAchievements(StringBuilder b)
+        {
+            Title(b, "Conquistas");
+            b.Append("Derrotar monstros e chefes, chegar a fases e níveis novos e renascer desbloqueia <b>conquistas</b>. ");
+            b.Append("Cada uma dá um bônus permanente de dano e ouro, que fica mesmo depois de renascer.\n");
         }
 
         private static void AppendHero(StringBuilder b)
@@ -49,7 +87,7 @@ namespace IdleIdle.UI.Formatting
         {
             EnemyConfig enemy = config.Enemy;
             Title(b, "Fases");
-            b.Append("Derrote <b>").Append(config.Stage.KillsToAdvance).Append(" monstros</b> para passar de fase. A cada fase os monstros têm ");
+            b.Append("Derrote <b>").Append(config.Stage.KillsToAdvance).Append(" monstros</b> e o <b>chefe</b> da fase para passar de fase. A cada fase os monstros têm ");
             AppendGrowth(b, enemy.HealthGrowthPerStage);
             b.Append(" de vida e ");
             AppendGrowth(b, enemy.AttackGrowthPerStage);
@@ -58,7 +96,7 @@ namespace IdleIdle.UI.Formatting
             b.Append(" de ouro e ");
             AppendGrowth(b, enemy.ExperienceGrowthPerStage);
             b.Append(" de XP.\n");
-            b.Append("Se o herói cair, a fase recomeça do zero, mas você <b>não perde</b> ouro, XP nem nível.\n");
+            b.Append("Se o herói cair para monstros comuns, os abates da fase <b>recomeçam do zero</b>, mas você <b>não perde</b> ouro, XP nem nível.\n");
         }
 
         private static void AppendGold(StringBuilder b)
@@ -100,6 +138,22 @@ namespace IdleIdle.UI.Formatting
             b.Append(" de ataques por segundo, até ");
             AppendNumber(b, attributes.MaxAttacksPerSecond);
             b.Append(" por segundo.\n");
+            b.Append("• <b>Precisão</b>: +");
+            AppendPercent(b, attributes.CritChancePerPrecision);
+            b.Append(" de chance de crítico por ponto, até ");
+            AppendPercent(b, attributes.MaxCritChance);
+            b.Append(".\n");
+            b.Append("• <b>Golpe fatal</b>: o crítico causa +");
+            AppendPercent(b, attributes.CritDamagePerPoint);
+            b.Append(" do dano por ponto.\n");
+            b.Append("• <b>Roubo de vida</b>: cada flecha cura ");
+            AppendPercent(b, attributes.LifeStealPerPoint);
+            b.Append(" do dano causado por ponto, até ");
+            AppendPercent(b, attributes.MaxLifeSteal);
+            b.Append(".\n");
+            b.Append("• <b>Ganância</b>: +");
+            AppendPercent(b, attributes.GoldBonusPerGreed);
+            b.Append(" de ouro por ponto, também no ganho offline.\n");
             b.Append("Cada ponto deixa o próximo do mesmo atributo mais caro. Os botões <b>+1, +10, +100 e Máx</b> ");
             b.Append("escolhem quantos pontos cada toque compra; se o ouro não der, compra o que der.\n");
         }
@@ -125,7 +179,7 @@ namespace IdleIdle.UI.Formatting
             b.Append(offline.MaxOfflineHours == 1f ? " hora" : " horas");
             b.Append("</b> fora, com ");
             AppendPercent(b, offline.Efficiency);
-            b.Append(" do que ganharia jogando. Fora do jogo só entra ouro, não XP.\n");
+            b.Append(" do que ganharia jogando, em ouro e em XP. A tela <b>Bem-vindo de volta</b> mostra o resumo.\n");
         }
 
         private static void AppendNumbers(StringBuilder b)
@@ -153,14 +207,14 @@ namespace IdleIdle.UI.Formatting
         }
 
         // Fração como porcentagem com até uma casa: 0,05 → "5%", 0,025 → "2.5%".
-        private static void AppendPercent(StringBuilder b, double fraction)
+        internal static void AppendPercent(StringBuilder b, double fraction)
         {
             AppendNumber(b, fraction * Percent);
             b.Append('%');
         }
 
         // Número com até uma casa decimal, sem depender da cultura do aparelho (vírgula ou ponto).
-        private static void AppendNumber(StringBuilder b, double value)
+        internal static void AppendNumber(StringBuilder b, double value)
         {
             long tenths = (long)Math.Round(value * TenthsPerUnit, MidpointRounding.AwayFromZero);
             NumberFormatter.AppendInteger(b, tenths / TenthsPerUnit);

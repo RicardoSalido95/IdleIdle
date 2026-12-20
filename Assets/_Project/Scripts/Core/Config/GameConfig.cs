@@ -10,7 +10,16 @@ namespace IdleIdle.Core.Config
     public sealed class GameConfig
     {
         /// <summary>Cria a configuração a partir de cada parte do balanceamento.</summary>
-        public GameConfig(SimulationConfig simulation, HeroConfig hero, EnemyConfig enemy, StageConfig stage, OfflineConfig offline, AttributeConfig attributes)
+        public GameConfig(
+            SimulationConfig simulation,
+            HeroConfig hero,
+            EnemyConfig enemy,
+            StageConfig stage,
+            OfflineConfig offline,
+            AttributeConfig attributes,
+            BossConfig boss,
+            PrestigeConfig prestige,
+            AchievementConfig achievements)
         {
             Simulation = simulation;
             Hero = hero;
@@ -18,7 +27,19 @@ namespace IdleIdle.Core.Config
             Stage = stage;
             Offline = offline;
             Attributes = attributes;
+            Boss = boss;
+            Prestige = prestige;
+            Achievements = achievements;
         }
+
+        /// <summary>Chefes de fase.</summary>
+        public BossConfig Boss { get; }
+
+        /// <summary>Renascer (prestígio).</summary>
+        public PrestigeConfig Prestige { get; }
+
+        /// <summary>Conquistas.</summary>
+        public AchievementConfig Achievements { get; }
 
         /// <summary>Relógio da simulação.</summary>
         public SimulationConfig Simulation { get; }

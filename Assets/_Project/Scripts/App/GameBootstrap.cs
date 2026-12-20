@@ -33,6 +33,21 @@ namespace IdleIdle.App
         [SerializeField, Tooltip("Tela \"Como jogar\", aberta pelo botão ⓘ do topo.")]
         private RulesPanel _rulesPanel;
 
+        [SerializeField, Tooltip("Faixa da fase (abates, chefe, treino), abaixo da barra do topo.")]
+        private StageStatusBar _stageStatusBar;
+
+        [SerializeField, Tooltip("Tela de conquistas.")]
+        private AchievementsPanel _achievementsPanel;
+
+        [SerializeField, Tooltip("Aviso curto de conquista desbloqueada.")]
+        private AchievementToast _achievementToast;
+
+        [SerializeField, Tooltip("Tela do Renascer.")]
+        private RebirthPanel _rebirthPanel;
+
+        [SerializeField, Tooltip("Tela \"Bem-vindo de volta\" com o resumo do ganho offline.")]
+        private OfflinePanel _offlinePanel;
+
         [SerializeField, Tooltip("Câmera do mundo; recebe a área livre entre a barra do topo e a aba de baixo.")]
         private SideScrollCamera _worldCamera;
 
@@ -54,6 +69,10 @@ namespace IdleIdle.App
         private ISaveStorage _saveStorage;
         private float _timeUntilAutosave;
 
+        // Ganho offline do carregamento (Awake), mostrado no Start, quando as telas já estão prontas.
+        private OfflineReport _pendingOfflineReport;
+        private bool _hasPendingOfflineReport;
+
         private void Awake()
         {
             GameConfig config = _balance.ToConfig();
@@ -73,11 +92,21 @@ namespace IdleIdle.App
             _hudPresenter.Bind(_simulation);
             _attributePanel.Bind(_simulation);
             _rulesPanel.Bind(_simulation);
+            _stageStatusBar.Bind(_simulation);
+            _achievementsPanel.Bind(_simulation);
+            _achievementToast.Bind(_simulation);
+            _rebirthPanel.Bind(_simulation);
 
             // A UI diz quanto da tela ocupa; a câmera do mundo se encaixa no espaço que sobra.
             // Ligado aqui porque só o App conhece as duas camadas.
             _topInsetProbe.Changed += _worldCamera.SetTopInset;
             _bottomInsetProbe.Changed += _worldCamera.SetBottomInset;
+
+            if (_hasPendingOfflineReport)
+            {
+                _hasPendingOfflineReport = false;
+                ShowOfflineReport(_pendingOfflineReport);
+            }
         }
 
         private void Update()
@@ -152,15 +181,30 @@ namespace IdleIdle.App
 
             _simulation.Restore(SaveMapper.ToSnapshot(data));
             double elapsedSeconds = (DateTime.UtcNow - SaveMapper.GetSavedAtUtc(data)).TotalSeconds;
-            ApplyOfflineProgress(elapsedSeconds);
+
+            // Ainda no Awake: as telas só são ligadas no Start, então o resumo espera até lá.
+            _pendingOfflineReport = CreditOfflineProgress(elapsedSeconds);
+            _hasPendingOfflineReport = true;
         }
 
+        // Volta do segundo plano (celular) ou da suspensão (PC) com o jogo aberto: mostra na hora.
         private void ApplyOfflineProgress(double elapsedSeconds)
         {
-            _simulation.ApplyOfflineProgress(elapsedSeconds);
+            ShowOfflineReport(CreditOfflineProgress(elapsedSeconds));
+        }
+
+        private OfflineReport CreditOfflineProgress(double elapsedSeconds)
+        {
+            OfflineReport report = _simulation.ApplyOfflineProgress(elapsedSeconds);
 
             // Salva na hora: se o app fechasse antes do próximo save, o mesmo tempo fora seria pago de novo.
             SaveGame();
+            return report;
+        }
+
+        private void ShowOfflineReport(in OfflineReport report)
+        {
+            _offlinePanel.Show(report, _simulation.Config.Offline.MaxOfflineHours);
         }
 
         private void SaveGame()

@@ -57,6 +57,36 @@ namespace IdleIdle.EditorTools
         }
 
         /// <summary>
+        /// Importa a folha de pixel art do herói e monta as animações quadro a quadro.
+        /// </summary>
+        /// <param name="pathWithoutExtension">Caminho da folha sem extensão (o manifesto tem o mesmo nome, em .txt).</param>
+        /// <param name="bodyHeight">Altura do corpo parado no mundo, em unidades.</param>
+        /// <param name="clipNames">Animações a ler do manifesto, nesta ordem: Idle, Run, Shoot, Hit, Death.</param>
+        /// <param name="clipFps">Quadros por segundo de cada animação, na mesma ordem.</param>
+        /// <param name="shootReleaseFrame">Quadro do disparo em que a flecha sai do arco.</param>
+        public static HeroView.HeroClips ImportHero(string pathWithoutExtension, float bodyHeight, string[] clipNames, float[] clipFps, int shootReleaseFrame)
+        {
+            SheetManifest manifest = SheetManifest.Read(pathWithoutExtension + ".txt");
+            float pixelsPerUnit = manifest.IdleHeight / bodyHeight;
+            Sprite[] frames = SliceSheet(pathWithoutExtension + ".png", manifest, pixelsPerUnit, 2048, pixelArt: true);
+            var clips = new FrameClip[clipNames.Length];
+            for (int i = 0; i < clipNames.Length; i++)
+            {
+                clips[i] = manifest.Clip(clipNames[i], frames, clipFps[i]);
+            }
+
+            return new HeroView.HeroClips
+            {
+                Idle = clips[0],
+                Run = clips[1],
+                Shoot = clips[2],
+                Hit = clips[3],
+                Death = clips[4],
+                ShootReleaseFrame = shootReleaseFrame,
+            };
+        }
+
+        /// <summary>
         /// Importa os cenários em camadas listados em <paramref name="indexPath"/>, na ordem do jogo.
         /// </summary>
         /// <param name="folder">Pasta das imagens e manifestos (termina em /).</param>
@@ -122,17 +152,19 @@ namespace IdleIdle.EditorTools
 
         // ---------- Importação ----------
 
-        private static TextureImporter PrepareImporter(string path, float pixelsPerUnit, int maxTextureSize)
+        private static TextureImporter PrepareImporter(string path, float pixelsPerUnit, int maxTextureSize, bool pixelArt = false)
         {
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             importer.textureType = TextureImporterType.Sprite;
             importer.spritePixelsPerUnit = pixelsPerUnit;
-            importer.filterMode = FilterMode.Bilinear;
+            // Pixel art: filtro Point (pixels nítidos, sem borrar) e sem compressão (a compressão mancha
+            // as cores de poucos pixels; a folha do herói é pequena, então não pesa).
+            importer.filterMode = pixelArt ? FilterMode.Point : FilterMode.Bilinear;
             importer.mipmapEnabled = false;
             importer.alphaIsTransparency = true;
             importer.wrapMode = TextureWrapMode.Clamp;
-            importer.textureCompression = ArtCompression;
+            importer.textureCompression = pixelArt ? TextureImporterCompression.Uncompressed : ArtCompression;
             importer.maxTextureSize = maxTextureSize;
             return importer;
         }
@@ -153,9 +185,9 @@ namespace IdleIdle.EditorTools
 
         // Fatia a folha em células iguais (da esquerda para a direita, de cima para baixo). Reaproveita o
         // id de cada quadro que já existia, para o .meta não mudar à toa a cada importação.
-        private static Sprite[] SliceSheet(string path, SheetManifest manifest, float pixelsPerUnit, int maxTextureSize)
+        private static Sprite[] SliceSheet(string path, SheetManifest manifest, float pixelsPerUnit, int maxTextureSize, bool pixelArt = false)
         {
-            TextureImporter importer = PrepareImporter(path, pixelsPerUnit, maxTextureSize);
+            TextureImporter importer = PrepareImporter(path, pixelsPerUnit, maxTextureSize, pixelArt);
             importer.spriteImportMode = SpriteImportMode.Multiple;
             var settings = new TextureImporterSettings();
             importer.ReadTextureSettings(settings);

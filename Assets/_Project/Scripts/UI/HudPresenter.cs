@@ -45,6 +45,9 @@ namespace IdleIdle.UI
 
         // Um buffer reaproveitado para todos os textos: SetText(StringBuilder) copia o conteúdo.
         private readonly StringBuilder _textBuffer = new StringBuilder(TextBufferCapacity);
+
+        // Vida mostrada agora (inteiro arredondado para cima), para a cura só reescrever quando muda.
+        private long _shownHealth = -1;
         private GameSimulation _simulation;
 
         /// <summary>Liga a HUD a uma simulação e mostra os valores atuais.</summary>
@@ -58,6 +61,7 @@ namespace IdleIdle.UI
             events.StageChanged += OnStageChanged;
             events.HeroLevelChanged += OnHeroLevelChanged;
             events.HeroHit += OnHeroHit;
+            events.HeroHealed += OnHeroHealed;
             events.HeroDefeated += RefreshHeroHealth;
             events.AttributesChanged += RefreshHeroHealth; // ponto em Vida muda a vida máxima
 
@@ -94,6 +98,7 @@ namespace IdleIdle.UI
             events.StageChanged -= OnStageChanged;
             events.HeroLevelChanged -= OnHeroLevelChanged;
             events.HeroHit -= OnHeroHit;
+            events.HeroHealed -= OnHeroHealed;
             events.HeroDefeated -= RefreshHeroHealth;
             events.AttributesChanged -= RefreshHeroHealth;
 
@@ -144,6 +149,19 @@ namespace IdleIdle.UI
 
         private void OnHeroHit(HeroHitEvent data) => RefreshHeroHealth();
 
+        // Roubo de vida: cura a cada acerto. Só reescreve o texto quando o número inteiro mostrado muda.
+        private void OnHeroHealed(float amount)
+        {
+            var hero = _simulation.World.Hero;
+            long shown = (long)Mathf.Ceil(Mathf.Max(0f, hero.Health));
+            if (shown == _shownHealth)
+            {
+                return;
+            }
+
+            RefreshHeroHealth();
+        }
+
         private void RefreshHeroHealth()
         {
             if (_heroHealthText == null || _simulation == null)
@@ -158,6 +176,7 @@ namespace IdleIdle.UI
             _textBuffer.Append(HealthSeparator);
             NumberFormatter.AppendInteger(_textBuffer, (long)Mathf.Ceil(hero.Stats.MaxHealth));
             _heroHealthText.SetText(_textBuffer);
+            _shownHealth = (long)Mathf.Ceil(Mathf.Max(0f, hero.Health));
         }
     }
 }

@@ -1,39 +1,41 @@
 # Progressão: fases, XP e nível do herói
 
 ## Objetivo
-Definir como o jogador avança: as fases (inimigos mais fortes, mais ouro e XP) e o nível do herói, que sobe sozinho com o XP dos abates. O ouro fica todo para os [atributos](atributos.md).
+Definir como o jogador avança: as fases (inimigos mais fortes, mais ouro e XP, cada uma fechada por um [chefe](chefes.md)) e o nível do herói, que sobe sozinho com o XP dos abates. O ouro fica todo para os [atributos](atributos.md). Quando o herói empaca, o [Renascer](renascer.md) troca a jornada por bônus permanente.
 
 ## Descrição
 
 ### Fases
 - O jogo começa na **fase 1**.
-- Cada inimigo derrotado conta um abate. Ao chegar a `KillsToAdvance` abates, a fase sobe 1 e o contador zera.
+- Cada monstro comum derrotado conta um abate, até a meta `KillsToAdvance`. Com a meta cumprida aparece o **chefe**; derrotá-lo sobe a fase e zera o contador. Se o chefe vence, a fase entra em **modo treino**. Ver [chefes e modo treino](chefes.md).
 - Inimigos que nascem depois disso usam a força, o ouro e o XP da nova fase (ver [inimigos](inimigos.md)).
 
 ### Derrota do herói
 Quando a vida do herói chega a zero:
 1. todos os inimigos são removidos (sem dar ouro nem XP);
-2. os abates da fase zeram — **a fase continua a mesma**;
+2. se era a luta contra o chefe, a fase entra em **modo treino** ([chefes](chefes.md)); senão, os abates da fase zeram — **a fase continua a mesma**;
 3. o herói volta com a vida cheia e o ataque pronto.
 
 O ouro, o XP e o nível já ganhos não são perdidos.
 
 ### Ritmo esperado
 Ritmo escolhido: **lento**. Cada fase pesa, e o avanço vai ficando mais devagar sem parede dura.
-Medido com um bot que compra o ponto de atributo mais barato a cada 5 segundos, sem ganho offline:
+Medido com um bot que compra o ponto de atributo mais barato a cada 5 segundos, sem ganho offline e **sem renascer** (com chefes e conquistas; medido em 20/12/2026):
 
-| Tempo de jogo | Fase |
-|---|---|
-| 1 min | 2 |
-| 10 min | 8 |
-| 30 min | 16 |
-| 1 h | 23 |
-| 8 h | 50 |
-| 24 h | 64 |
-| 72 h | 77 |
+| Tempo de jogo | Fase | Chefes vencidos / tentados | Bônus das conquistas |
+|---|---|---|---|
+| 1 min | 2 | 1 / 1 | +2% |
+| 10 min | 8 | 7 / 13 | +6% |
+| 30 min | 16 | 15 / 35 | +11% |
+| 1 h | 24 | 23 / 65 | +11% |
+| 8 h | 47 | 46 / 228 | +20% |
+| 24 h | 61 | 60 / 334 | +40% |
+| 72 h | 72 | 71 / 432 | +40% |
+
+Os chefes quase não mudaram o ritmo de antes (que era 2, 8, 16, 23, 50, 64 e 77): o herói perde muitas lutas, treina, fica mais forte e vence. O Renascer libera na fase 25, por volta da primeira hora, e é ele que tira o jogador do ritmo cada vez mais lento das fases altas.
 
 - O começo é rápido de propósito: o jogador novo passa da fase 1 no primeiro minuto e vê o herói ficar mais forte. Depois o ritmo cai.
-- O herói morre com frequência e repete a fase; isso faz parte do ritmo (o ouro continua entrando e compra mais pontos).
+- O herói morre com frequência e repete a fase ou perde para o chefe; isso faz parte do ritmo (o ouro continua entrando e compra mais pontos, e herói mais forte tenta o chefe de novo sozinho).
 - O teste `Tests/EditMode/Stress/BalancePaceStressTests.cs` falha se o ritmo sair da faixa (fase 12–35 em 1 h, 45–90 em 24 h). Mudou o ritmo de propósito? Atualize as faixas e esta tabela.
 
 ### XP e nível do herói
@@ -63,7 +65,7 @@ vidaMáx = (vidaBase   + pontosDeVida  × vidaPorPonto)   × (1 + bônusVida   �
 ### Valores iniciais (GameBalance)
 | Campo | Valor |
 |---|---|
-| Abates para avançar de fase | 10 |
+| Abates para chamar o chefe | 10 |
 | XP do nível 1 → 2 | 10 |
 | Crescimento do XP necessário | ×1,25 por nível |
 | Bônus de ataque por nível | +2% |
@@ -71,7 +73,7 @@ vidaMáx = (vidaBase   + pontosDeVida  × vidaPorPonto)   × (1 + bônusVida   �
 | XP por inimigo (fase 1) | 2 (ver [inimigos](inimigos.md)) |
 
 ## Onde está no código
-- `Core/Progression/StageProgress.cs` — fase e abates.
+- `Core/Progression/StageProgress.cs` — fase, abates, chefe e modo treino; `Core/Progression/BossSystem.cs` — prazo do chefe.
 - `Core/Hero/HeroProgression.cs` — `AddExperience` (sobe de nível), `ExperienceToNextLevel`, `ExperienceFraction`, recálculo dos atributos.
 - `Core/Hero/HeroState.cs` — `Level` e `Experience`.
 - `Core/Formulas/HeroLevelFormula.cs` — XP necessário e bônus por nível.
@@ -86,6 +88,6 @@ vidaMáx = (vidaBase   + pontosDeVida  × vidaPorPonto)   × (1 + bônusVida   �
 - **XP zero, negativo ou inválido**: ignorado.
 - **XP necessário zerado no balanceamento**: o nível não sobe (sem laço infinito); o `GameBalance` não deixa o crescimento abaixo de 1.
 - **XP gigante**: o XP acumulado satura no maior `double`. Quando o XP necessário passa do que o `double` aguenta (nível 3 172 com o balanceamento atual), a barra para de encher e o nível para ali. O nível também nunca passa de `HeroLevelFormula.MaxLevel`.
-- **Fase máxima**: na maior fase possível (maior `int`) os abates contam, mas a fase não avança. Ver [números grandes](numeros-grandes.md).
-- **Offline**: só dá ouro, não XP (ver [ganho offline](ganho-offline.md)).
-- **Fase muito alta**: com crescimento exponencial, a vida dos inimigos acaba passando do herói; é o "muro" natural que pede comprar atributos. Quando existir prestígio, ele entra aqui.
+- **Fase máxima**: na maior fase possível (maior `int`) os abates contam e o chefe aparece, mas a fase não avança. Ver [números grandes](numeros-grandes.md).
+- **Offline**: dá ouro e XP (pode subir de nível), mas não muda a fase (ver [ganho offline](ganho-offline.md)).
+- **Fase muito alta**: com crescimento exponencial, a vida dos inimigos acaba passando do herói; é o "muro" natural que pede comprar atributos e, mais tarde, [renascer](renascer.md).

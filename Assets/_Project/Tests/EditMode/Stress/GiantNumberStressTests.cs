@@ -214,14 +214,20 @@ namespace IdleIdle.Tests.Stress
         {
             const int KillsToAdvance = 2;
             var stage = new StageProgress();
-            stage.Restore(int.MaxValue);
+            stage.Restore(int.MaxValue, int.MaxValue, false, KillsToAdvance);
 
             for (int i = 0; i < KillsToAdvance * 3; i++)
             {
                 stage.RegisterKill(KillsToAdvance);
+                if (stage.IsBossReady(KillsToAdvance))
+                {
+                    stage.StartBoss(1f);
+                    stage.CompleteBoss(); // na última fase o chefe não avança: Number++ estouraria
+                }
             }
 
             Assert.That(stage.Number, Is.EqualTo(int.MaxValue));
+            Assert.That(stage.HighestStage, Is.EqualTo(int.MaxValue));
             Assert.That(stage.KillsInStage, Is.InRange(0, KillsToAdvance));
         }
 
@@ -232,7 +238,7 @@ namespace IdleIdle.Tests.Stress
             const double TenYearsInSeconds = 10d * 365d * 24d * 3600d;
             GameSimulation simulation = StressConfigs.Simulation(stage, new[] { AttributePoints.MaxPerAttribute, 0, 0, 0 });
 
-            double gold = simulation.ApplyOfflineProgress(TenYearsInSeconds);
+            double gold = simulation.ApplyOfflineProgress(TenYearsInSeconds).Gold;
 
             Assert.That(double.IsFinite(gold) && gold >= 0d, $"ouro offline {gold}");
             Assert.That(double.IsFinite(simulation.World.Wallet.Gold));
